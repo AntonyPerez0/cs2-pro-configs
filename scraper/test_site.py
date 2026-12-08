@@ -238,6 +238,51 @@ check("sitemap URLs resolve to pages", [u for u in locs if not (ROOT / u.lstrip(
 pages = {"/" + str(f.parent.relative_to(ROOT)) + "/" for f in list((ROOT / "classic").glob("*/*/index.html")) + list((ROOT / "p").glob("*/index.html"))}
 check("every player and classic page is in the sitemap", sorted(pages - set(locs))[:5], [])
 
+# ---- head markup: titles and descriptions short enough to show in full, valid JSON-LD ----
+TITLE_MAX, DESC_MAX = 65, 165
+long_head, bad_ld, few_links = [], [], []
+for f in [ROOT / "index.html", *(ROOT / "p").glob("*/index.html"), *(ROOT / "classic").rglob("index.html")]:
+    page = f.read_text(encoding="utf-8")
+    rel = f.parent.relative_to(ROOT).as_posix()
+    where = "" if rel == "." else "/" + rel
+    title = html.unescape(re.search(r"<title>(.*?)</title>", page, re.S).group(1))
+    desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', page).group(1))
+    if len(title) > TITLE_MAX or len(desc) > DESC_MAX:
+        long_head.append(f"{where}: title {len(title)}, description {len(desc)}")
+    lds = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
+    try:
+        types = [json.loads(s)["@type"] for s in lds]
+    except (ValueError, KeyError):
+        types = None
+    if not types:
+        bad_ld.append(where)
+    # player and classic pages link on to other pages, not only home and their .cfg files
+    if f.parent != ROOT and f.parent != ROOT / "classic":
+        internal = set(re.findall(r'href="(/(?:p|classic)/[^"#]+/)"', page)) - {where + "/"}
+        if len(internal) < 3:
+            few_links.append(where)
+check(f"titles <= {TITLE_MAX} and descriptions <= {DESC_MAX} characters", long_head[:5], [])
+check("every indexable page has JSON-LD that parses", bad_ld[:5], [])
+check("player and classic pages link to related pages", few_links[:5], [])
+
+# ---- 72 px avatars come in 1x/2x resized copies that exist and have the right size ----
+from PIL import Image  # noqa: E402
+bad_avatar = []
+home = (ROOT / "index.html").read_text(encoding="utf-8") + (ROOT / "classic" / "index.html").read_text(encoding="utf-8")
+imgs = re.findall(r'<img class="avatar" src="/([^"]+)"(?: srcset="([^"]*)")?[^>]*width="72"', home)
+for src, srcset in imgs:
+    if not srcset:
+        bad_avatar.append(f"{src}: no srcset")
+        continue
+    for url, want_w in zip((u.split()[0].lstrip("/") for u in srcset.split(", ")), (72, 144)):
+        if not (ROOT / url).is_file():
+            bad_avatar.append(f"{url}: missing")
+        elif url.startswith("data/avatars/") and url.split("/")[2].isdigit():
+            with Image.open(ROOT / url) as im:
+                if im.width != want_w:
+                    bad_avatar.append(f"{url}: {im.width} px wide")
+check("72 px avatars are served from resized 1x/2x copies", (len(imgs) > 100, bad_avatar[:5]), (True, []))
+
 # ---- hardening helpers ----
 s = json_script({"v": "a</script>b"})
 check("json escapes </", "</script>" not in s, True)

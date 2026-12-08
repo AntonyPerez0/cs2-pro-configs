@@ -291,8 +291,73 @@ def res_key(r: str):
     return (int(w) if w.isdigit() else 0, int(h) if h.isdigit() else 0)
 
 
+# Avatars shown at 72 CSS px (player grid, top 10, classic index) are served from
+# resized copies at 1x and 2x, so a 72 px slot doesn't download a 200-256 px original:
+# data/avatars/<w>/<path under data/avatars>. They're rebuilt when their original
+# changes (data/avatars/sized.json records each original's hash) and committed with
+# the rest of the generated site.
+AVATAR_DIR = ROOT / "data" / "avatars"
+AVATAR_SIZES = (72, 144)
+SIZED_MANIFEST = AVATAR_DIR / "sized.json"
+_sized_old: dict = {}  # original path -> hash, from the last build
+_sized_new: dict = {}  # this build's
+
+
+def _load_sized_manifest() -> None:
+    try:
+        _sized_old.update(json.loads(SIZED_MANIFEST.read_text(encoding="utf-8")))
+    except (FileNotFoundError, ValueError):
+        pass
+
+
+def sized_avatar(path: str, width: int):
+    """Path of `path` resized to `width` px (made if missing or stale), or None when the
+    original isn't larger, isn't under data/avatars/ or can't be resized here."""
+    src = ROOT / path
+    try:
+        rel = src.relative_to(AVATAR_DIR)
+    except ValueError:
+        return None
+    if not src.is_file():
+        return None
+    out = AVATAR_DIR / str(width) / rel
+    digest = _sized_new.get(path) or hashlib.sha256(src.read_bytes()).hexdigest()[:16]
+    if not out.is_file() or _sized_old.get(path) != digest:
+        try:
+            from PIL import Image  # Pillow, see requirements.txt
+        except ImportError:
+            return None
+        with Image.open(src) as im:
+            if im.width <= width:
+                return None
+            im = im.convert("RGBA" if "A" in im.getbands() or im.mode == "P" else "RGB")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(
+                out, "WEBP", quality=82, method=6)
+    _sized_new[path] = digest
+    return out.relative_to(ROOT).as_posix()
+
+
+def finish_sized_avatars() -> None:
+    """Write the manifest and drop resized copies no page uses any more."""
+    if not _sized_new:
+        return
+    keep = {AVATAR_DIR / str(w) / Path(p).relative_to("data/avatars") for p in _sized_new for w in AVATAR_SIZES}
+    for w in AVATAR_SIZES:
+        for f in (AVATAR_DIR / str(w)).rglob("*"):
+            if f.is_file() and f not in keep:
+                f.unlink()
+    write_if_changed(SIZED_MANIFEST, json.dumps(dict(sorted(_sized_new.items())), indent=1) + "\n")
+
+
 def avatar_img(path: str, size: int, lazy: bool = False, alt: str = "") -> str:
-    return (f'<img class="avatar" src="/{esc(path)}" alt="{esc(alt)}" width="{size}" height="{size}"'
+    src, srcset = path, ""
+    if size == AVATAR_SIZES[0]:
+        x1, x2 = (sized_avatar(path, w) for w in AVATAR_SIZES)
+        if x1:
+            src = x1
+            srcset = f' srcset="/{esc(x1)} 1x, /{esc(x2 or path)} 2x"'
+    return (f'<img class="avatar" src="/{esc(src)}"{srcset} alt="{esc(alt)}" width="{size}" height="{size}"'
             + (' loading="lazy"' if lazy else "") + ">")
 
 
@@ -497,7 +562,7 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
     </section>'''
 
 
-def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_entries=()) -> str:
+def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_entries=(), related=()) -> str:
     slug = rec["slug"]
     nick = rec.get("nick") or slug
     real = rec.get("real_name") or ""
@@ -517,11 +582,11 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 
     res = video.get("Resolution", "")
     kind = kind_of(xp)
-    xh_phrase = {"converted": "crosshair converted to the new crosshair system", "copied": "crosshair"}.get(kind)
+    xh_phrase = {"converted": "converted crosshair", "copied": "crosshair"}.get(kind)
     desc = (f"{nick}'s CS2 settings as console commands: " + (xh_phrase or "sensitivity")
             + (f", {dpi} DPI x {sens} sens ({edpi} eDPI)" if edpi else "")
             + (f", {res}" + (f" {video['Scaling Mode']}" if video.get("Scaling Mode") else "") if res else "")
-            + ", viewmodel, HUD, radar and launch options - copy, paste, play.")
+            + ", viewmodel, HUD and radar.")
 
     avatar_url = f"{BASE}/{rec['avatar']}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
     og_desc = (f"{nick}'s CS2 " + ({"converted": "crosshair (converted to the new system), sensitivity",
@@ -590,10 +655,12 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
         "identifier": rec.get("steamid64"),
         "url": f"{BASE}/p/{slug}/",
     }
+    crumbs = [("All players", f"{BASE}/"), (nick, f"{BASE}/p/{slug}/")]
     person = {
         "@context": "https://schema.org",
         "@type": "ProfilePage",
         "mainEntity": {k: v for k, v in entity.items() if v},  # no nulls in structured data
+        "breadcrumb": breadcrumb_ld(crumbs),
     }
     if not xh_cmds:
         head_copy = ""
@@ -608,7 +675,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{esc(nick)} CS2 Settings, Crosshair &amp; Sensitivity — Copy-Paste Config</title>
+  <title>{esc(nick)} CS2 Settings, Crosshair &amp; Sensitivity</title>
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{BASE}/p/{esc(slug)}/">
   <meta name="theme-color" content="#0d1014">
@@ -639,7 +706,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
   </header>
 
   <main class="wrap" id="main">
-    <nav aria-label="Breadcrumb"><a class="back" href="/">← All players</a></nav>
+    {breadcrumb_html(crumbs)}
     <div class="profile-head">
       {avatar_html}
       <div>
@@ -663,6 +730,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
     {launch_html}
     {video_tables_html(rec)}
     {raw_html}
+    {related_players_html(rec, related)}
   </main>
 
   <footer>
@@ -677,6 +745,66 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 </body>
 </html>
 '''
+
+
+def breadcrumb_html(crumbs) -> str:
+    """Visible breadcrumb trail: [(name, absolute url)], the last one is this page."""
+    items = [f'<li><a href="{esc(u.removeprefix(BASE))}">{esc(n)}</a></li>' for n, u in crumbs[:-1]]
+    items.append(f'<li aria-current="page">{esc(crumbs[-1][0])}</li>')
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{"".join(items)}</ol></nav>'
+
+
+def breadcrumb_ld(crumbs) -> dict:
+    """BreadcrumbList of the crumbs that are pages of their own (not #anchors)."""
+    pages = [(n, u) for n, u in crumbs if "#" not in u]
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(pages, 1)]}
+
+
+RELATED_COUNT = 8
+
+
+def related_by_edpi(players) -> dict:
+    """slug -> (True, the RELATED_COUNT other players with the closest eDPI), or
+    for a player without one (False, their neighbours in A-Z order). Only what each player's
+    own data says, so the links move only when the data does. Ties (many pros share
+    an eDPI of 800 or 1000) are broken by a stable hash of the pair rather than by
+    name, so the links spread over the tied players instead of all going to the
+    first ones in A-Z order."""
+    def tie(a, b):
+        return hashlib.sha256(f"{a}|{b}".encode()).hexdigest()
+    out = {}
+    with_edpi = sorted((p for p in players if p.get("edpi") is not None), key=lambda p: (p["edpi"], p["slug"]))
+    by_name = sorted(players, key=lambda p: ((p.get("nick") or p["slug"]).lower(), p["slug"]))
+    for p in players:
+        if p.get("edpi") is not None:
+            others = [q for q in with_edpi if q["slug"] != p["slug"]]
+            near = sorted(others, key=lambda q: (abs(q["edpi"] - p["edpi"]), tie(p["slug"], q["slug"])))[:RELATED_COUNT]
+            out[p["slug"]] = (True, sorted(near, key=lambda q: (q["edpi"], q["slug"])))
+        else:
+            i = by_name.index(p)
+            lo = max(0, min(i - RELATED_COUNT // 2, len(by_name) - RELATED_COUNT - 1))
+            out[p["slug"]] = (False, [q for q in by_name[lo:lo + RELATED_COUNT + 1] if q["slug"] != p["slug"]][:RELATED_COUNT])
+    return out
+
+
+def related_players_html(rec, related) -> str:
+    """related: (by_edpi, players) from related_by_edpi."""
+    nick = rec.get("nick") or rec["slug"]
+    by_edpi, related = related or (False, [])
+    if not related:
+        return ""
+    items = "".join(
+        f'<li><a class="chip" href="/p/{esc(q["slug"])}/"><b>{esc(q.get("nick") or q["slug"])}</b>'
+        + (f' {q["edpi"]} eDPI' if by_edpi else "") + "</a></li>" for q in related)
+    title = "Pros with a similar eDPI" if by_edpi else "More pro configs"
+    more = ['<a href="/">all players</a>', '<a href="/#top10-title">the HLTV top 10</a>',
+            '<a href="/classic/">the classic configs</a>']
+    return f'''<section class="section related" aria-labelledby="related-title">
+      <div class="section-head"><h2 id="related-title">{title}</h2></div>
+      <ul class="related-list">{items}</ul>
+      <p class="note">{"Closest to " + esc(nick) + "'s eDPI (DPI × sensitivity). " if by_edpi else ""}Or browse {", ".join(more[:-1])} and {more[-1]}.</p>
+    </section>'''
 
 
 def full_config_html(parts, cfg_href: str, cfg_name: str) -> str:
@@ -857,7 +985,7 @@ def classic_other_dates(c) -> str:
     return ", with " + " and ".join(f"the {' and '.join(names)} from {esc(d)}" for d, names in by_date.items())
 
 
-def classic_page(year_obj, p, rec, xp, reference, players_by_slug) -> str:
+def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) -> str:
     year = year_obj["year"]
     key, label, roster = gkey(year_obj), glabel(year_obj), is_roster(year_obj)
     c = p["config"]
@@ -942,20 +1070,37 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug) -> str:
                  if xh_cmds and len(xhair_chunks(xh_cmds)) == 1 else
                  '<a class="btn" href="#crosshair">Crosshair ↓</a>' if xh_cmds else "")
     cfg_href = f"/cfg/classic/{rec['slug']}.cfg"
-    title = (f"{nick} ({standing(year_obj, p)}) {'CS:GO ' if game == 'CS:GO' else ''}Config Converted for CS2" if roster else
-             f"{nick} {year} CS:GO Config Converted for CS2 — #{p['rank']} {year_obj['short']}")
-    has = ([f"crosshair converted to the new crosshair system"] if xh_cmds else []) + (
+    title = (f"{nick} {'CS:GO ' if game == 'CS:GO' else ''}Config for CS2 ({standing(year_obj, p)})" if roster else
+             f"{nick} {year} CS:GO Config for CS2 (#{p['rank']} {year_obj['short']})")
+    has = (["converted crosshair"] if xh_cmds else []) + (
         [f"{dpi} DPI x {sens} sens ({edpi} eDPI)"] if edpi else [f"sensitivity {sens}"] if sens else []) + (
         ["viewmodel"] if section_commands(rec).get("viewmodel") else [])
     # "and more" only when the config has commands beyond the ones named
     named = len(xh_cmds) + (1 if sens else 0) + len(section_commands(rec).get("viewmodel") or [])
     more = len(full_commands(rec, xp)) > named
-    desc = (f"{nick}'s {game} settings from {c.get('date')} ({standing(year_obj, p)}"
-            + (f", {p['team']}" if p.get("team") and not roster else "") + ") converted for CS2"
-            + (": " + ", ".join(has) + (" and more as console commands." if more else ".") if has else "."))
+    desc = (f"{nick}'s {game} settings from {c.get('date')} ({standing(year_obj, p)}) "
+            + ("for CS2: " + ", ".join(has) + (" and more." if more else ".") if has else "converted for CS2."))
     avatar_html = (avatar_img(rec["avatar"], 92, alt=photo_alt(p) if p.get("photo") else "") if rec.get("avatar")
                    else letter_div(nick))
     image = f"{BASE}/{rec['avatar']}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
+    crumbs = [("All players", f"{BASE}/"), ("Classic", f"{BASE}/classic/"),
+              (label, f"{BASE}/classic/#y{key}"), (nick, url)]
+    entity = {
+        "@type": "Person",
+        "name": nick,
+        "alternateName": real,
+        "jobTitle": "Counter-Strike professional player",
+        # the person's own page on this site when they're a current pro, else this one
+        "url": f"{BASE}/p/{current['slug']}/" if current else url,
+    }
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "name": title,
+        "url": url,
+        "mainEntity": {k: v for k, v in entity.items() if v},
+        "breadcrumb": breadcrumb_ld(crumbs),
+    }
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -974,6 +1119,9 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug) -> str:
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="{FAVICON}">
   <link rel="stylesheet" href="{asset_url('style.css')}">
+  <script type="application/ld+json">
+  {json_script(ld)}
+  </script>
 </head>
 <body data-page="player-static">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -987,7 +1135,7 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug) -> str:
   </header>
 
   <main class="wrap" id="main">
-    <nav aria-label="Breadcrumb"><a class="back" href="/classic/#y{key}">← Classic · {esc(label)}</a></nav>
+    {breadcrumb_html(crumbs)}
     <div class="profile-head">
       {avatar_html}
       <div>
@@ -1011,6 +1159,7 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug) -> str:
     {video_tables_html(rec, launch_hint=False)}
     {sources_html}
     {original_html}
+    {classic_related_html(year_obj, p, players_by_slug, groups)}
   </main>
 
   <footer>
@@ -1027,6 +1176,38 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug) -> str:
 '''
 
 
+def classic_href(y, p, players_by_slug):
+    """Where a classic entry links: its own page, its current player's page when it has no
+    config, or None."""
+    if p.get("config"):
+        return f"/classic/{gkey(y)}/{p['id']}/"
+    current = players_by_slug.get(p.get("current_slug") or "")
+    return f"/p/{current['slug']}/" if current else None
+
+
+def classic_related_html(year_obj, p, players_by_slug, groups=()) -> str:
+    """The rest of the same ranking or lineup, and the other years."""
+    roster = is_roster(year_obj)
+    items = []
+    for q in year_obj["players"]:
+        href = classic_href(year_obj, q, players_by_slug)
+        if q["id"] == p["id"] or not href:
+            continue
+        badge = esc((year_obj.get("badges") or {}).get(q.get("team"), q.get("team") or "")) if roster else f"#{q['rank']}"
+        items.append(f'<li><a class="chip" href="{href}"><b>{esc(q["nick"])}</b> {badge}</a></li>')
+    others = [f'<li><a class="chip" href="/classic/#y{gkey(y)}">{esc(glabel(y))}</a></li>'
+              for y in groups if gkey(y) != gkey(year_obj)]
+    if not items and not others:
+        return ""
+    title = f"More from {esc(year_obj.get('title') or glabel(year_obj))}"
+    return f'''<section class="section related" aria-labelledby="related-title">
+      <div class="section-head"><h2 id="related-title">{title}</h2></div>
+      {f'<ul class="related-list">{"".join(items)}</ul>' if items else ""}
+      {f'<p class="note">Other years and lineups:</p><ul class="related-list">{"".join(others)}</ul>' if others else ""}
+      <p class="note">Or browse <a href="/classic/">all classic configs</a> and <a href="/">all current players</a>.</p>
+    </section>'''
+
+
 def classic_index_page(classic, players_by_slug) -> str:
     sections = []
     for y in classic["years"]:
@@ -1037,12 +1218,9 @@ def classic_index_page(classic, players_by_slug) -> str:
             avatar = (avatar_img(p["photo"]["src"], 72, lazy=True, alt=photo_alt(p)) if p.get("photo") else
                       avatar_img(current["avatar"], 72, lazy=True) if current and current.get("avatar")
                       else letter_div(p["nick"]))
-            if c:
-                href = f"/classic/{gkey(y)}/{p['id']}/"
-                sub = f'<span class="classic-date">config {esc(c.get("date") or "undated")}</span>'
-            else:
-                href = f"/p/{current['slug']}/" if current else None
-                sub = '<span class="classic-date none">no CS:GO config documented</span>'
+            href = classic_href(y, p, players_by_slug)
+            sub = (f'<span class="classic-date">config {esc(c.get("date") or "undated")}</span>' if c else
+                   '<span class="classic-date none">no CS:GO config documented</span>')
             short_team = (y.get("badges") or {}).get(p.get("team"), p.get("team") or "")
             badge = (f'<span class="top10-rank">{esc(short_team)}</span>' if is_roster(y) else
                      f'<span class="top10-rank{" medal" if p["rank"] <= 3 else ""}">#{p["rank"]}</span>')
@@ -1067,14 +1245,24 @@ def classic_index_page(classic, players_by_slug) -> str:
     jump = " ".join(f'<a class="chip" href="#y{gkey(y)}">{esc(glabel(y))}</a>' for y in classic["years"])
     lineups = [f"{y['title']} in {y['when']}" for y in classic["years"] if is_roster(y)]
     plus = f", plus {' and '.join(lineups)}" if lineups else ""
-    desc = (f"The top 10 Counter-Strike players of each year {span}{plus}, with their CS:GO settings converted for CS2: "
-            "crosshair, sensitivity and viewmodel as copy-paste console commands.")
+    desc = f"The top 10 players of each year {span}{plus}, with their CS:GO settings converted for CS2 as console commands."
+    entries = [(f"{p['nick']} ({standing(y, p)})", f"{BASE}/classic/{gkey(y)}/{p['id']}/")
+               for y in classic["years"] for p in y["players"] if p.get("config")]
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"Classic CS:GO pro configs {span}, converted for CS2",
+        "url": f"{BASE}/classic/",
+        "breadcrumb": breadcrumb_ld([("All players", f"{BASE}/"), ("Classic", f"{BASE}/classic/")]),
+        "mainEntity": {"@type": "ItemList", "numberOfItems": len(entries), "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": n, "url": u} for i, (n, u) in enumerate(entries, 1)]},
+    }
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Classic CS:GO Pro Configs {span}, Converted for CS2 — Top 10 of Each Year</title>
+  <title>Classic CS:GO Pro Configs {span} for CS2 — Yearly Top 10s</title>
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{BASE}/classic/">
   <meta name="theme-color" content="#0d1014">
@@ -1086,6 +1274,7 @@ def classic_index_page(classic, players_by_slug) -> str:
   <meta property="og:image" content="{BASE}/assets/og-default.png">
   <link rel="icon" href="{FAVICON}">
   <link rel="stylesheet" href="{asset_url('style.css')}">
+  <script type="application/ld+json">{json_script(ld)}</script>
 </head>
 <body data-page="plain">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -1192,8 +1381,8 @@ def index_page(players, top10_data, generated, classic=None) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CS2 Pro Configs — {count} Pro Player Settings as Copy-Paste Console Commands</title>
-  <meta name="description" content="Browse {count} CS2 pro players' full settings and copy ready-to-paste console commands: crosshair, sensitivity, viewmodel, HUD, radar and full configs. Works with any mouse DPI.">
+  <title>CS2 Pro Configs — {count} Pro Settings to Copy &amp; Paste</title>
+  <meta name="description" content="{count} CS2 pros' settings as ready-to-paste console commands: crosshair, sensitivity, viewmodel, HUD, radar and full configs, for any mouse DPI.">
   <link rel="canonical" href="{BASE}/">
   <meta name="theme-color" content="#0d1014">
   <meta property="og:site_name" content="CS2 Pro Configs">
@@ -1375,6 +1564,7 @@ def robots_txt() -> str:
 
 
 def main() -> None:
+    _load_sized_manifest()
     index = json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))
     photos = load_photos()
     players = [with_photo(p, photos) for p in index["players"]]
@@ -1420,6 +1610,7 @@ def main() -> None:
     emit(ROOT / "index.html", index_page(players, top10_data, generated, classic), f"{BASE}/", "1.0")
     print("index.html")
 
+    related = related_by_edpi(players)
     n = 0
     for p in players:
         slug = p["slug"]
@@ -1430,7 +1621,8 @@ def main() -> None:
         xp = crosshair["players"][slug]
         d = ROOT / "p" / slug
         d.mkdir(parents=True, exist_ok=True)
-        emit(d / "index.html", player_page(rec, xp, crosshair["reference"], top10_rank.get(slug), classic_of.get(slug, ())),
+        emit(d / "index.html", player_page(rec, xp, crosshair["reference"], top10_rank.get(slug), classic_of.get(slug, ()),
+                         related.get(slug, ())),
              f"{BASE}/p/{slug}/", "0.8")
         write_if_changed(ROOT / "cfg" / f"{slug}.cfg", player_cfg(rec, xp))
         n += 1
@@ -1453,7 +1645,7 @@ def main() -> None:
                 rec = classic_rec(y, p, players_by_slug)
                 d = ROOT / "classic" / gkey(y) / p["id"]
                 d.mkdir(parents=True, exist_ok=True)
-                emit(d / "index.html", classic_page(y, p, rec, xp, crosshair["reference"], players_by_slug),
+                emit(d / "index.html", classic_page(y, p, rec, xp, crosshair["reference"], players_by_slug, classic["years"]),
                      f"{BASE}/classic/{gkey(y)}/{p['id']}/", "0.7")
                 write_if_changed(ROOT / "cfg" / "classic" / f"{rec['slug']}.cfg", classic_cfg(rec, xp, y, p))
                 m += 1
@@ -1463,6 +1655,7 @@ def main() -> None:
     write_if_changed(ROOT / "404.html", not_found_page())
     write_if_changed(ROOT / "sitemap.xml", sitemap_xml(entries))
     write_if_changed(ROOT / "robots.txt", robots_txt())
+    finish_sized_avatars()
     print("sitemap.xml robots.txt 404.html player.html")
 
 
