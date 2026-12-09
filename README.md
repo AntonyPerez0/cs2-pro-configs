@@ -219,6 +219,10 @@ links): `python3 -m http.server` and open http://localhost:8000.
 The HTML pages and `cfg/<slug>.cfg` are generated: edit `scraper/sitegen.py` (or
 `assets/`), not the generated files, then rebuild.
 
+Avatar URLs in the generated pages carry `?v=<first 8 hex digits of the file's sha256>`
+(for an original, the start of the hash `data/avatars/sized.json` records). An avatar
+replaced in place gets a new URL, so `/data/avatars/*` can be cached for a long time.
+
 </details>
 
 ## Classic configs (2011-2015)
