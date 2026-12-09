@@ -6,6 +6,7 @@ refresh). Exit code 1 on any failure. The conversion itself is pinned on fixed
 inputs by test_crosshair.mjs.
 """
 
+import hashlib
 import html
 import json
 import re
@@ -222,7 +223,6 @@ for f in list((ROOT / "p").glob("*/index.html")) + list((ROOT / "classic").glob(
 check("every profile with a sensitivity has the DPI matcher", no_matcher[:5], [])
 
 # ---- every page loads the current app.js / style.css (hash-versioned URLs, so no cached old copy) ----
-import hashlib  # noqa: E402
 want = {n: hashlib.sha256((ROOT / "assets" / n).read_bytes()).hexdigest()[:10] for n in ("app.js", "style.css")}
 stale = []
 for f in [ROOT / "index.html", ROOT / "404.html", *(ROOT / "p").glob("*/index.html"), *(ROOT / "classic").rglob("index.html")]:
@@ -274,7 +274,7 @@ for src, srcset in imgs:
     if not srcset:
         bad_avatar.append(f"{src}: no srcset")
         continue
-    for url, want_w in zip((u.split()[0].lstrip("/") for u in srcset.split(", ")), (72, 144)):
+    for url, want_w in zip((u.split()[0].lstrip("/").split("?")[0] for u in srcset.split(", ")), (72, 144)):
         if not (ROOT / url).is_file():
             bad_avatar.append(f"{url}: missing")
         elif url.startswith("data/avatars/") and url.split("/")[2].isdigit():
@@ -282,6 +282,18 @@ for src, srcset in imgs:
                 if im.width != want_w:
                     bad_avatar.append(f"{url}: {im.width} px wide")
 check("72 px avatars are served from resized 1x/2x copies", (len(imgs) > 100, bad_avatar[:5]), (True, []))
+
+# ---- every avatar URL carries ?v=<hash of that file>, so it can be cached for a year ----
+# (paths aren't content-hashed and the weekly refresh can replace an image in place)
+unversioned, n_avatar_urls = [], 0
+for f in [ROOT / "index.html", *sorted((ROOT / "p").glob("*/index.html")), *sorted((ROOT / "classic").rglob("index.html"))]:
+    for url in re.findall(r'(?:https://[^/"]+)?/(data/avatars/[^"\s,]+)', f.read_text(encoding="utf-8")):
+        n_avatar_urls += 1
+        path, _, query = url.partition("?")
+        want = "v=" + hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:8] if (ROOT / path).is_file() else None
+        if query != want:
+            unversioned.append(f"{f.relative_to(ROOT)}: {url} (want ?{want})")
+check("avatar URLs carry a content-hash ?v= that matches the file", (n_avatar_urls > 1000, unversioned[:5]), (True, []))
 
 # ---- hardening helpers ----
 s = json_script({"v": "a</script>b"})

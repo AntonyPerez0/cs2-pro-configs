@@ -301,6 +301,28 @@ AVATAR_SIZES = (72, 144)
 SIZED_MANIFEST = AVATAR_DIR / "sized.json"
 _sized_old: dict = {}  # original path -> hash, from the last build
 _sized_new: dict = {}  # this build's
+_file_digests: dict = {}  # repo-relative path -> content hash, this build
+_resized: set = set()  # resized copies already (re)made this build
+
+
+def file_digest(path: str) -> str:
+    """sha256 of a repo file's bytes, first 16 hex digits (the value sized.json records)."""
+    if path not in _file_digests:
+        _file_digests[path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:16]
+    return _file_digests[path]
+
+
+# Avatar paths aren't content-hashed and the weekly refresh can replace an image in
+# place, so every avatar URL in the generated HTML carries ?v=<hash of the file it
+# points at>. The URL changes exactly when the image does, which makes a long cache safe.
+AVATAR_VERSION_LEN = 8
+
+
+def versioned(path: str) -> str:
+    """`path` with a ?v= content-hash query, or unchanged when the file isn't there."""
+    if not (ROOT / path).is_file():
+        return path
+    return f"{path}?v={file_digest(path)[:AVATAR_VERSION_LEN]}"
 
 
 def _load_sized_manifest() -> None:
@@ -321,8 +343,8 @@ def sized_avatar(path: str, width: int):
     if not src.is_file():
         return None
     out = AVATAR_DIR / str(width) / rel
-    digest = _sized_new.get(path) or hashlib.sha256(src.read_bytes()).hexdigest()[:16]
-    if not out.is_file() or _sized_old.get(path) != digest:
+    digest = file_digest(path)
+    if out not in _resized and (not out.is_file() or _sized_old.get(path) != digest):
         try:
             from PIL import Image  # Pillow, see requirements.txt
         except ImportError:
@@ -334,6 +356,8 @@ def sized_avatar(path: str, width: int):
             out.parent.mkdir(parents=True, exist_ok=True)
             im.resize((width, round(im.height * width / im.width)), Image.LANCZOS).save(
                 out, "WEBP", quality=82, method=6)
+            _file_digests.pop(out.relative_to(ROOT).as_posix(), None)
+        _resized.add(out)  # once per build, however many pages show it
     _sized_new[path] = digest
     return out.relative_to(ROOT).as_posix()
 
@@ -356,8 +380,8 @@ def avatar_img(path: str, size: int, lazy: bool = False, alt: str = "") -> str:
         x1, x2 = (sized_avatar(path, w) for w in AVATAR_SIZES)
         if x1:
             src = x1
-            srcset = f' srcset="/{esc(x1)} 1x, /{esc(x2 or path)} 2x"'
-    return (f'<img class="avatar" src="/{esc(src)}"{srcset} alt="{esc(alt)}" width="{size}" height="{size}"'
+            srcset = f' srcset="/{esc(versioned(x1))} 1x, /{esc(versioned(x2 or path))} 2x"'
+    return (f'<img class="avatar" src="/{esc(versioned(src))}"{srcset} alt="{esc(alt)}" width="{size}" height="{size}"'
             + (' loading="lazy"' if lazy else "") + ">")
 
 
@@ -588,7 +612,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
             + (f", {res}" + (f" {video['Scaling Mode']}" if video.get("Scaling Mode") else "") if res else "")
             + ", viewmodel, HUD and radar.")
 
-    avatar_url = f"{BASE}/{rec['avatar']}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
+    avatar_url = f"{BASE}/{versioned(rec['avatar'])}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
     og_desc = (f"{nick}'s CS2 " + ({"converted": "crosshair (converted to the new system), sensitivity",
                                      "copied": "crosshair, sensitivity"}.get(kind, "sensitivity"))
                + (f" ({edpi} eDPI)" if edpi else "") + ", viewmodel, HUD and radar as copy-paste console commands.")
@@ -1082,7 +1106,7 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
             + ("for CS2: " + ", ".join(has) + (" and more." if more else ".") if has else "converted for CS2."))
     avatar_html = (avatar_img(rec["avatar"], 92, alt=photo_alt(p) if p.get("photo") else "") if rec.get("avatar")
                    else letter_div(nick))
-    image = f"{BASE}/{rec['avatar']}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
+    image = f"{BASE}/{versioned(rec['avatar'])}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
     crumbs = [("All players", f"{BASE}/"), ("Classic", f"{BASE}/classic/"),
               (label, f"{BASE}/classic/#y{key}"), (nick, url)]
     entity = {
