@@ -697,6 +697,8 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
         f'<button type="button" class="btn small" data-copy="{esc(console_line(piece))}">'
         f'Copy crosshair{f" {i + 1}/{len(pieces)}" if len(pieces) > 1 else ""}</button>'
         for i, piece in enumerate(pieces))
+    if xp.get("shareCode"):  # set by crosshair.mjs only when it is the code of this very crosshair
+        buttons += f'<button type="button" class="btn ghost small" data-copy="{esc(xp["shareCode"])}">Copy share code</button>'
     return f'''<section class="section" id="crosshair">
       <div class="section-head"><h2>Crosshair <span class="tag">new system</span></h2>
         {buttons}</div>

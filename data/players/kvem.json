@@ -3,7 +3,7 @@
   "nick": "Kvem",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9KdllQNlhPQUNXX1B3Y2Z1WmFnSG9sLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.kQFAP76L1wLSUT72gvLcttu-VaLMS1ZzhF-mvBk25jI",
   "real_name": "Vladyslav Korol",
-  "crosshair_code": null,
+  "crosshair_code": "CSHMaMsuZ4tkuSMkpx6ajXU9XyuWcjcxMG5nKQKj8STPGH",
   "steamid64": "76561198845436666",
   "launch_options": "-console -novid -allow_third_party_software -tickrate 128 +mat_queue_mode 2 +cl_interp_ratio 1",
   "tables": {

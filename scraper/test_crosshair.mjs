@@ -258,6 +258,26 @@ check('...each with a note in the log that says why', logged.map((l) => l.replac
   'Share code checksum mismatch.', 'Invalid share-code character: l.', 'Expected CSGO- followed by five groups of five characters.',
   'Share code overflows 18 bytes.', 'Share code version 2 is not supported.']);
 
+// ---- share codes: offered only for the crosshair shown ----
+// a made-up "CS" code: style 4, length 2, thickness 1, gap 1, green, no outline, dot, authored at 960p
+const shareCode = (height = 960, length = 2) => encode([1, height & 255, height >> 8, 4 | 64, 0, 255, 0, 255,
+  0, 0, 0, 255, 1, 1, 0, length, 255, 3, 0, 0, 0, 90]);
+const listing = (code, over = {}) => ({ slug: 'made', crosshair_code: code, tables: {}, convars: {
+  cl_crosshairstyle: '4', cl_crosshair_length: '2', cl_crosshair_thickness: '1.000000', cl_crosshair_gap: '1',
+  cl_crosshairdot: 'true', cl_crosshair_t: 'false', cl_crosshair_drawoutline: '0', cl_crosshair_recoil: '0',
+  cl_crosshaircolor_r: '0', cl_crosshaircolor_g: '255', cl_crosshaircolor_b: '0', cl_crosshaircolor_a: '255',
+  cl_crosshair_screen_height: '960', ...over } });
+const offered = (r) => convertPlayer(r).shareCode ?? null;
+const own = shareCode();
+check('a listed code that gives the listed crosshair is offered', [convertPlayer(listing(own)).kind, offered(listing(own))], ['copied', own]);
+check('...not one of another size or screen height',
+  [offered(listing(shareCode(960, 3))), offered(listing(shareCode(1080))), offered(listing(own, { cl_crosshairdot: '0' }))], [null, null, null]);
+check('...not one that does not decode, an old one, or none',
+  [`${own.slice(0, -1)}${own.endsWith('A') ? 'B' : 'A'}`, INTERIM, null].map((c) => offered(listing(c))), [null, null, null]);
+check('a match crosshair offers its own code, never the listed one', withMatch(listing(own), shareCode(960, 3)).shareCode, shareCode(960, 3));
+check('...none when it is an interim code', withMatch(listing(own), INTERIM).shareCode, undefined);
+check('...none for a converted crosshair', offered({ ...rec('donk'), crosshair_code: own }), null);
+
 // ---- classic configs: settings CS:GO gained later are off, with the right reason ----
 const classicP = (date, convars = {}, extra = {}) => ({ id: 'x', config: { date, ...extra,
   convars: { cl_crosshairsize: '2', cl_crosshairgap: '-1', cl_crosshairstyle: '4', ...convars } } });

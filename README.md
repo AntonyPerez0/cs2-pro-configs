@@ -33,6 +33,9 @@ https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 3. In CS2, open the console (`~` or `` ` `` key), paste, press Enter. For the full
    config, paste and Enter each part in turn.
 
+Where the site has the share code of the crosshair a page shows, **Copy share code**
+copies it for CS2's own crosshair import.
+
 > [!TIP]
 > Or download the player's **.cfg**, save it in `Counter-Strike Global Offensive/game/csgo/cfg/` and run `exec <name>` in the console (for example `exec donk`). It holds the same converted commands, one per line.
 
@@ -80,6 +83,11 @@ Each page shows one crosshair and says where it comes from, in this order:
    is copied as-is, clamped to CS2's range.
 3. **Converted from the old crosshair:** settings.gg lists only the **pre-patch**
    crosshair, so the site converts it.
+
+**Share codes:** a page has a "Copy share code" button only for a `CS` code of the very
+crosshair it shows: the match's code, or, on a page showing the settings.gg listing, the
+code `scrape.py` found there (`crosshair_code`), when it decodes to the same paste as the
+listed settings (`crosshair.mjs`). Interim and converted crosshairs have no button.
 
 If a procrosshairs.com page fails or its format changes, the last known match crosshair
 stays and the log says so. Pros settings.gg has no profile for (NiKo) are listed by hand in

@@ -3,7 +3,7 @@
   "nick": "faveN",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9aRkxoNFBMVzFXd2RTeXZlaGZWb21ZLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.N3qMzcPeEJG9rw3jYUYasS8essvVYVzKBtN0TksbuVY",
   "real_name": "Josef Baumann",
-  "crosshair_code": null,
+  "crosshair_code": "CSZwd9qDiRGviyFOQaCoyoJyiPhjZtVPXPqoGvmRACUAVR",
   "steamid64": "76561198118196092",
   "launch_options": "-high -nod3d9ex -novid -tickrate 128 -processheap -nojoy +cl_forcepreload 1",
   "tables": {

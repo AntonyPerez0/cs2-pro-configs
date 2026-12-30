@@ -3,7 +3,7 @@
   "nick": "lux",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9QT0FBZzVZcWJJMmMwU041Yi1fdkk4LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.JR0iIcbY3WEPRLLdxcq3gINqP0odZCw-RsGTSeJz2S4",
   "real_name": "Lucas Meneghini",
-  "crosshair_code": null,
+  "crosshair_code": "CSk2dwXv3ixycSe8Rt95tM6U5c8eLj6R7pXRqqYROAh3HB",
   "steamid64": "76561198074017668",
   "launch_options": "-freq 240 -novid -tickrate 128 -nojoy +cl_interp_ratio 1 +rate 999999 +clientport 20075 -allow_third_party_software",
   "tables": {

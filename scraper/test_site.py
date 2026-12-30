@@ -167,7 +167,7 @@ check("the sample player has a crosshair, even when the first one has none",
 
 # a crosshair longer than one console line gets one copy button per piece
 some = sample_slug({s: P[s] for s in records})
-long_xp = {**P[some], "kind": "converted", "commands": [f"cl_crosshair_dynamic_splitdist {i:020d}" for i in range(20)]}
+long_xp = {**P[some], "shareCode": None, "kind": "converted", "commands": [f"cl_crosshair_dynamic_splitdist {i:020d}" for i in range(20)]}
 section = crosshair_section_html(records[some], long_xp, xh["reference"])
 copies = [html.unescape(v) for v in re.findall(r'data-copy="([^"]*)"', section)]
 check("long crosshair split into copy pieces that fit",
@@ -180,7 +180,7 @@ WIDE = {"style": 7, "_length": 10, "_thickness": 10, "_gap": -10, "dot": 1, "_t"
         "outline_r": 0, "outline_g": 0, "outline_b": 0, "outline_a": 255, "_recoil": 1, **{f"color_{c}": 255 for c in "rgba"},
         "_dynamic_spread_limit": 255, "_screen_height": 1080}
 wide = [f"cl_crosshair{k} {v}" for k, v in WIDE.items()] + ["cl_ironsight_usecrosshaircolor 0", "cl_ironsight_dot_scale 1.5"]
-section = crosshair_section_html(records[some], {**P[some], "kind": "copied", "commands": wide, "warnings": [], "preview": None},
+section = crosshair_section_html(records[some], {**P[some], "shareCode": None, "kind": "copied", "commands": wide, "warnings": [], "preview": None},
                                  xh["reference"])
 check("a long new-format crosshair is one copy button",
       (len("; ".join(wide)) > LINE_LIMIT, re.findall(r'data-copy="([^"]*)"', section), "Copy crosshair</button>" in section),
@@ -191,6 +191,34 @@ check("no paste holds a setting CS2 hides for its style",
       [f"{s}: {c}" for g in (P, xh.get("classic", {})) for s, p in g.items() for c in p.get("commands", [])
        for name, styles in STYLE_ONLY.items()
        if c.startswith(f"cl_crosshair_dynamic_{name} ") and dict(x.split(" ") for x in p["commands"])["cl_crosshairstyle"] not in styles][:5], [])
+
+# ---- "Copy share code": only the "CS" code of the crosshair the page shows ----
+def share_buttons(page):
+    return re.findall(r'data-copy="([^"]*)">Copy share code</button>', page)
+
+
+MADE_CODE = "CS" + "aB3" * 14 + "xY"
+made = {"slug": "made", "nick": "Made", "crosshair_code": MADE_CODE, "convars": {}, "tables": {}}
+listed_xp = {"kind": "copied", "height": 1080, "heightSource": "config", "commands": ["cl_crosshairstyle 4"]}
+check("a listed crosshair with its own code has one share code button",
+      share_buttons(player_page(made, {**listed_xp, "shareCode": MADE_CODE}, xh["reference"])), [MADE_CODE])
+# crosshair.mjs leaves shareCode out for a code that differs from the listed crosshair or doesn't decode
+check("...and none when crosshair.mjs didn't accept the code, whatever the record holds",
+      share_buttons(player_page(made, listed_xp, xh["reference"])), [])
+
+bad_share = []
+for slug, rec in records.items():
+    found = share_buttons((ROOT / "p" / slug / "index.html").read_text(encoding="utf-8"))
+    if P[slug]["kind"] == "match":
+        code = rec["match_crosshair"]["code"]
+        ok = found == ([] if code.startswith("CSGO-") else [code])
+    elif P[slug]["kind"] == "copied":  # a listing without a code is fine
+        ok = found in ([], [rec.get("crosshair_code")])
+    else:
+        ok = not found
+    if not ok:
+        bad_share.append(f"{slug}: {found}")
+check("share code buttons hold the code of the crosshair shown", bad_share[:5], [])
 
 # ---- viewmodel_presetpos can't reset the viewmodel just pasted ----
 full_vm = {"viewmodel_fov": "68", "viewmodel_offset_x": "2.5", "viewmodel_offset_y": "0", "viewmodel_offset_z": "-1.5"}
@@ -628,6 +656,20 @@ check("scraper: when match pages take too long the rest keep theirs, unasked, an
 check("scraper: no match page is asked for once the time is up", run_scraper(many, {}, budget=0)[2], [])
 # after the budget, one page's two 10 s tries and the pauses of 2 and 4 s
 check("scraper: an outage of procrosshairs.com adds 2 minutes at most", scrape.MATCH_BUDGET + 2 * 10 + 2 + 4 <= 120, True)
+
+# ---- scraper: the share code settings.gg lists ----
+MADE_CODE = "CS" + "aB3" * 14 + "xY"
+for what, text, want in (
+        ("a new-format code", f"<p>{MADE_CODE}</p>", MADE_CODE),
+        ("a quoted one", f'<a data-code="{MADE_CODE}">x</a>', MADE_CODE),
+        ("an interim or old CSGO- code", f"<p>{OLD_CODE}</p>", None),
+        ("43 characters after CS", f"<p>{MADE_CODE[:-1]}</p>", None),
+        ("45 characters after CS", f"<p>{MADE_CODE}z</p>", None),
+        *((f"a code inside a longer token ({c!r} before)", f"<p>{c}{MADE_CODE}</p>", None) for c in "a_-"),
+        *((f"a code inside a longer token ({c!r} after)", f"<p>{MADE_CODE}{c}</p>", None) for c in "_-"),
+        ("no code", "<p>-</p>", None)):
+    check(f"scraper: the crosshair code from a profile with {what}",
+          scrape.parse_profile(f"<h1>x</h1>{text}", "x")["crosshair_code"], want)
 
 # ---- players settings.gg has no profile for (MATCH_ONLY) ----
 NIKO = {"slug": "niko", "nick": "NiKo", "real_name": "Nikola Kovač", "steamid64": "76561198041683378"}

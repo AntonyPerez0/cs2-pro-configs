@@ -254,6 +254,11 @@ function matchConvars(rec) {
     console.error(`${rec.slug}: match crosshair ${code} ignored: ${e.message}`);
     return null;
   }
+  return shareConvars(s);
+}
+
+/** A decoded "CS" share code as convars. */
+function shareConvars(s) {
   const rgba = (prefix, c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [`${prefix}_${k}`, v]));
   return {
     cl_crosshairstyle: s.style, cl_crosshair_length: s.length, cl_crosshair_thickness: s.thickness, cl_crosshair_gap: s.gap,
@@ -266,13 +271,34 @@ function matchConvars(rec) {
   };
 }
 
+/** Whether importing this share code gives the crosshair these commands paste. False when it doesn't decode. */
+function codeGives(code, commands, height, source) {
+  let decoded;
+  try {
+    decoded = decodeCS(code);
+  } catch {
+    return false;
+  }
+  const values = (cmds) => cmds.map((c) => c.split(' ')).map(([name, v]) => `${name} ${Number(v)}`).sort().join(';');
+  return values(passThrough({ convars: shareConvars(decoded) }, height, source).commands) === values(commands);
+}
+
 export function convertPlayer(rec) {
   const { height, source } = playerHeight(rec);
   const listedNew = NEW_ONLY.some((k) => rec.convars?.[k] !== undefined);
   const match = matchConvars(rec);
   // listedNew: whether settings.gg's own config, which the page also offers, is in the new format
-  if (match) return { ...passThrough({ convars: match }, height, source), kind: 'match', heightSource: 'code', warnings: [], listedNew };
-  if (listedNew) return passThrough(rec, height, source);
+  // shareCode: the "CS" code of the crosshair shown, for the page's "Copy share code" button
+  if (match) {
+    const code = rec.match_crosshair.code;
+    return { ...passThrough({ convars: match }, height, source), kind: 'match', heightSource: 'code', warnings: [], listedNew,
+      ...(code.startsWith('CSGO-') ? {} : { shareCode: code }) };
+  }
+  if (listedNew) {
+    const listed = passThrough(rec, height, source);
+    const code = rec.crosshair_code;
+    return code && codeGives(code, listed.commands, listed.height, source) ? { ...listed, shareCode: code } : listed;
+  }
   // numbers and booleans only: anything else (e.g. a value with ';') is dropped
   // here rather than letting it reject the whole crosshair. spread_limit is a
   // post-update cvar the legacy parser refuses; it does nothing for a static cross

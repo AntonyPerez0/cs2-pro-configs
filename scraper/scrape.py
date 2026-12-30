@@ -151,7 +151,8 @@ def demojibake(s):
         return s
 
 
-CROSSHAIR_RE = re.compile(r"(CSGO-[A-Za-z0-9]{5}(?:-[A-Za-z0-9]{5}){4})")
+# a share code of the crosshair system since Sept 22, 2026; the older "CSGO-" ones no longer import
+CROSSHAIR_RE = re.compile(r"(?<![A-Za-z0-9_-])CS[A-Za-z0-9]{44}(?![A-Za-z0-9_-])")
 STEAMID_RE = re.compile(r"procrosshairs\.com/player/(\d+)/")
 CONVAR_LINE_RE = re.compile(r'^"([^"]+)"\s*"([^"]*)"\s*$')
 # convar keys only: "say hi;bind mouse1 quit" "1" parses but is not a convar -
@@ -174,7 +175,7 @@ def parse_profile(html: str, slug: str) -> dict:
             rec["real_name"] = demojibake(d.get_text(strip=True))
 
     m = CROSSHAIR_RE.search(html)
-    rec["crosshair_code"] = m.group(1) if m else None
+    rec["crosshair_code"] = m.group(0) if m else None
 
     m = STEAMID_RE.search(html)
     rec["steamid64"] = m.group(1) if m else None
