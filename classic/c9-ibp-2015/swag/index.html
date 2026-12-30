@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>swag CS:GO Config for CS2 (iBUYPOWER, January 2015)</title>
   <meta name="description" content="swag&#39;s CS:GO settings from 2016 (iBUYPOWER, January 2015) for CS2: 400 DPI x 2.15 sens (860 eDPI), viewmodel and more.">
   <link rel="canonical" href="https://copyprosta.com/classic/c9-ibp-2015/swag/">
-  <meta name="theme-color" content="#0d1014">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181b21" media="(prefers-color-scheme: dark)">
   <meta property="og:site_name" content="CS2 Pro Configs">
   <meta property="og:title" content="swag January 2015 — classic CS:GO config for CS2">
   <meta property="og:description" content="swag&#39;s CS:GO settings from 2016 (iBUYPOWER, January 2015) for CS2: 400 DPI x 2.15 sens (860 eDPI), viewmodel and more.">
@@ -14,111 +15,146 @@
   <meta property="og:url" content="https://copyprosta.com/classic/c9-ibp-2015/swag/">
   <meta property="og:image" content="https://copyprosta.com/data/avatars/classic/swag-c9-ibp-2015.webp?v=f9debe66">
   <meta name="twitter:card" content="summary">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff8a3c'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' font-family='monospace' font-weight='bold' fill='%231a0e02'%3ECS%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/assets/style.css?v=9c145aec6f">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"ProfilePage","name":"swag CS:GO Config for CS2 (iBUYPOWER, January 2015)","url":"https://copyprosta.com/classic/c9-ibp-2015/swag/","mainEntity":{"@type":"Person","name":"swag","alternateName":"Braxton Pierce","jobTitle":"Counter-Strike professional player","url":"https://copyprosta.com/classic/c9-ibp-2015/swag/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All players","item":"https://copyprosta.com/"},{"@type":"ListItem","position":2,"name":"Classic","item":"https://copyprosta.com/classic/"},{"@type":"ListItem","position":3,"name":"swag","item":"https://copyprosta.com/classic/c9-ibp-2015/swag/"}]}}
-  </script>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>(function(d){d.className='js';try{var t=localStorage.getItem('copyprosta:theme');if(t==='dark'||t==='light')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+  <link rel="stylesheet" href="/assets/style.css?v=a3beb6e805">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","name":"swag CS:GO Config for CS2 (iBUYPOWER, January 2015)","url":"https://copyprosta.com/classic/c9-ibp-2015/swag/","mainEntity":{"@type":"Person","name":"swag","alternateName":"Braxton Pierce","jobTitle":"Counter-Strike professional player","url":"https://copyprosta.com/classic/c9-ibp-2015/swag/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"All players","item":"https://copyprosta.com/"},{"@type":"ListItem","position":2,"name":"Classic","item":"https://copyprosta.com/classic/"},{"@type":"ListItem","position":3,"name":"swag","item":"https://copyprosta.com/classic/c9-ibp-2015/swag/"}]}}</script>
 </head>
-<body data-page="player-static">
+<body data-page="player-static" data-names="/assets/names.json?v=962790329f">
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15A1.5 1.5 0 0 1 4 13.5V6a2 2 0 0 1 2-2h7.5A1.5 1.5 0 0 1 15 5.500"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.200-4.200"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500" fill="currentColor"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.200A8 8 0 0 1 9.800 4a8 8 0 1 0 10.200 10.200Z"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></symbol></svg>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="/">CS2<span class="dot">//</span>PROS <small>configs</small></a>
-      <div class="spacer"></div>
-      <a class="btn ghost small" href="/classic/">Classic</a>
-      <a class="btn ghost small" href="/">All players</a>
+  <header class="top" id="top">
+    <div class="wrap top-in">
+      <a class="logo" href="/"><svg class="mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8"/><path d="M14 6h4v7h-4zM14 19h4v7h-4zM6 14h7v4H6zM19 14h7v4h-7z"/></svg><span>copyprosta</span></a>
+      <button type="button" class="icon-btn find-btn needs-js" id="find" aria-expanded="false" aria-controls="find-form"><span class="sr-only">Search</span><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <form class="find needs-js" id="find-form" role="search" action="/" aria-label="All pages">
+        <label class="sr-only" for="find-q">Go to a player</label>
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="find-q" name="q" type="search" placeholder="Go to a player" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="find-list">
+        <ul class="find-list" id="find-list" role="listbox" aria-label="Players" hidden></ul>
+      </form>
+      <button type="button" class="icon-btn menu-btn needs-js" id="menu" aria-expanded="false" aria-controls="menu-panel"><span class="sr-only">Menu</span><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div class="menu" id="menu-panel">
+        <nav class="nav" id="nav" aria-label="Main">
+          <ul>
+            <li><a href="/#players">Players</a></li>
+            <li><a href="/#top10">Top 10</a></li>
+            <li><a href="/classic/">Classic</a></li>
+            <li><a href="/#how">How to paste</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="theme needs-js" id="theme" role="switch" aria-checked="false"><span class="theme-label">Dark mode</span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span></span></button>
+      </div>
     </div>
   </header>
 
-  <main class="wrap" id="main">
+  <main class="wrap" id="main" tabindex="-1">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">All players</a></li><li><a href="/classic/">Classic</a></li><li><a href="/classic/#yc9-ibp-2015">C9 &amp; iBP · Jan 2015</a></li><li aria-current="page">swag</li></ol></nav>
-    <div class="profile-head">
-      <img class="avatar" src="/data/avatars/classic/swag-c9-ibp-2015.webp?v=f9debe66" alt="swag at Gfinity 2014 Summer Masters (album &quot;Gfinity 3 (08/2014)&quot;), 2014-08" width="92" height="92">
-      <div>
-        <h1>swag <span class="h1-year">Jan 2015</span></h1>
-        <div class="real">Braxton Pierce</div>
-        <div class="links"><a href="/classic/#yc9-ibp-2015">both lineups</a></div>
+    <div class="sum">
+      <div class="who">
+        <img class="avatar" src="/data/avatars/classic/swag-c9-ibp-2015.webp?v=f9debe66" alt="swag at Gfinity 2014 Summer Masters (album &quot;Gfinity 3 (08/2014)&quot;), 2014-08" width="128" height="128">
+        <div>
+          <h1>swag <span class="year">Jan 2015</span></h1>
+          <p class="real">Braxton Pierce</p><p class="stand">iBUYPOWER, January 2015</p>
+          <ul class="links"><li><a href="/classic/#yc9-ibp-2015">Both lineups</a></li></ul>
+        </div>
+      </div>
+      <section class="get" aria-labelledby="get-title">
+        <h2 class="sr-only" id="get-title">swag's crosshair</h2>
+        <div class="get-none"><p class="get-src">No crosshair to copy</p><p class="note">This one can't be converted to the current game. <a href="#crosshair">Why</a></p><p class="note console-hint">The CS2 console is off by default: turn it on in <b>Settings → Game → Enable Developer Console → Yes</b>. <b>~</b> is the key below Esc.</p></div>
+      </section>
+      <div class="sum-more">
+        <dl class="strip"><div><dt>Config from</dt><dd>2016</dd></div><div><dt>eDPI</dt><dd>860</dd></div><div><dt>DPI</dt><dd>400</dd></div><div><dt>Sensitivity</dt><dd>2.15</dd></div><div><dt>Resolution</dt><dd>1920x1080</dd></div><div><dt>Picture</dt><dd>16:9</dd></div></dl>
+        <div class="actions"><a class="btn btn-2" href="#full-config">See full config</a><a class="btn btn-2" href="/cfg/classic/swag-c9-ibp-2015.cfg" download="swag-c9-ibp-2015.cfg"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download .cfg</a></div>
       </div>
     </div>
-    <div class="chips profile-chips"><span class="chip"><b>iBUYPOWER</b> January 2015</span><span class="chip">config 2016</span><a class="chip" href="#sources" title="Where the photo comes from">photo 2014-08</a><span class="chip"><b>400</b> DPI</span><span class="chip">1920x1080</span><span class="chip">16:9</span></div>
-    <p class="note classic-note">iBUYPOWER in January 2015 (until 5 January, then as GX), with AZK, DaZeD, Hiko and Skadoodle. These are swag's CS:GO settings from 2016, the closest to January 2015 we found, with the sensitivity from 2014-08-14 and the resolution from 2016-12-13. Source confidence: <b>medium</b>.</p>
-    <p class="note">Every crosshair of his own that is dated (spring 2013, early 2016, Liquipedia&#39;s 2018 table) uses style 1, the default static crosshair, which can&#39;t be converted. This is his early-2016 config, the closest to January 2015. The sensitivity is not taken from it: Liquipedia&#39;s table, unchanged from August 2014 to January 2015, gives 2.15 at 400 DPI, the same 2.15 as his 2012-13 config, where this one has 1.1.</p>
-    <div class="head-actions">
-      
-      <a class="btn ghost" href="/cfg/classic/swag-c9-ibp-2015.cfg" download="swag-c9-ibp-2015.cfg">Download .cfg</a>
-      <a class="btn ghost" href="#full-config">Full config ↓</a>
-    </div>
-    <p class="note">The CS2 console is off by default: turn it on in <b>Settings → Game → Enable Developer Console → Yes</b>. <b>~</b> is the key below Esc.</p>
-    <section class="section" id="crosshair">
-      <div class="section-head"><h2>Crosshair <span class="tag">new system</span></h2></div>
-      <p class="note warn">This crosshair can't be converted automatically: Old styles 0 and 1 (the default styles) drew a different reticle, not bars from size, thickness and gap, so they cannot be converted.</p>
+    <div class="callout"><p>iBUYPOWER in January 2015 (until 5 January, then as GX), with AZK, DaZeD, Hiko and Skadoodle. These are swag's CS:GO settings from 2016, the closest to January 2015 we found, with the sensitivity from 14 Aug 2014 and the resolution from 13 Dec 2016. Source confidence: <b>medium</b>.</p><details class="more"><summary>Notes about this config</summary><p>Every crosshair of his own that is dated (spring 2013, early 2016, Liquipedia&#39;s 2018 table) uses style 1, the default static crosshair, which can&#39;t be converted. This is his early-2016 config, the closest to January 2015. The sensitivity is not taken from it: Liquipedia&#39;s table, unchanged from August 2014 to January 2015, gives 2.15 at 400 DPI, the same 2.15 as his 2012-13 config, where this one has 1.1.</p></details></div>
+    <nav class="toc-m" aria-label="On this page"><details class="more"><summary>On this page</summary><ul><li><a href="#crosshair">Crosshair</a></li><li><a href="#how">How to paste</a></li><li><a href="#full-config">Full config</a></li><li><a href="#mouse">Mouse and sensitivity</a></li><li><a href="#viewmodel">Viewmodel</a></li><li><a href="#radar">Radar</a></li><li><a href="#hud">HUD</a></li><li><a href="#misc">Other settings</a></li><li><a href="#adapted">Adapted for CS2</a></li><li><a href="#video">Video settings</a></li><li><a href="#sources">Sources</a></li><li><a href="#original">Original config</a></li><li><a href="#related">More from C9 &amp; iBP · Jan 2015</a></li></ul></details></nav>
+    <div class="body">
+      <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul><li><a href="#crosshair">Crosshair</a></li><li><a href="#how">How to paste</a></li><li><a href="#full-config">Full config</a></li><li><a href="#mouse">Mouse and sensitivity</a></li><li><a href="#viewmodel">Viewmodel</a></li><li><a href="#radar">Radar</a></li><li><a href="#hud">HUD</a></li><li><a href="#misc">Other settings</a></li><li><a href="#adapted">Adapted for CS2</a></li><li><a href="#video">Video settings</a></li><li><a href="#sources">Sources</a></li><li><a href="#original">Original config</a></li><li><a href="#related">More from C9 &amp; iBP · Jan 2015</a></li></ul></nav>
+      <div class="secs">
+        <section class="sec" id="crosshair" aria-labelledby="crosshair-title">
+      <div class="sec-head"><h2 id="crosshair-title">Crosshair</h2></div>
+      <p class="callout">This crosshair can't be converted automatically: Old styles 0 and 1 (the default styles) drew a different reticle, not bars from size, thickness and gap, so they cannot be converted.</p>
       <p class="note">Converter: <a href="https://github.com/sebastianspicker/small-indie-crosshair-company" target="_blank" rel="noopener">small-indie-crosshair-company</a> v0.19.1, model community-static-v11, CS2 build 2000922, crosshair settings unchanged through 2000955.</p>
     </section>
-    <section class="section" id="full-config">
-      <div class="section-head"><h2>Full config <span class="tag">2 parts</span></h2>
-        <a class="btn ghost small" href="/cfg/classic/swag-c9-ibp-2015.cfg" download="swag-c9-ibp-2015.cfg">Download .cfg</a></div>
-      <p class="note lead">The CS2 console can reject a pasted line longer than 510 characters, so the full config comes in parts: press <b>~</b> in CS2, paste part 1, press Enter, then do the same with the next part. Or download the .cfg, save it in <code>Counter-Strike Global Offensive/game/csgo/cfg/</code> and run <code>exec swag-c9-ibp-2015</code> in the console.</p>
-      <div class="part">
-        <div class="part-head"><span class="part-label">Part 1 · Mouse, viewmodel &amp; radar</span>
-          <button type="button" class="btn small" data-copy="m_pitch 0.022;m_yaw 0.022;sensitivity 2.15;zoom_sensitivity_ratio 1;viewmodel_fov 68;viewmodel_offset_x 2.5;viewmodel_offset_y 0;viewmodel_offset_z -1.5;cl_hud_radar_scale 1;cl_radar_always_centered 1;cl_radar_icon_scale_min 0.6;cl_radar_rotate 1;cl_radar_scale 0.7;cl_radar_square_with_scoreboard 1">Copy part 1</button>
-          <span class="mydpi-slot" data-part="0"></span></div>
-        <div class="cmd" tabindex="0" role="group" aria-label="Console commands, scrollable"><pre><span>m_pitch 0.022;</span> <span>m_yaw 0.022;</span> <span>sensitivity 2.15;</span> <span>zoom_sensitivity_ratio 1;</span> <span>viewmodel_fov 68;</span> <span>viewmodel_offset_x 2.5;</span> <span>viewmodel_offset_y 0;</span> <span>viewmodel_offset_z -1.5;</span> <span>cl_hud_radar_scale 1;</span> <span>cl_radar_always_centered 1;</span> <span>cl_radar_icon_scale_min 0.6;</span> <span>cl_radar_rotate 1;</span> <span>cl_radar_scale 0.7;</span> <span>cl_radar_square_with_scoreboard 1</span></pre></div>
-      </div>
-<div class="part">
-        <div class="part-head"><span class="part-label">Part 2 · HUD &amp; other</span>
-          <button type="button" class="btn small" data-copy="cl_hud_color 1;cl_teamcounter_playercount_instead_of_avatars 0;cl_show_clan_in_death_notice 1;cl_teammate_colors_show 1;hud_scaling 0.9;hud_showtargetid 1;safezonex 1;safezoney 1;cl_prefer_lefthanded 0;cl_showloadout 1">Copy part 2</button>
-          <span class="mydpi-slot" data-part="1"></span></div>
-        <div class="cmd" tabindex="0" role="group" aria-label="Console commands, scrollable"><pre><span>cl_hud_color 1;</span> <span>cl_teamcounter_playercount_instead_of_avatars 0;</span> <span>cl_show_clan_in_death_notice 1;</span> <span>cl_teammate_colors_show 1;</span> <span>hud_scaling 0.9;</span> <span>hud_showtargetid 1;</span> <span>safezonex 1;</span> <span>safezoney 1;</span> <span>cl_prefer_lefthanded 0;</span> <span>cl_showloadout 1</span></pre></div>
-      </div>
-      <p class="note">Convars CS2 renamed are renamed, values outside CS2's range are set to the nearest one it accepts, and convars CS2 doesn't have or that are cheat-protected are left out (see Adapted for CS2 below).</p>
+    <section class="sec" id="how" aria-labelledby="how-title">
+      <div class="sec-head"><h2 id="how-title">How to paste it in CS2</h2></div>
+      <ol class="steps">
+        <li><b>Turn on the console once</b>, as said by the first copy button.</li>
+        <li><b>Copy</b> a crosshair or config here.</li>
+        <li><b>Press <kbd>~</kbd></b> in CS2, paste, press Enter.</li>
+      </ol>
     </section>
-    <section class="section">
-  <div class="section-head"><h2>Mouse &amp; Sensitivity <span class="tag">sensitivity</span></h2>
-  <button type="button" class="btn ghost small" data-copy="m_pitch 0.022;m_yaw 0.022;sensitivity 2.15;zoom_sensitivity_ratio 1">Copy</button></div>
-  <div class="cmd" tabindex="0" role="group" aria-label="Console commands, scrollable"><pre><span>m_pitch 0.022;</span> <span>m_yaw 0.022;</span> <span>sensitivity 2.15;</span> <span>zoom_sensitivity_ratio 1</span></pre></div>
-  <p class="note">DPI &amp; polling rate are set in your <b>mouse software</b>, not in-game. Recommended: DPI 400 · eDPI 860</p>
-  <div id="dpi-slot"></div>
-</section>
-<section class="section">
-  <div class="section-head"><h2>Viewmodel <span class="tag">viewmodel_*</span></h2>
-  <button type="button" class="btn ghost small" data-copy="viewmodel_fov 68;viewmodel_offset_x 2.5;viewmodel_offset_y 0;viewmodel_offset_z -1.5">Copy</button></div>
-  <div class="cmd" tabindex="0" role="group" aria-label="Console commands, scrollable"><pre><span>viewmodel_fov 68;</span> <span>viewmodel_offset_x 2.5;</span> <span>viewmodel_offset_y 0;</span> <span>viewmodel_offset_z -1.5</span></pre></div>
-</section>
-<section class="section">
-  <div class="section-head"><h2>Radar <span class="tag">cl_radar_*</span></h2>
-  <button type="button" class="btn ghost small" data-copy="cl_hud_radar_scale 1;cl_radar_always_centered 1;cl_radar_icon_scale_min 0.6;cl_radar_rotate 1;cl_radar_scale 0.7;cl_radar_square_with_scoreboard 1">Copy</button></div>
-  <div class="cmd" tabindex="0" role="group" aria-label="Console commands, scrollable"><pre><span>cl_hud_radar_scale 1;</span> <span>cl_radar_always_centered 1;</span> <span>cl_radar_icon_scale_min 0.6;</span> <span>cl_radar_rotate 1;</span> <span>cl_radar_scale 0.7;</span> <span>cl_radar_square_with_scoreboard 1</span></pre></div>
-</section>
-<section class="section">
-  <div class="section-head"><h2>HUD <span class="tag">hud_*</span></h2>
-  <button type="button" class="btn ghost small" data-copy="cl_hud_color 1;cl_teamcounter_playercount_instead_of_avatars 0;cl_show_clan_in_death_notice 1;cl_teammate_colors_show 1;hud_scaling 0.9;hud_showtargetid 1;safezonex 1;safezoney 1">Copy</button></div>
-  <div class="cmd" tabindex="0" role="group" aria-label="Console commands, scrollable"><pre><span>cl_hud_color 1;</span> <span>cl_teamcounter_playercount_instead_of_avatars 0;</span> <span>cl_show_clan_in_death_notice 1;</span> <span>cl_teammate_colors_show 1;</span> <span>hud_scaling 0.9;</span> <span>hud_showtargetid 1;</span> <span>safezonex 1;</span> <span>safezoney 1</span></pre></div>
-</section>
-<section class="section">
-  <div class="section-head"><h2>Performance &amp; Other <span class="tag">misc</span></h2>
-  <button type="button" class="btn ghost small" data-copy="cl_prefer_lefthanded 0;cl_showloadout 1">Copy</button></div>
-  <div class="cmd" tabindex="0" role="group" aria-label="Console commands, scrollable"><pre><span>cl_prefer_lefthanded 0;</span> <span>cl_showloadout 1</span></pre></div>
-  <p class="note">Misc convars (fps caps, gamma, gameplay toggles) captured from this player's config.</p>
-</section>
-    <section class="section"><div class="section-head"><h2>Adapted for CS2 <span class="tag">17</span></h2></div><details class="raw"><summary>Show what changed</summary><ul class="xh-notes plain"><li>cl_hud_background_alpha doesn&#39;t exist in CS2, left out</li><li>cl_hud_bomb_under_radar doesn&#39;t exist in CS2, left out</li><li>cl_hud_healthammo_style doesn&#39;t exist in CS2, left out</li><li>cl_hud_playercount_pos doesn&#39;t exist in CS2, left out</li><li>cl_hud_playercount_showcount is called cl_teamcounter_playercount_instead_of_avatars in CS2</li><li>cl_righthand 1 is cl_prefer_lefthanded 0 in CS2 (the value is inverted)</li><li>hud_scaling 0.85 is outside CS2&#39;s range, set to 0.9</li><li>m_customaccel doesn&#39;t exist in CS2, left out</li><li>m_customaccel_exponent doesn&#39;t exist in CS2, left out</li><li>m_customaccel_max doesn&#39;t exist in CS2, left out</li><li>m_customaccel_scale doesn&#39;t exist in CS2, left out</li><li>m_mouseaccel1 doesn&#39;t exist in CS2, left out</li><li>m_mouseaccel2 doesn&#39;t exist in CS2, left out</li><li>m_mousespeed doesn&#39;t exist in CS2, left out</li><li>m_rawinput doesn&#39;t exist in CS2, left out</li><li>viewmodel_presetpos left out: the FOV and offsets already set the viewmodel</li><li>zoom_sensitivity_ratio_mouse is called zoom_sensitivity_ratio in CS2</li></ul></details></section>
-    <section class="section">
-  <div class="section-head"><h2>Video settings <span class="tag">manual</span></h2></div>
-  <div class="cols"><div><table class="set"><caption class="sr-only">Video settings</caption><tbody><tr><th scope="row">Resolution</th><td>1920x1080</td></tr><tr><th scope="row">Aspect Ratio</th><td>16:9</td></tr></tbody></table></div></div>
-  <p class="note">CS2 doesn't allow these via console commands — set them in Settings → Video. For <b>stretched</b> scaling also configure your GPU driver panel.</p>
-</section>
-    <section class="section" id="sources">
-      <div class="section-head"><h2>Where these settings come from</h2></div>
-      <ul class="provenance"><li><b>Crosshair, viewmodel, HUD and radar</b> · 2016 · confidence medium · github.com <a href="https://github.com/setupgg/csgo/blob/2294eb42e6d4f16ffad391ad647c9660643b41d5/swag/config.cfg" target="_blank" rel="noopener nofollow">1</a>, <a href="https://github.com/setupgg/csgo/commit/2294eb42e6d4f16ffad391ad647c9660643b41d5" target="_blank" rel="noopener nofollow">2</a>, <a href="https://github.com/setupgg/data/blob/5ba7974df66f1f7df3096f47206569f34c8b666e/player/swag/config/config.cfg" target="_blank" rel="noopener nofollow">3</a>
-          <details><summary>How the date is known</summary><p class="note">A config.cfg written by swag&#39;s game (in-game name &#39;brax&#39;), added to setup.gg&#39;s archive on 6 Jun 2016. It has cl_crosshair_sniper_width, added on 20 Jan 2016, and its competitive map list has the seven community maps (Coast, Cruise, Empire, Mikla, Royal, Santorini and Tulip) that the 17 Feb 2016 update (Operation Wildfire) added to competitive matchmaking, so it was saved between 17 Feb and 6 Jun 2016.</p></details></li><li><b>Sensitivity (and DPI)</b> · 2014-08-14 · confidence medium · liquipedia.net <a href="https://liquipedia.net/counterstrike/index.php?oldid=126904" target="_blank" rel="noopener nofollow">1</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126918" target="_blank" rel="noopener nofollow">2</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126921" target="_blank" rel="noopener nofollow">3</a>, <a href="https://github.com/setupgg/csgo/blob/e03e8c36c84ab0834c79cf05661cd08707e9ea7a/swag/config.cfg" target="_blank" rel="noopener nofollow">github.com</a>
-          <details><summary>How the date is known</summary><p class="note">Liquipedia&#39;s swag page has listed sensitivity 2.15 at 400 DPI since revision 126904 of 14 Aug 2014, while he played for iBUYPOWER, and still did in revision 126918 of 5 Jan 2015 and revision 126921 of 27 Jan 2015, just after his ban (edits on the KnifeRound.net wiki, whose history Liquipedia imported in May 2015). The table cites no source, so the date is when it was added to the page, not when he set it. His own config from 2012-13 in setup.gg&#39;s archive has the same sensitivity, 2.15; the 2016 config has 1.1.</p></details></li><li><b>Zoom sensitivity, raw input and acceleration</b> · 2016 · confidence medium · github.com <a href="https://github.com/setupgg/csgo/blob/2294eb42e6d4f16ffad391ad647c9660643b41d5/swag/config.cfg" target="_blank" rel="noopener nofollow">1</a>, <a href="https://github.com/setupgg/csgo/commit/2294eb42e6d4f16ffad391ad647c9660643b41d5" target="_blank" rel="noopener nofollow">2</a>, <a href="https://github.com/setupgg/data/blob/5ba7974df66f1f7df3096f47206569f34c8b666e/player/swag/config/config.cfg" target="_blank" rel="noopener nofollow">3</a>
-          <details><summary>How the date is known</summary><p class="note">Same game-written config.cfg as the crosshair (zoom ratio 1, raw input off, m_customaccel 3), saved between 17 Feb 2016 (the Operation Wildfire maps in its map list) and 6 Jun 2016. Its sensitivity, 1.1, is not used, because Liquipedia&#39;s January 2015 table gives 2.15.</p></details></li><li><b>Resolution</b> · 2016-12-13 · confidence medium · github.com <a href="https://github.com/setupgg/data/blob/afdec47f9b60db5430e503dce557a106792534b2/player/swag/data.yml" target="_blank" rel="noopener nofollow">1</a>, <a href="https://github.com/setupgg/data/commit/afdec47f9b60db5430e503dce557a106792534b2" target="_blank" rel="noopener nofollow">2</a>
-          <details><summary>How the date is known</summary><p class="note">From setup.gg&#39;s profile for swag (data.yml), published on 13 Dec 2016 and not changed since. It doesn&#39;t say when the values were collected, so this is the latest possible date.</p></details></li><li><b>Photo</b> · <a href="https://www.flickr.com/photos/vakarm_net/54509544765/" target="_blank" rel="noopener nofollow">Gfinity 2014 Summer Masters (album &quot;Gfinity 3 (08/2014)&quot;)</a> · 2014-08 · by VaKarM.net · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener nofollow">CC BY 2.0</a> · via Flickr · cropped</li></ul>
+    <section class="sec" id="full-config" aria-labelledby="full-config-title">
+      <div class="sec-head"><h2 id="full-config-title">Full config <span class="tag">2 parts</span></h2><a class="btn btn-2" href="/cfg/classic/swag-c9-ibp-2015.cfg" download="swag-c9-ibp-2015.cfg"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Download .cfg</a></div>
+      <p>The CS2 console can reject a pasted line longer than 510 characters, so the full config comes in parts: press <kbd>~</kbd> in CS2, paste part 1, press Enter, then do the same with the next part.</p>
+      <ol class="parts"><li class="part">
+          <div class="part-head"><h3>Part 1: Mouse, viewmodel &amp; radar</h3><span class="mydpi-slot" data-part="0"></span><button type="button" class="btn btn-2 copy" data-copy="m_pitch 0.022;m_yaw 0.022;sensitivity 2.15;zoom_sensitivity_ratio 1;viewmodel_fov 68;viewmodel_offset_x 2.5;viewmodel_offset_y 0;viewmodel_offset_z -1.5;cl_hud_radar_scale 1;cl_radar_always_centered 1;cl_radar_icon_scale_min 0.6;cl_radar_rotate 1;cl_radar_scale 0.7;cl_radar_square_with_scoreboard 1" data-what="part 1 of the full config"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-t">Copy part 1</span><span class="sr-only"> of the full config</span></button></div>
+          <details class="more"><summary>Show 14 commands<span class="sr-only">: Part 1: Mouse, viewmodel &amp; radar</span></summary><div class="cmd"><pre><span>m_pitch 0.022;</span> <span>m_yaw 0.022;</span> <span>sensitivity 2.15;</span> <span>zoom_sensitivity_ratio 1;</span> <span>viewmodel_fov 68;</span> <span>viewmodel_offset_x 2.5;</span> <span>viewmodel_offset_y 0;</span> <span>viewmodel_offset_z -1.5;</span> <span>cl_hud_radar_scale 1;</span> <span>cl_radar_always_centered 1;</span> <span>cl_radar_icon_scale_min 0.6;</span> <span>cl_radar_rotate 1;</span> <span>cl_radar_scale 0.7;</span> <span>cl_radar_square_with_scoreboard 1</span></pre></div></details>
+        </li><li class="part">
+          <div class="part-head"><h3>Part 2: HUD &amp; other</h3><span class="mydpi-slot" data-part="1"></span><button type="button" class="btn btn-2 copy" data-copy="cl_hud_color 1;cl_teamcounter_playercount_instead_of_avatars 0;cl_show_clan_in_death_notice 1;cl_teammate_colors_show 1;hud_scaling 0.9;hud_showtargetid 1;safezonex 1;safezoney 1;cl_prefer_lefthanded 0;cl_showloadout 1" data-what="part 2 of the full config"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-t">Copy part 2</span><span class="sr-only"> of the full config</span></button></div>
+          <details class="more"><summary>Show 10 commands<span class="sr-only">: Part 2: HUD &amp; other</span></summary><div class="cmd"><pre><span>cl_hud_color 1;</span> <span>cl_teamcounter_playercount_instead_of_avatars 0;</span> <span>cl_show_clan_in_death_notice 1;</span> <span>cl_teammate_colors_show 1;</span> <span>hud_scaling 0.9;</span> <span>hud_showtargetid 1;</span> <span>safezonex 1;</span> <span>safezoney 1;</span> <span>cl_prefer_lefthanded 0;</span> <span>cl_showloadout 1</span></pre></div></details>
+        </li></ol>
+      <details class="more"><summary>Use the .cfg file, and what was changed</summary>
+        <p>Save the .cfg in <code>Counter-Strike Global Offensive/game/csgo/cfg/</code> and run <code>exec swag-c9-ibp-2015</code> in the console. It holds the same commands.</p>
+        <p>Settings CS2 renamed are renamed, values outside CS2's range are set to the nearest one it accepts, and settings CS2 doesn't have or that are cheat-protected are left out.</p>
+      </details>
+    </section>
+     
+     
+     
+     
+     
+    <section class="sec" id="mouse" aria-labelledby="mouse-title">
+      <div class="sec-head"><h2 id="mouse-title">Mouse and sensitivity</h2><button type="button" class="btn btn-2 copy" data-copy="m_pitch 0.022;m_yaw 0.022;sensitivity 2.15;zoom_sensitivity_ratio 1" data-what="swag&#39;s mouse settings"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-t">Copy mouse settings</span><span class="sr-only">, swag</span></button></div>
+      <div class="cmd"><pre><span>m_pitch 0.022;</span> <span>m_yaw 0.022;</span> <span>sensitivity 2.15;</span> <span>zoom_sensitivity_ratio 1</span></pre></div>
+      <p class="note">swag uses 400 DPI.  That is eDPI 860. Set DPI and polling rate in your mouse software, not in the game.</p>
+      <div id="dpi-slot"></div>
+    </section>
+    <section class="sec" id="viewmodel" aria-labelledby="viewmodel-title">
+      <div class="sec-head"><h2 id="viewmodel-title">Viewmodel</h2><button type="button" class="btn btn-2 copy" data-copy="viewmodel_fov 68;viewmodel_offset_x 2.5;viewmodel_offset_y 0;viewmodel_offset_z -1.5" data-what="swag&#39;s viewmodel"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-t">Copy viewmodel</span><span class="sr-only">, swag</span></button></div>
+      <div class="cmd"><pre><span>viewmodel_fov 68;</span> <span>viewmodel_offset_x 2.5;</span> <span>viewmodel_offset_y 0;</span> <span>viewmodel_offset_z -1.5</span></pre></div>
+    </section>
+    <section class="sec" id="radar" aria-labelledby="radar-title">
+      <div class="sec-head"><h2 id="radar-title">Radar</h2><button type="button" class="btn btn-2 copy" data-copy="cl_hud_radar_scale 1;cl_radar_always_centered 1;cl_radar_icon_scale_min 0.6;cl_radar_rotate 1;cl_radar_scale 0.7;cl_radar_square_with_scoreboard 1" data-what="swag&#39;s radar"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-t">Copy radar</span><span class="sr-only">, swag</span></button></div>
+      <div class="cmd"><pre><span>cl_hud_radar_scale 1;</span> <span>cl_radar_always_centered 1;</span> <span>cl_radar_icon_scale_min 0.6;</span> <span>cl_radar_rotate 1;</span> <span>cl_radar_scale 0.7;</span> <span>cl_radar_square_with_scoreboard 1</span></pre></div>
+    </section>
+    <section class="sec" id="hud" aria-labelledby="hud-title">
+      <div class="sec-head"><h2 id="hud-title">HUD</h2><button type="button" class="btn btn-2 copy" data-copy="cl_hud_color 1;cl_teamcounter_playercount_instead_of_avatars 0;cl_show_clan_in_death_notice 1;cl_teammate_colors_show 1;hud_scaling 0.9;hud_showtargetid 1;safezonex 1;safezoney 1" data-what="swag&#39;s HUD"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-t">Copy HUD</span><span class="sr-only">, swag</span></button></div>
+      <div class="cmd"><pre><span>cl_hud_color 1;</span> <span>cl_teamcounter_playercount_instead_of_avatars 0;</span> <span>cl_show_clan_in_death_notice 1;</span> <span>cl_teammate_colors_show 1;</span> <span>hud_scaling 0.9;</span> <span>hud_showtargetid 1;</span> <span>safezonex 1;</span> <span>safezoney 1</span></pre></div>
+    </section>
+    <section class="sec" id="misc" aria-labelledby="misc-title">
+      <div class="sec-head"><h2 id="misc-title">Other settings</h2><button type="button" class="btn btn-2 copy" data-copy="cl_prefer_lefthanded 0;cl_showloadout 1" data-what="swag&#39;s other settings"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-t">Copy other settings</span><span class="sr-only">, swag</span></button></div>
+      <div class="cmd"><pre><span>cl_prefer_lefthanded 0;</span> <span>cl_showloadout 1</span></pre></div>
+      <p class="note">FPS caps, gamma and gameplay options from this player's config.</p>
+    </section>
+    <section class="sec" id="adapted" aria-labelledby="adapted-title">
+      <div class="sec-head"><h2 id="adapted-title">Adapted for CS2</h2></div>
+      <p class="note">17 settings in this config had to be renamed, changed or left out to work in the current game.</p>
+      <details class="more"><summary>Show what changed</summary><ul class="list"><li>cl_hud_background_alpha doesn&#39;t exist in CS2, left out</li><li>cl_hud_bomb_under_radar doesn&#39;t exist in CS2, left out</li><li>cl_hud_healthammo_style doesn&#39;t exist in CS2, left out</li><li>cl_hud_playercount_pos doesn&#39;t exist in CS2, left out</li><li>cl_hud_playercount_showcount is called cl_teamcounter_playercount_instead_of_avatars in CS2</li><li>cl_righthand 1 is cl_prefer_lefthanded 0 in CS2 (the value is inverted)</li><li>hud_scaling 0.85 is outside CS2&#39;s range, set to 0.9</li><li>m_customaccel doesn&#39;t exist in CS2, left out</li><li>m_customaccel_exponent doesn&#39;t exist in CS2, left out</li><li>m_customaccel_max doesn&#39;t exist in CS2, left out</li><li>m_customaccel_scale doesn&#39;t exist in CS2, left out</li><li>m_mouseaccel1 doesn&#39;t exist in CS2, left out</li><li>m_mouseaccel2 doesn&#39;t exist in CS2, left out</li><li>m_mousespeed doesn&#39;t exist in CS2, left out</li><li>m_rawinput doesn&#39;t exist in CS2, left out</li><li>viewmodel_presetpos left out: the FOV and offsets already set the viewmodel</li><li>zoom_sensitivity_ratio_mouse is called zoom_sensitivity_ratio in CS2</li></ul></details>
+    </section>
+    <section class="sec" id="video" aria-labelledby="video-title">
+      <div class="sec-head"><h2 id="video-title">Video settings</h2></div>
+      <p class="note">CS2 doesn't take these from the console. Set them by hand in Settings, Video.</p>
+      <div class="tables"><table class="set"><caption>Display</caption><thead class="sr-only"><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody><tr><th scope="row">Resolution</th><td>1920x1080</td></tr><tr><th scope="row">Aspect Ratio</th><td>16:9</td></tr></tbody></table></div>
+      <p class="note">For a stretched picture, also set scaling in your graphics driver.</p>
+    </section>
+    <section class="sec" id="sources" aria-labelledby="sources-title">
+      <div class="sec-head"><h2 id="sources-title">Where these settings come from</h2></div>
+      <ul class="prov"><li><b>Crosshair, viewmodel, HUD and radar</b><br>From 2016, medium confidence. Source: github.com: <a href="https://github.com/setupgg/csgo/blob/2294eb42e6d4f16ffad391ad647c9660643b41d5/swag/config.cfg" target="_blank" rel="noopener nofollow">swag/config.cfg</a>, <a href="https://github.com/setupgg/csgo/commit/2294eb42e6d4f16ffad391ad647c9660643b41d5" target="_blank" rel="noopener nofollow">commit 2294eb4</a>, <a href="https://github.com/setupgg/data/blob/5ba7974df66f1f7df3096f47206569f34c8b666e/player/swag/config/config.cfg" target="_blank" rel="noopener nofollow">config/config.cfg</a>
+          <details class="more"><summary>How the date is known<span class="sr-only">: Crosshair, viewmodel, HUD and radar</span></summary><p>A config.cfg written by swag&#39;s game (in-game name &#39;brax&#39;), added to setup.gg&#39;s archive on 6 Jun 2016. It has cl_crosshair_sniper_width, added on 20 Jan 2016, and its competitive map list has the seven community maps (Coast, Cruise, Empire, Mikla, Royal, Santorini and Tulip) that the 17 Feb 2016 update (Operation Wildfire) added to competitive matchmaking, so it was saved between 17 Feb and 6 Jun 2016.</p></details></li><li><b>Sensitivity (and DPI)</b><br>From 14 Aug 2014, medium confidence. Source: liquipedia.net: <a href="https://liquipedia.net/counterstrike/index.php?oldid=126904" target="_blank" rel="noopener nofollow">revision 126904</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126918" target="_blank" rel="noopener nofollow">revision 126918</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126921" target="_blank" rel="noopener nofollow">revision 126921</a>; <a href="https://github.com/setupgg/csgo/blob/e03e8c36c84ab0834c79cf05661cd08707e9ea7a/swag/config.cfg" target="_blank" rel="noopener nofollow">github.com</a>
+          <details class="more"><summary>How the date is known<span class="sr-only">: Sensitivity (and DPI)</span></summary><p>Liquipedia&#39;s swag page has listed sensitivity 2.15 at 400 DPI since revision 126904 of 14 Aug 2014, while he played for iBUYPOWER, and still did in revision 126918 of 5 Jan 2015 and revision 126921 of 27 Jan 2015, just after his ban (edits on the KnifeRound.net wiki, whose history Liquipedia imported in May 2015). The table cites no source, so the date is when it was added to the page, not when he set it. His own config from 2012-13 in setup.gg&#39;s archive has the same sensitivity, 2.15; the 2016 config has 1.1.</p></details></li><li><b>Zoom sensitivity, raw input and acceleration</b><br>From 2016, medium confidence. Source: github.com: <a href="https://github.com/setupgg/csgo/blob/2294eb42e6d4f16ffad391ad647c9660643b41d5/swag/config.cfg" target="_blank" rel="noopener nofollow">swag/config.cfg</a>, <a href="https://github.com/setupgg/csgo/commit/2294eb42e6d4f16ffad391ad647c9660643b41d5" target="_blank" rel="noopener nofollow">commit 2294eb4</a>, <a href="https://github.com/setupgg/data/blob/5ba7974df66f1f7df3096f47206569f34c8b666e/player/swag/config/config.cfg" target="_blank" rel="noopener nofollow">config/config.cfg</a>
+          <details class="more"><summary>How the date is known<span class="sr-only">: Zoom sensitivity, raw input and acceleration</span></summary><p>Same game-written config.cfg as the crosshair (zoom ratio 1, raw input off, m_customaccel 3), saved between 17 Feb 2016 (the Operation Wildfire maps in its map list) and 6 Jun 2016. Its sensitivity, 1.1, is not used, because Liquipedia&#39;s January 2015 table gives 2.15.</p></details></li><li><b>Resolution</b><br>From 13 Dec 2016, medium confidence. Source: github.com: <a href="https://github.com/setupgg/data/blob/afdec47f9b60db5430e503dce557a106792534b2/player/swag/data.yml" target="_blank" rel="noopener nofollow">swag/data.yml</a>, <a href="https://github.com/setupgg/data/commit/afdec47f9b60db5430e503dce557a106792534b2" target="_blank" rel="noopener nofollow">commit afdec47</a>
+          <details class="more"><summary>How the date is known<span class="sr-only">: Resolution</span></summary><p>From setup.gg&#39;s profile for swag (data.yml), published on 13 Dec 2016 and not changed since. It doesn&#39;t say when the values were collected, so this is the latest possible date.</p></details></li><li><b>Photo</b><br><a href="https://www.flickr.com/photos/vakarm_net/54509544765/" target="_blank" rel="noopener nofollow">Gfinity 2014 Summer Masters (album &quot;Gfinity 3 (08/2014)&quot;)</a> · Aug 2014 · by VaKarM.net · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener nofollow">CC BY 2.0</a> · via Flickr · cropped</li></ul>
       <p class="note">DPI is only taken from a source that lists the same sensitivity, so the eDPI matches the sensitivity shown. The other parts can come from configs of different dates, as listed.</p>
     </section>
-    <section class="section">
-      <div class="section-head"><h2>Original config <span class="tag">CS:GO</span></h2></div>
-      <details class="raw"><summary>Show the documented CS:GO settings</summary><div class="cmd" tabindex="0" role="group" aria-label="Config file, scrollable"><pre>cl_crosshair_drawoutline 0
+    <section class="sec" id="original" aria-labelledby="original-title">
+      <div class="sec-head"><h2 id="original-title">Original config</h2></div>
+      <p class="note">The settings as documented (github.com: <a href="https://github.com/setupgg/csgo/blob/2294eb42e6d4f16ffad391ad647c9660643b41d5/swag/config.cfg" target="_blank" rel="noopener nofollow">swag/config.cfg (1)</a>, <a href="https://github.com/setupgg/csgo/commit/2294eb42e6d4f16ffad391ad647c9660643b41d5" target="_blank" rel="noopener nofollow">commit 2294eb4</a>, <a href="https://github.com/setupgg/data/blob/5ba7974df66f1f7df3096f47206569f34c8b666e/player/swag/config/config.cfg" target="_blank" rel="noopener nofollow">config/config.cfg</a>, <a href="https://github.com/setupgg/csgo/blob/e03e8c36c84ab0834c79cf05661cd08707e9ea7a/swag/config.cfg" target="_blank" rel="noopener nofollow">swag/config.cfg (4)</a>, <a href="https://github.com/setupgg/data/blob/afdec47f9b60db5430e503dce557a106792534b2/player/swag/data.yml" target="_blank" rel="noopener nofollow">swag/data.yml</a>, <a href="https://github.com/setupgg/data/commit/afdec47f9b60db5430e503dce557a106792534b2" target="_blank" rel="noopener nofollow">commit afdec47</a>; liquipedia.net: <a href="https://liquipedia.net/counterstrike/index.php?oldid=126904" target="_blank" rel="noopener nofollow">revision 126904</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126918" target="_blank" rel="noopener nofollow">revision 126918</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126921" target="_blank" rel="noopener nofollow">revision 126921</a>), before converting. Several of them don't exist in CS2, so use the commands above.</p>
+      <details class="more"><summary>Show the documented CS:GO settings</summary><div class="cmd cmd-file" tabindex="0" role="group" aria-label="Config file, scrollable"><pre>cl_crosshair_drawoutline 0
 cl_crosshair_dynamic_maxdist_splitratio 0
 cl_crosshair_dynamic_splitalpha_innermod 0
 cl_crosshair_dynamic_splitalpha_outermod 0.5
@@ -176,24 +212,37 @@ viewmodel_offset_y 0
 viewmodel_offset_z -1.5
 viewmodel_presetpos 3
 zoom_sensitivity_ratio_mouse 1</pre></div></details>
-      <p class="note">The settings as documented (github.com <a href="https://github.com/setupgg/csgo/blob/2294eb42e6d4f16ffad391ad647c9660643b41d5/swag/config.cfg" target="_blank" rel="noopener nofollow">1</a>, <a href="https://github.com/setupgg/csgo/commit/2294eb42e6d4f16ffad391ad647c9660643b41d5" target="_blank" rel="noopener nofollow">2</a>, <a href="https://github.com/setupgg/data/blob/5ba7974df66f1f7df3096f47206569f34c8b666e/player/swag/config/config.cfg" target="_blank" rel="noopener nofollow">3</a>, <a href="https://github.com/setupgg/csgo/blob/e03e8c36c84ab0834c79cf05661cd08707e9ea7a/swag/config.cfg" target="_blank" rel="noopener nofollow">4</a>, <a href="https://github.com/setupgg/data/blob/afdec47f9b60db5430e503dce557a106792534b2/player/swag/data.yml" target="_blank" rel="noopener nofollow">5</a>, <a href="https://github.com/setupgg/data/commit/afdec47f9b60db5430e503dce557a106792534b2" target="_blank" rel="noopener nofollow">6</a>, liquipedia.net <a href="https://liquipedia.net/counterstrike/index.php?oldid=126904" target="_blank" rel="noopener nofollow">1</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126918" target="_blank" rel="noopener nofollow">2</a>, <a href="https://liquipedia.net/counterstrike/index.php?oldid=126921" target="_blank" rel="noopener nofollow">3</a>), before converting. Several of these convars don't exist in CS2, so use the commands above.</p>
     </section>
-    <section class="section related" aria-labelledby="related-title">
-      <div class="section-head"><h2 id="related-title">More from Cloud9 and iBUYPOWER</h2></div>
-      <ul class="related-list"><li><a class="chip" href="/classic/c9-ibp-2015/n0thing/"><b>n0thing</b> C9</a></li><li><a class="chip" href="/classic/c9-ibp-2015/seangares/"><b>seang@res</b> C9</a></li><li><a class="chip" href="/classic/c9-ibp-2015/shroud/"><b>shroud</b> C9</a></li><li><a class="chip" href="/classic/c9-ibp-2015/semphis/"><b>Semphis</b> C9</a></li><li><a class="chip" href="/classic/c9-ibp-2015/shahzam/"><b>ShahZaM</b> C9</a></li><li><a class="chip" href="/classic/c9-ibp-2015/azk/"><b>AZK</b> iBP</a></li><li><a class="chip" href="/classic/c9-ibp-2015/dazed/"><b>DaZeD</b> iBP</a></li><li><a class="chip" href="/classic/c9-ibp-2015/hiko/"><b>Hiko</b> iBP</a></li><li><a class="chip" href="/classic/c9-ibp-2015/skadoodle/"><b>Skadoodle</b> iBP</a></li><li><a class="chip" href="/classic/c9-ibp-2015/steel/"><b>steel</b> iBP</a></li></ul>
-      <p class="note">Other years and lineups:</p><ul class="related-list"><li><a class="chip" href="/classic/#y2011">2011</a></li><li><a class="chip" href="/classic/#y2012">2012</a></li><li><a class="chip" href="/classic/#y2013">2013</a></li><li><a class="chip" href="/classic/#y2014">2014</a></li><li><a class="chip" href="/classic/#y2015">2015</a></li></ul>
-      <p class="note">Or browse <a href="/classic/">all classic configs</a> and <a href="/">all current players</a>.</p>
+    <section class="sec" id="related" aria-labelledby="related-title">
+      <div class="sec-head"><h2 id="related-title">More from C9 &amp; iBP · Jan 2015</h2></div>
+      <ul class="mini"><li><a href="/classic/c9-ibp-2015/n0thing/"><img class="avatar" src="/data/avatars/72/classic/n0thing-c9-ibp-2015.webp?v=602faa8a" srcset="/data/avatars/72/classic/n0thing-c9-ibp-2015.webp?v=602faa8a 1x, /data/avatars/144/classic/n0thing-c9-ibp-2015.webp?v=6defde01 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>n0thing</b> <span class="sub">C9</span></span></a></li><li><a href="/classic/c9-ibp-2015/seangares/"><img class="avatar" src="/data/avatars/72/classic/seangares-c9-ibp-2015.webp?v=183fa871" srcset="/data/avatars/72/classic/seangares-c9-ibp-2015.webp?v=183fa871 1x, /data/avatars/144/classic/seangares-c9-ibp-2015.webp?v=8258f3e5 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>seang@res</b> <span class="sub">C9</span></span></a></li><li><a href="/classic/c9-ibp-2015/shroud/"><img class="avatar" src="/data/avatars/72/classic/shroud-c9-ibp-2015.webp?v=9a77a579" srcset="/data/avatars/72/classic/shroud-c9-ibp-2015.webp?v=9a77a579 1x, /data/avatars/144/classic/shroud-c9-ibp-2015.webp?v=c35a01a4 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>shroud</b> <span class="sub">C9</span></span></a></li><li><a href="/classic/c9-ibp-2015/semphis/"><img class="avatar" src="/data/avatars/72/classic/semphis-c9-ibp-2015.webp?v=b3435869" srcset="/data/avatars/72/classic/semphis-c9-ibp-2015.webp?v=b3435869 1x, /data/avatars/144/classic/semphis-c9-ibp-2015.webp?v=d919c00c 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>Semphis</b> <span class="sub">C9</span></span></a></li><li><a href="/classic/c9-ibp-2015/shahzam/"><img class="avatar" src="/data/avatars/72/classic/shahzam-c9-ibp-2015.webp?v=6d7eb526" srcset="/data/avatars/72/classic/shahzam-c9-ibp-2015.webp?v=6d7eb526 1x, /data/avatars/144/classic/shahzam-c9-ibp-2015.webp?v=2f640a16 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>ShahZaM</b> <span class="sub">C9</span></span></a></li><li><a href="/classic/c9-ibp-2015/azk/"><img class="avatar" src="/data/avatars/72/classic/azk-c9-ibp-2015.webp?v=2755e34d" srcset="/data/avatars/72/classic/azk-c9-ibp-2015.webp?v=2755e34d 1x, /data/avatars/144/classic/azk-c9-ibp-2015.webp?v=4e33ea12 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>AZK</b> <span class="sub">iBP</span></span></a></li><li><a href="/classic/c9-ibp-2015/dazed/"><img class="avatar" src="/data/avatars/72/classic/dazed-c9-ibp-2015.webp?v=6983a713" srcset="/data/avatars/72/classic/dazed-c9-ibp-2015.webp?v=6983a713 1x, /data/avatars/144/classic/dazed-c9-ibp-2015.webp?v=b5a595ad 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>DaZeD</b> <span class="sub">iBP</span></span></a></li><li><a href="/classic/c9-ibp-2015/hiko/"><img class="avatar" src="/data/avatars/72/classic/hiko-c9-ibp-2015.webp?v=a5a0236c" srcset="/data/avatars/72/classic/hiko-c9-ibp-2015.webp?v=a5a0236c 1x, /data/avatars/144/classic/hiko-c9-ibp-2015.webp?v=70bcb8fe 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>Hiko</b> <span class="sub">iBP</span></span></a></li><li><a href="/classic/c9-ibp-2015/skadoodle/"><img class="avatar" src="/data/avatars/72/classic/skadoodle-c9-ibp-2015.webp?v=3e965ed6" srcset="/data/avatars/72/classic/skadoodle-c9-ibp-2015.webp?v=3e965ed6 1x, /data/avatars/144/classic/skadoodle-c9-ibp-2015.webp?v=5315ce9f 2x" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>Skadoodle</b> <span class="sub">iBP</span></span></a></li><li><a href="/classic/c9-ibp-2015/steel/"><span class="avatar avatar-letter s48" aria-hidden="true">S</span><span><b>steel</b> <span class="sub">iBP</span></span></a></li></ul><p class="note">Other years: <a href="/classic/#y2011">2011</a>, <a href="/classic/#y2012">2012</a>, <a href="/classic/#y2013">2013</a>, <a href="/classic/#y2014">2014</a>, <a href="/classic/#y2015">2015</a>.</p><p class="note">Or see <a href="/classic/">all classic configs</a> and <a href="/">all current players</a>.</p>
     </section>
+      </div>
+    </div>
   </main>
 
-  <footer>
+  <footer class="foot" id="foot">
     <div class="wrap">
-      <p>Lineups: Cloud9 and iBUYPOWER lineups, January 2015 (gosugamers.net <a href="https://www.gosugamers.net/counterstrike/news/29354-cloud9-and-denial-esports-make-roster-changes-in-a-north-american-shuffle" target="_blank" rel="noopener nofollow">1</a>, <a href="https://www.gosugamers.net/counterstrike/news/33847-valve-confirm-ibp-life-bans" target="_blank" rel="noopener nofollow">2</a>, <a href="https://www.cybersport.ru/base/teams/no_org/team-ibuypower-cs-go" target="_blank" rel="noopener nofollow">cybersport.ru</a>) · Crosshair conversion by <a href="https://github.com/sebastianspicker/small-indie-crosshair-company" target="_blank" rel="noopener">small-indie-crosshair-company</a> (MIT) · Unofficial fan-made tool, not affiliated with Valve, HLTV or any player.</p>
+      <div class="credits"><h2>Sources for this page</h2><p>Lineups: Cloud9 and iBUYPOWER lineups, January 2015 (gosugamers.net: <a href="https://www.gosugamers.net/counterstrike/news/29354-cloud9-and-denial-esports-make-roster-changes-in-a-north-american-shuffle" target="_blank" rel="noopener nofollow">Cloud9 and denial esports make roster...</a>, <a href="https://www.gosugamers.net/counterstrike/news/33847-valve-confirm-ibp-life-bans" target="_blank" rel="noopener nofollow">Valve confirm ibp life bans</a>; <a href="https://www.cybersport.ru/base/teams/no_org/team-ibuypower-cs-go" target="_blank" rel="noopener nofollow">cybersport.ru</a>). Crosshair conversion by <a href="https://github.com/sebastianspicker/small-indie-crosshair-company" target="_blank" rel="noopener">small-indie-crosshair-company</a> (MIT).</p></div>
+      <div class="foot-cols">
+        <div class="foot-about">
+          <a class="logo" href="/"><svg class="mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8"/><path d="M14 6h4v7h-4zM14 19h4v7h-4zM6 14h7v4H6zM19 14h7v4h-7z"/></svg><span>copyprosta</span></a>
+          <p>CS2 pros' settings as console commands you can copy and paste. An unofficial fan-made tool, not affiliated with Valve, HLTV, settings.gg, procrosshairs.com or any player. CS2 and Counter-Strike are trademarks of Valve.</p>
+        </div>
+        <nav aria-labelledby="foot-site"><h2 id="foot-site">Site</h2>
+          <ul><li><a href="/#players">All players</a></li><li><a href="/#top10">HLTV Top 10</a></li><li><a href="/classic/">Classic configs</a></li><li><a href="/#how">How to paste</a></li></ul></nav>
+        <nav aria-labelledby="foot-data"><h2 id="foot-data">Data and code</h2>
+          <ul><li><a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a></li><li><a href="https://procrosshairs.com" target="_blank" rel="noopener">procrosshairs.com</a></li><li><a href="https://github.com/AntonyPerez0/cs2-pro-configs" target="_blank" rel="noopener">Source on GitHub</a></li></ul></nav>
+      </div>
+      <div class="foot-end">
+        <label class="check needs-js"><input type="checkbox" id="slash" checked> Keyboard shortcut: <kbd>/</kbd> to search</label>
+        <a href="#top">Back to top</a>
+      </div>
     </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="application/json" id="player-data">{"dpi":"400","sens":"2.15","m_yaw":"0.022","parts":[["m_pitch 0.022","m_yaw 0.022","sensitivity 2.15","zoom_sensitivity_ratio 1","viewmodel_fov 68","viewmodel_offset_x 2.5","viewmodel_offset_y 0","viewmodel_offset_z -1.5","cl_hud_radar_scale 1","cl_radar_always_centered 1","cl_radar_icon_scale_min 0.6","cl_radar_rotate 1","cl_radar_scale 0.7","cl_radar_square_with_scoreboard 1"],["cl_hud_color 1","cl_teamcounter_playercount_instead_of_avatars 0","cl_show_clan_in_death_notice 1","cl_teammate_colors_show 1","hud_scaling 0.9","hud_showtargetid 1","safezonex 1","safezoney 1","cl_prefer_lefthanded 0","cl_showloadout 1"]]}</script>
-  <script src="/assets/app.js?v=8b880ec230"></script>
+  <script src="/assets/app.js?v=536f2b76b1"></script>
 </body>
 </html>

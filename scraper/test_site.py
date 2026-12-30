@@ -177,7 +177,7 @@ except ValueError:
 page_bad, cfg_bad = [], []
 for slug, rec in records.items():
     page = (ROOT / "p" / slug / "index.html").read_text(encoding="utf-8")
-    for value in re.findall(r'data-copy="([^"]*)"', page):
+    for value in re.findall(r'data-copy(?:-\d+)?="([^"]*)"', page):
         if len(html.unescape(value)) > LINE_LIMIT:
             page_bad.append(slug)
     cfg = (ROOT / "cfg" / f"{slug}.cfg").read_text(encoding="utf-8")
@@ -199,7 +199,7 @@ check("the sample player has a crosshair, even when the first one has none",
 some = sample_slug({s: P[s] for s in records})
 long_xp = {**P[some], "shareCode": None, "kind": "converted", "commands": [f"cl_crosshair_dynamic_splitdist {i:020d}" for i in range(20)]}
 section = crosshair_section_html(records[some], long_xp, xh["reference"])
-copies = [html.unescape(v) for v in re.findall(r'data-copy="([^"]*)"', section)]
+copies = [html.unescape(v) for v in re.findall(r'data-copy(?:-\d+)?="([^"]*)"', section)]
 check("long crosshair split into copy pieces that fit",
       (len(copies) > 1, all(len(c) <= LINE_LIMIT for c in copies), ";".join(copies) == ";".join(long_xp["commands"])),
       (True, True, True))
@@ -213,7 +213,7 @@ wide = [f"cl_crosshair{k} {v}" for k, v in WIDE.items()] + ["cl_ironsight_usecro
 section = crosshair_section_html(records[some], {**P[some], "shareCode": None, "kind": "copied", "commands": wide, "warnings": [], "preview": None},
                                  xh["reference"])
 check("a long new-format crosshair is one copy button",
-      (len("; ".join(wide)) > LINE_LIMIT, re.findall(r'data-copy="([^"]*)"', section), "Copy crosshair</button>" in section),
+      (len("; ".join(wide)) > LINE_LIMIT, re.findall(r'data-copy="([^"]*)"', section), ">Copy commands</span>" in section),
       (True, [";".join(wide)], True))
 STYLE_ONLY = {"splitdist": "2", "splitalpha_innermod": "2", "splitalpha_outermod": "2",
               "maxdist_splitratio": "29", "spread_limit": "017"}
@@ -224,12 +224,13 @@ check("no paste holds a setting CS2 hides for its style",
 
 # ---- "Copy share code": only the "CS" code of the crosshair the page shows ----
 def share_buttons(page):
-    return re.findall(r'data-copy="([^"]*)">Copy share code</button>', page)
+    return re.findall(r'data-copy="([^"]*)"[^>]*>(?:(?!</button>).)*<span class="copy-t">Copy share code</span>', page)
 
 
 MADE_CODE = "CS" + "aB3" * 14 + "xY"
 made = {"slug": "made", "nick": "Made", "crosshair_code": MADE_CODE, "convars": {}, "tables": {}}
-listed_xp = {"kind": "copied", "height": 1080, "heightSource": "config", "commands": ["cl_crosshairstyle 4"]}
+listed_xp = {"kind": "copied", "height": 1080, "heightSource": "config", "commands": ["cl_crosshairstyle 4"],
+             "native": {"length": 2, "thickness": 1, "gap": 0}}
 check("a listed crosshair with its own code has one share code button",
       share_buttons(player_page(made, {**listed_xp, "shareCode": MADE_CODE}, xh["reference"])), [MADE_CODE])
 # crosshair.mjs leaves shareCode out for a code that differs from the listed crosshair or doesn't decode
@@ -284,12 +285,12 @@ check("launch filter drops harmful and personal options with their arguments",
 check("launch filter tolerates malformed lines",
       launch_filter('novid + rate 786432 -refresh -nojoy 1 -console – high -INSECURE; -freq 540-novid +fps_max "400";'),
       (["-nojoy 1", "-console", '+fps_max "400"'], ["novid", "+ rate 786432", "-refresh", "–", "high", "-INSECURE", "-freq 540-novid"]))
-section = launch_section_html("-novid -allow_third_party_software -insecure")
+section = launch_section_html("-novid -allow_third_party_software -insecure", "Made")
 check("launch section: the original as text, the safe part to copy, what is left out and why",
       (re.findall(r'data-copy="([^"]*)"', section), "<pre>-novid -allow_third_party_software -insecure</pre>" in section,
        "Left out of the copy: -allow_third_party_software, -insecure." in section,
        "turns Trusted mode off, which can affect your trust score" in section), (["-novid"], True, True, True))
-section = launch_section_html("-freq 240 +exec autoexec")
+section = launch_section_html("-freq 240 +exec autoexec", "Made")
 check("launch section: no button when nothing is left", ("data-copy" in section, "Nothing here to copy" in section), (False, True))
 NEVER = re.compile(r"(^| )([-+](insecure|untrusted|allow_third_party_software|netconport|language|exec|autoexec|clientport|freq|refresh))", re.I)
 bad_launch, dead = [], []
@@ -297,7 +298,7 @@ for f in ROOT.rglob("index.html"):
     if "node_modules" in f.parts:
         continue
     text = f.read_text(encoding="utf-8")
-    part = re.search(r"<h2>Launch Options .*?</section>", text, re.S)
+    part = re.search(r'<h2 id="launch-title">Launch options.*?</section>', text, re.S)
     bad_launch += [str(f.relative_to(ROOT)) for v in re.findall(r'data-copy="([^"]*)"', part.group(0) if part else "")
                    if NEVER.search(html.unescape(v))]
     if 'data-copy=""' in text or re.search(r"<pre>\s*</pre>", text):
@@ -311,7 +312,7 @@ blocked_rec = {"slug": "x", "convars": {"sensitivity": "2"}}
 one = console_parts(blocked_rec, {"kind": "blocked"})
 section = full_config_html(one, "/cfg/x.cfg", "x")
 check("one part left: counted and worded as one",
-      (len(one), "1 part<" in section, "Copy config</button>" in section, "part 1" in section.lower().replace("1 part<", ""), "next part" in section),
+      (len(one), "1 part<" in section, ">Copy config</span>" in section, "part 1" in section.lower().replace("1 part<", ""), "next part" in section),
       (1, True, True, False, False))
 check("no parts, no full config section", full_config_html([], "/cfg/x.cfg", "x"), "")
 
@@ -375,7 +376,7 @@ if classic_path.exists():
                 continue
             page_html = page.read_text(encoding="utf-8")
             bad_link += [f"{key}->{s}" for s in re.findall(r'href="/p/([^/"]+)/"', page_html) if s not in by_slug]
-            for value in re.findall(r'data-copy="([^"]*)"', page_html):
+            for value in re.findall(r'data-copy(?:-\d+)?="([^"]*)"', page_html):
                 if len(html.unescape(value)) > LINE_LIMIT:
                     bad_copy.append(key)
             rec = classic_rec(y, p, by_slug)
@@ -388,17 +389,17 @@ if classic_path.exists():
     bad_card = []
     for y in classic["years"]:
         section = index_html.split(f'id="y{gkey(y)}"')[1].split("</section>")[0]
-        cards = re.findall(r'<li class="top10-card">.*?</li>', section, re.S)
+        cards = re.findall(r'<li>(?:<a|<div) class="card".*?</li>', section, re.S)
         if len(cards) != len(y["players"]):
             bad_card.append(f"{gkey(y)}: {len(cards)} cards")
         for p, card in zip(sorted(y["players"], key=lambda p: p.get("rank", 0)), cards):
-            shown = f'href="/classic/{classic_key(y, p)}/"' if p.get("config") else "no CS:GO config documented"
+            shown = f'href="/classic/{classic_key(y, p)}/"' if p.get("config") else "No CS:GO config documented"
             if f">{html.escape(p['nick'])}</span>" not in card or shown not in card:
                 bad_card.append(classic_key(y, p))
     check("classic: a card for every player, linked when there is a config", bad_card[:5], [])
-    teaser = (ROOT / "index.html").read_text(encoding="utf-8").split('class="classic-teaser"')[1].split("</section>")[0]
+    teaser = (ROOT / "index.html").read_text(encoding="utf-8").split('class="teaser browse"')[1].split("</section>")[0]
     check("classic: the texts say 20 players a year, not 10",
-          [("20 top players" in t, bool(re.search(r"top 10", t, re.I))) for t in (index_html.split('class="top10 ')[0], teaser)],
+          [("20 top players" in t, bool(re.search(r"top 10", t, re.I))) for t in (index_html.split("<main")[1].split('<section class="year-sec"')[0], teaser)],
           [(True, False)] * 2)
     check("classic: copy buttons fit one console line", sorted(set(bad_copy))[:5], [])
     check("classic: .cfg files are current", bad_cfg[:5], [])
@@ -478,14 +479,14 @@ def console_hints(text):
 no_hint = []
 for f in [*(ROOT / "p").glob("*/index.html"), *(ROOT / "classic").glob("*/*/index.html")]:
     page = f.read_text(encoding="utf-8")
-    # between the head buttons and the first section, where the first copy button is or comes next
-    top = page.partition('<div class="head-actions">')[2].partition("<section")[0]
+    # in the summary at the top, with the first copy button
+    top = page.partition('<section class="get"')[2].partition("</section>")[0]
     if console_hints(page) != (1, True, True) or console_hints(top) != (1, True, True):
         no_hint.append(str(f.parent.relative_to(ROOT)))
 check("every player and classic page says how to turn on the console, once, by the first copy button",
       sorted(no_hint)[:5], [])
 home_page = (ROOT / "index.html").read_text(encoding="utf-8")
-home_steps = home_page.partition('<div class="steps">')[2].partition("<section")[0]
+home_steps = home_page.partition('<ol class="steps">')[2].partition("</ol>")[0]
 check("home steps say how to turn on the console, once", (console_hints(home_page), console_hints(home_steps)),
       ((1, True, True),) * 2)
 check("README says how to turn on the console, once",
@@ -495,6 +496,16 @@ stated = [int(n.replace(",", "")) for n in re.findall(r"up to (?:about )?([\d,]+
                                                       (ROOT / "README.md").read_text(encoding="utf-8"))]
 check(f"README ('Why parts') gives the longest full config's length, now {longest}, within 50 (it says {stated})",
       [abs(n - longest) <= 50 for n in stated], [True])
+
+# only a crosshair that doesn't fit one paste is offered in two, and every one that doesn't is
+wrong = []
+for slug in records:
+    page = (ROOT / "p" / slug / "index.html").read_text(encoding="utf-8")
+    top = page.partition('<section class="get"')[2].partition("</section>")[0]
+    two = len(xhair_chunks(P[slug].get("commands") or [])) > 1
+    if (("Too long for one paste" in top, '<span class="copy-n">1 of 2</span>' in top) != (two, two)):
+        wrong.append(slug)
+check("a page says its crosshair needs two pastes only when it does", wrong[:5], [])
 
 # ---- every page loads the current app.js / style.css (hash-versioned URLs, so no cached old copy) ----
 want = {n: hashlib.sha256((ROOT / "assets" / n).read_bytes()).hexdigest()[:10] for n in ("app.js", "style.css")}
@@ -982,22 +993,22 @@ def shown(section):
 
 
 # part way: every place but 1st is in, so 2nd to 10th alone don't make a top 10
-part = hltv_sections_html(last_year, made_up(12, *range(2, 11)), here)
-countdown, _, previous = part.partition("</section>")
-check("countdown above last year's complete top 10", (re.findall(r"<h2 id=\"([\w-]+)\">([^<]+)", part), shown(countdown), shown(previous)),
-      ([("top20-title", "HLTV Top 20 of 2031"), ("top10-title", "HLTV Top 10 of 2030")], [*range(2, 11), 12], list(range(1, 11))))
+part = hltv_sections_html(last_year, made_up(12, *range(2, 11)), here, {})
+previous, _, countdown = part.partition("</section>")
+check("countdown beside last year's complete top 10", (re.findall(r"<h2 id=\"([\w-]+)\">([^<]+)", part), shown(countdown), shown(previous)),
+      ([("top10-title", "HLTV Top 10 of 2030"), ("top20-title", "HLTV Top 20 of 2031")], [12, *range(10, 1, -1)], list(range(1, 11))))
 check("countdown: the newest as-of date, the note, team and article of each place",
       [x in countdown for x in ("as of 2031-12-29", "More places are to come.", ">Team12<",
                                 'href="https://www.hltv.org/news/12/made-12" target="_blank"')], [True] * 4)
 check("countdown: a player with a page links to it, one without to the article",
-      ('<a href="/p/made12/"' in countdown, '<a href="https://www.hltv.org/news/2/made-2" title' in countdown,
-       '<a href="https://www.hltv.org/news/2/made-2">' in countdown, "/p/made2/" in countdown), (True, False, True, False))
-done = hltv_sections_html(last_year, made_up(12, *range(1, 11)), here)
+      ('<a class="row" href="/p/made12/"' in countdown, '<a class="row" href="https://www.hltv.org/news/2/made-2"' in countdown,
+       "/p/made2/" in countdown), (True, True, False))
+done = hltv_sections_html(last_year, made_up(12, *range(1, 11)), here, {})
 check("places 1-10 all in: the new top 10 by itself, under the id other pages link to",
       (re.findall(r"<h2 id=\"([\w-]+)\">([^<]+)", done), shown(done)), ([("top10-title", "HLTV Top 10 of 2031")], list(range(1, 11))))
 check("places 1-10 all in: nothing says more are to come",
       [w for w in ("to come", "countdown", "revealed", "Old list") if w in done], [])
-check("nothing announced yet: last year's list alone", shown(hltv_sections_html(last_year, made_up(), here)), list(range(1, 11)))
+check("nothing announced yet: last year's list alone", shown(hltv_sections_html(last_year, made_up(), here, {})), list(range(1, 11)))
 
 # ---- niko-danish is not NiKo: the hand-kept label goes over whatever the scraper wrote ----
 def label_places(page, home):
@@ -1006,8 +1017,8 @@ def label_places(page, home):
     return ([bool(re.search(p, page)) for p in (
                 r"<h1>niko \(Danish\)</h1>", r"<title>niko \(Danish\) CS2 ",
                 r'<meta name="description" content="niko \(Danish\)&#39;s CS2 ')],
-            '<div class="nick">niko (Danish)</div>' in card,
-            '<div class="real">Not <a href="/p/niko/">NiKo (Nikola Kovač)</a></div>' in page)
+            '<span class="nick">niko (Danish)</span>' in card,
+            '<p class="real">Not <a href="/p/niko/">NiKo (Nikola Kovač)</a></p>' in page)
 
 
 scraped = {"slug": "niko-danish", "nick": "niko", "real_name": "Nikolaj Kristensen"}  # as scrape.py writes it
@@ -1022,7 +1033,7 @@ if "niko-danish" in records:  # they may leave settings.gg: not a reason to bloc
           ([True] * 3, True, True))
 check("a player without a label keeps their record", with_label(NIKO, load_labels()), NIKO)
 check("only a labelled page says who the player is not",
-      '<div class="real">Not ' in player_page(NIKO, {"kind": "blocked"}, xh["reference"]), False)
+      '<p class="real">Not ' in player_page(NIKO, {"kind": "blocked"}, xh["reference"]), False)
 
 # ---- the home page, footer and player pages state the data truthfully ----
 front = (ROOT / "index.html").read_text(encoding="utf-8")
@@ -1045,13 +1056,14 @@ for slug, rec in records.items():
     page = (ROOT / "p" / slug / "index.html").read_text(encoding="utf-8")
     desc = re.search(r'<meta name="description" content="([^"]*)"', page).group(1)
     res = rec["tables"]["Video Settings"].get("Resolution")
-    if f'<span class="chip">{html.escape(mode)}</span>' not in page or (res and f"{res} {mode}" not in desc):
+    picture = " ".join(x for x in (rec["tables"]["Video Settings"].get("Aspect Ratio"), mode.lower()) if x)
+    if f"<dt>Picture</dt><dd>{html.escape(picture)}</dd>" not in page or (res and f"{res} {mode}" not in desc):
         no_mode.append(slug)
-check("scaling mode is in the chips and the description", no_mode[:5], [])
+check("scaling mode is in the facts and the description", no_mode[:5], [])
 for key in ("Scaling mode", "Scaling Mode"):
     page = player_page({"slug": "made", "tables": {"Video Settings": {"Resolution": "1280x960", key: "Stretched"}}},
                        {"kind": "blocked"}, xh["reference"])
-    check(f"the key {key!r} is read", ('<span class="chip">Stretched</span>' in page, "1280x960 Stretched," in page), (True, True))
+    check(f"the key {key!r} is read", ("<dt>Picture</dt><dd>stretched</dd>" in page, "1280x960 Stretched," in page), (True, True))
 
 made = [{"slug": k, "nick": k} for k in ("match", "copied", "converted", "blocked")]
 made_xp = {k: {"kind": k} for k in ("match", "copied", "converted", "blocked")}
@@ -1064,13 +1076,13 @@ check("home: the date has no leading zero", "<p>Checked 5 January 2031 ·" in ho
 long, short = crosshair_sources(index["players"], P)
 heads = re.findall(r'name="(?:twitter:)?description" content="([^"]*)"|property="og:description" content="([^"]*)"', front)
 check("home: hero and every description say where the crosshairs come from",
-      (long in " ".join(front.partition('<div class="hero">')[2].partition('<div class="steps">')[0].split()),
+      (long in " ".join(front.partition('<div class="hero">')[2].partition('<ol class="steps">')[0].split()),
        [short in "".join(h) for h in heads], "new system)" in front, "with each crosshair" in front),
       (True, [True] * 3, False, False))
 # the longest the description can get, with every source and far more players than now
 all_kinds = index_page([{"slug": k, "nick": k} for k in made_xp] * 999, None, day, made_xp)
 check("home: the description fits with every source",
-      len(re.search(r'<meta name="description" content="([^"]*)"', all_kinds).group(1)) <= 165, True)
+      len(html.unescape(re.search(r'<meta name="description" content="([^"]*)"', all_kinds).group(1))) <= 165, True)
 
 # ---- committed crosshair data matches the vendored converter ----
 if shutil.which("node"):

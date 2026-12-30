@@ -1,15 +1,15 @@
 <div align="center">
 
-<a href="https://copyprosta.com"><img src="media/banner.png" alt="CS2//PROS — Copy, paste, play." width="100%"></a>
+<a href="https://copyprosta.com"><img src="media/banner.png" alt="copyprosta: copy a CS2 pro's crosshair and settings" width="100%"></a>
 
 # CS2 Pro Configs
 
 **Browse CS2 pro players' full settings and copy ready-to-paste console commands to apply any pro's crosshair (in the new CS2 crosshair system), sensitivity, viewmodel, HUD and radar.**
 
-[![Live site](https://img.shields.io/badge/live-copyprosta.com-ff8a3c?style=for-the-badge)](https://copyprosta.com)
-[![Pro configs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FAntonyPerez0%2Fcs2-pro-configs%2Fmain%2Fdata%2Fmeta.json&query=%24.count&label=pro%20configs&color=3ddc84&style=for-the-badge)](https://copyprosta.com)
+[![Live site](https://img.shields.io/badge/live-copyprosta.com-1f53e0?style=for-the-badge)](https://copyprosta.com)
+[![Pro configs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FAntonyPerez0%2Fcs2-pro-configs%2Fmain%2Fdata%2Fmeta.json&query=%24.count&label=pro%20configs&color=1f53e0&style=for-the-badge)](https://copyprosta.com)
 [![Data refresh](https://img.shields.io/github/actions/workflow/status/AntonyPerez0/cs2-pro-configs/update-data.yml?label=weekly%20refresh&style=for-the-badge)](https://github.com/AntonyPerez0/cs2-pro-configs/actions/workflows/update-data.yml)
-[![License: MIT](https://img.shields.io/github/license/AntonyPerez0/cs2-pro-configs?style=for-the-badge&color=4da3ff)](LICENSE)
+[![License: MIT](https://img.shields.io/github/license/AntonyPerez0/cs2-pro-configs?style=for-the-badge&color=1f53e0)](LICENSE)
 
 [**Open the site**](https://copyprosta.com) ·
 [How to use](#how-to-use) ·
@@ -21,18 +21,21 @@
 
 https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 
+<sub>The demo video (also in `media/demo.mp4`) shows the site's previous design.</sub>
+
 </div>
 
 <br>
 
 ## How to use
 
-1. Open a player page from the list on the site.
-2. Hit **Copy crosshair**, a single section, or the **full config**, which may come in
-   several parts.
+1. Find a player on the site.
+2. Hit **Copy crosshair** on their card or page, or open the page for a single section
+   or the **full config**, which may come in several parts. A few crosshairs are too long
+   for one console line: their button says "1 of 2" and moves on to the second paste.
 3. The CS2 console is off by default: turn it on in Settings → Game → Enable Developer
-   Console → Yes. Open it with `~` (the key below Esc), paste, press Enter. For the full
-   config, paste and Enter each part in turn.
+   Console → Yes. Open it with `~` (the key below Esc), paste, press Enter. For several
+   parts, paste and Enter each in turn.
 
 Where the site has the share code of the crosshair a page shows, **Copy share code**
 copies it for CS2's own crosshair import.
@@ -46,9 +49,10 @@ copies it for CS2's own crosshair import.
 ## Features
 
 - Search and sort across 621 pro players
-- **HLTV ranking** on the front page, official places only: the countdown of the Top 20 of 2026 above the Top 10 of 2025, each player linked to their config ([how to add a place](#hltv-ranking))
+- **HLTV ranking** on the front page, official places only: the Top 10 of 2025 with the countdown of the Top 20 of 2026 beside it (above the list of players on narrower screens), each player linked to their config ([how to add a place](#hltv-ranking))
 - **Classic configs** (`/classic/`): 20 top players of each year from 2011 to 2015 (2012 by prize money), plus Cloud9 and iBUYPOWER as they were in January 2015, with their dated CS:GO settings converted for CS2 and period photos (see below)
 - **Your-DPI sensitivity matcher**: enter your mouse DPI once, get the in-game sensitivity that matches each pro's speed (cm/360, allowing for a pro's own `m_yaw`), or copy the config part with the sensitivity rewritten for your DPI (that part keeps their `m_yaw`)
+- **Accessibility**: built for WCAG 2.2 AA, with light and dark themes (following the system, with a switch), keyboard and screen reader support, reflow down to 320 px, reduced motion and high contrast. The pages can be read and their commands copied by hand without JavaScript; `scraper/test_browser.mjs` checks control names, keyboard focus, live messages, target size, reflow and the contrast of the colour tokens in both themes
 - The crosshair from each pro's newest match where it has a code of the current CS2 crosshair system, with its date; otherwise the one settings.gg lists, converted when it is from before the update. With a pixel preview (inline SVG, works without JavaScript)
 - Per-category copy blocks (crosshair, sensitivity, viewmodel, radar, HUD, other)
 - Launch options as each pro lists them; the copy button leaves out the ones that block VAC servers or turn Trusted mode off, personal ones (language, config files, network ports, refresh rate) and `+` settings CS2 doesn't have
@@ -235,8 +239,11 @@ links): `python3 -m http.server` and open http://localhost:8000.
 ├── player.html           # Redirect for old ?p=<slug> links (generated)
 ├── sitemap.xml, robots.txt, 404.html   # (generated)
 ├── assets/
-│   ├── app.js            # Copy buttons, search/sort/filter, DPI matcher
-│   ├── style.css         # Styles
+│   ├── app.js            # Copy buttons, search/sort/filter, theme, DPI matcher
+│   ├── style.css         # Styles: tokens, components, pages
+│   ├── names.json        # Names for the header search (generated)
+│   ├── fonts/            # Schibsted Grotesk, subset (OFL, see OFL.txt)
+│   ├── favicon.svg, apple-touch-icon.png
 │   └── og-default.png    # Social preview image
 ├── data/
 │   ├── index.json        # Catalog of all players
@@ -261,8 +268,10 @@ links): `python3 -m http.server` and open http://localhost:8000.
     ├── sitegen.py        # Builds every HTML page, cfg file, sitemap and robots.txt
     ├── cs2_convars.json  # CS2's player-settable convars with their ranges
     ├── tools/cs2_convars.py  # Rebuilds cs2_convars.json from a GameTracking-CS2 dump
+    ├── tools/brand_images.mjs  # Redraws the social image, touch icon and README banner
     ├── test_crosshair.mjs   # Conversion checks on fixed inputs
     ├── test_site.py      # Checks on the generated site (run in CI before each commit)
+    ├── test_browser.mjs  # Uses the site in a real browser and checks accessibility (needs Playwright)
     └── requirements.txt  # Python dependencies
 ```
 
@@ -349,7 +358,7 @@ countdown and the 2025 list.
   to the entry's time (a later one when none from then exists), cropped to
   `data/avatars/classic/<id>-<key>.webp` and credited on the page and in /classic/'s
   photo credits (a player's `photo` in `data/classic.json`). Players with no free photo
-  keep the letter circle. These crops are not covered by
+  keep the letter tile. These crops are not covered by
   this repository's licence: each stays under its own Commons file's licence, as
   credited.
 

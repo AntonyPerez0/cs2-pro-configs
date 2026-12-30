@@ -4,9 +4,10 @@ Static site generator for cs2-pro-configs.
 
 Prerenders the whole site to plain HTML so search engines (and users
 without JS) see full content:
-  index.html          - hero, HLTV rankings, prerendered player grid
+  index.html          - search, HLTV rankings, prerendered player grid
   p/<slug>/index.html - one static page per player (clean URLs)
   cfg/<slug>.cfg      - the converted config as an exec-able file
+  assets/names.json   - names for the header search
   player.html         - redirect stub for legacy ?p= links
   sitemap.xml, robots.txt, 404.html
 
@@ -14,6 +15,7 @@ Run AFTER scrape.py and crosshair.mjs (reads data/*.json, cfg/raw/*.cfg).
 Canonical origin: https://copyprosta.com
 """
 
+import colorsys
 import hashlib
 import json
 import math
@@ -21,6 +23,7 @@ import re
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import unquote
 
 from scrape import round_edpi
 
@@ -70,11 +73,6 @@ PART_GROUPS = [
     ("HUD & other", ("hud", "misc")),
 ]
 
-FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E"
-           "%3Crect width='100' height='100' rx='20' fill='%23ff8a3c'/%3E"
-           "%3Ctext x='50' y='68' font-size='52' text-anchor='middle' font-family='monospace' "
-           "font-weight='bold' fill='%231a0e02'%3ECS%3C/text%3E%3C/svg%3E")
-
 
 def asset_url(name: str) -> str:
     """/assets/<name>?v=<content hash>: a deploy that changes the file changes the URL, so
@@ -92,6 +90,193 @@ def esc(s) -> str:
     return (str(s if s is not None else "")
             .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;").replace("'", "&#39;"))
+
+
+FAVICON = "/assets/favicon.svg"
+SITE = "CS2 Pro Configs"
+
+
+# Colours, the theme and the class "js" are set before the first paint: a saved theme never flashes
+# the other one, and controls that need JavaScript stay hidden when it doesn't run.
+HEAD_SCRIPT = ("(function(d){d.className='js';try{var t=localStorage.getItem('copyprosta:theme');"
+               "if(t==='dark'||t==='light')d.dataset.theme=t}catch(e){}})(document.documentElement)")
+
+# the site's mark: a static crosshair
+MARK = ('<svg class="mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false">'
+        '<rect width="32" height="32" rx="8"/><path d="M14 6h4v7h-4zM14 19h4v7h-4zM6 14h7v4H6zM19 14h7v4h-7z"/></svg>')
+
+ICONS = {
+    "copy": '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15A1.5 1.5 0 0 1 4 13.5V6a2 2 0 0 1 2-2h7.5A1.5 1.5 0 0 1 15 5.500"/>',
+    "check": '<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+    "search": '<circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.200-4.200"/>',
+    "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    "close": '<path d="m6 6 12 12M18 6 6 18"/>',
+    "sun": '<circle cx="12" cy="12" r="3.500" fill="currentColor"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>',
+    "moon": '<path d="M20 14.200A8 8 0 0 1 9.800 4a8 8 0 1 0 10.200 10.200Z"/>',
+    "download": '<path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/>',
+}
+ICON_SPRITE = ('<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">'
+               + "".join(f'<symbol id="i-{k}" viewBox="0 0 24 24">{v}</symbol>' for k, v in ICONS.items()) + "</svg>")
+
+
+def icon(name: str) -> str:
+    return f'<svg class="i" aria-hidden="true"><use href="#i-{name}"/></svg>'
+
+
+def human_date(date) -> str:
+    """"2014-06-12" -> "12 Jun 2014", "2014-04" -> "Apr 2014"; anything else as it is."""
+    m = re.fullmatch(r"(\d{4})-(\d\d)(?:-(\d\d))?", str(date or ""))
+    if not m:
+        return str(date or "undated")
+    y, mon, day = m.groups()
+    return (f"{int(day)} " if day else "") + f"{datetime(int(y), int(mon), 1):%b} {y}"
+
+
+def page_html(*, title, desc, path, main, page="plain", head="", ld=None, current="", foot="", tail="", indexable=True) -> str:
+    """The shell every page shares: head, header with navigation and search, footer.
+    path is the canonical path ("" for a page without one); current is the navigation entry this page is."""
+    def nav(href, text, key):
+        here = ' aria-current="page"' if current == key else ""
+        return f'<li><a href="{href}"{here}>{text}</a></li>'
+    canonical = f'\n  <link rel="canonical" href="{BASE}{esc(path)}">' if path else ""
+    return f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{esc(title)}</title>
+  {f'<meta name="description" content="{esc(desc)}">' if desc else ""}{canonical}{"" if indexable else '<meta name="robots" content="noindex">'}
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181b21" media="(prefers-color-scheme: dark)">
+  {head}
+  <link rel="icon" href="{FAVICON}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>{HEAD_SCRIPT}</script>
+  <link rel="stylesheet" href="{asset_url('style.css')}">
+  {f'<script type="application/ld+json">{json_script(ld)}</script>' if ld else ""}
+</head>
+<body data-page="{page}" data-names="{asset_url('names.json')}">
+  {ICON_SPRITE}
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="top" id="top">
+    <div class="wrap top-in">
+      <a class="logo" href="/">{MARK}<span>copyprosta</span></a>
+      <button type="button" class="icon-btn find-btn needs-js" id="find" aria-expanded="false" aria-controls="find-form"><span class="sr-only">Search</span>{icon("search")}{icon("close")}</button>
+      <form class="find needs-js" id="find-form" role="search" action="/" aria-label="All pages">
+        <label class="sr-only" for="find-q">Go to a player</label>
+        {icon("search")}
+        <input id="find-q" name="q" type="search" placeholder="Go to a player" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="find-list">
+        <ul class="find-list" id="find-list" role="listbox" aria-label="Players" hidden></ul>
+      </form>
+      <button type="button" class="icon-btn menu-btn needs-js" id="menu" aria-expanded="false" aria-controls="menu-panel"><span class="sr-only">Menu</span>{icon("menu")}{icon("close")}</button>
+      <div class="menu" id="menu-panel">
+        <nav class="nav" id="nav" aria-label="Main">
+          <ul>
+            {nav("/#players", "Players", "players")}
+            {nav("/#top10", "Top 10", "top10")}
+            {nav("/classic/", "Classic", "classic")}
+            {nav("/#how", "How to paste", "how")}
+          </ul>
+        </nav>
+        <button type="button" class="theme needs-js" id="theme" role="switch" aria-checked="false"><span class="theme-label">Dark mode</span><span class="theme-track" aria-hidden="true"><span class="theme-thumb">{icon("sun")}{icon("moon")}</span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+{main}
+  </main>
+
+  <footer class="foot" id="foot">
+    <div class="wrap">
+      {foot}
+      <div class="foot-cols">
+        <div class="foot-about">
+          <a class="logo" href="/">{MARK}<span>copyprosta</span></a>
+          <p>CS2 pros' settings as console commands you can copy and paste. An unofficial fan-made tool, not affiliated with Valve, HLTV, settings.gg, procrosshairs.com or any player. CS2 and Counter-Strike are trademarks of Valve.</p>
+        </div>
+        <nav aria-labelledby="foot-site"><h2 id="foot-site">Site</h2>
+          <ul><li><a href="/#players">All players</a></li><li><a href="/#top10">HLTV Top 10</a></li><li><a href="/classic/">Classic configs</a></li><li><a href="/#how">How to paste</a></li></ul></nav>
+        <nav aria-labelledby="foot-data"><h2 id="foot-data">Data and code</h2>
+          <ul><li><a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a></li><li><a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a></li><li><a href="https://github.com/AntonyPerez0/cs2-pro-configs" target="_blank" rel="noopener">Source on GitHub</a></li></ul></nav>
+      </div>
+      <div class="foot-end">
+        <label class="check needs-js"><input type="checkbox" id="slash" checked> Keyboard shortcut: <kbd>/</kbd> to search</label>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  {tail}<script src="{asset_url('app.js')}"></script>
+</body>
+</html>
+'''
+
+
+def social_head(*, title, desc, path, image, kind="website", card="summary", tw_desc="", twitter=True) -> str:
+    """Open Graph and Twitter tags. card=None: none for Twitter; twitter=False: only the card type."""
+    return "\n  ".join([
+        f'<meta property="og:site_name" content="{SITE}">',
+        f'<meta property="og:title" content="{esc(title)}">',
+        f'<meta property="og:description" content="{esc(desc)}">',
+        f'<meta property="og:type" content="{kind}">',
+        f'<meta property="og:url" content="{BASE}{esc(path)}">',
+        f'<meta property="og:image" content="{image}">',
+        *([f'<meta name="twitter:card" content="{card}">'] if card else []),
+        *([f'<meta name="twitter:title" content="{esc(title)}">',
+           f'<meta name="twitter:description" content="{esc(tw_desc or desc)}">',
+           f'<meta name="twitter:image" content="{image}">'] if twitter else [])])
+
+
+def section(sid: str, title: str, body: str, action: str = "", tag: str = "") -> str:
+    """A titled panel; action is what sits at the right of its heading."""
+    count = f' <span class="tag">{esc(tag)}</span>' if tag else ""
+    return f'''<section class="sec" id="{sid}" aria-labelledby="{sid}-title">
+      <div class="sec-head"><h2 id="{sid}-title">{esc(title)}{count}</h2>{action}</div>
+      {body}
+    </section>'''
+
+
+def copy_button(pieces, visible: str, who: str = "", what: str = "", cls: str = "btn", ico: bool = True, done: str = "") -> str:
+    """One copy button. Its accessible name is the visible label and then `who`, read out but not shown (", donk"):
+    the label stays in one piece, so saying what you see works with speech input (WCAG 2.5.3). `what` is the
+    thing copied as the message about it names it; `done` is the whole message where what to
+    do next isn't the console. When the commands need more than one paste (one console line
+    is 510 characters at most), the button says which one it copies and moves on to the next after each click (app.js)."""
+    lines = [p if isinstance(p, str) else console_line(p) for p in pieces]
+    more = "".join(f' data-copy-{i}="{esc(t)}"' for i, t in enumerate(lines[1:], 2))
+    part = f' <span class="copy-n">1 of {len(lines)}</span>' if len(lines) > 1 else ""
+    message = f' data-done="{esc(done)}"' if done else ""
+    return (f'<button type="button" class="{cls} copy" data-copy="{esc(lines[0])}"{more} data-what="{esc(what)}"{message}>'
+            + (icon("copy") if ico else "") + f'<span class="copy-t">{visible}</span>{part}'
+            + (f'<span class="sr-only">{who}</span>' if who else "") + "</button>")
+
+
+def list_copy_button(xp, nick: str, year="") -> str:
+    """The copy button in a list of players. On a phone it is only "Copy", so the words that go from
+    the label (.w) are read out after the name instead (.n)."""
+    year = f" {year}" if year else ""
+    return copy_button(xhair_chunks(crosshair_commands(xp)), 'Copy<span class="w"> crosshair</span>',
+                       f', {esc(nick)}<span class="n">&#39;s</span>{year}<span class="n"> crosshair</span>',
+                       f"{nick}'s{year} crosshair", "btn btn-2", ico=False)
+
+
+def steps_html(first=True) -> str:
+    """What to do in the game. A page says how to turn on the console once: here where `first`, else by its
+    first copy button (CONSOLE_HINT)."""
+    console = f"<b>Turn on the console once.</b> {CONSOLE_HINT}" if first else "<b>Turn on the console once</b>, as said by the first copy button."
+    return f'''<ol class="steps">
+        <li>{console}</li>
+        <li><b>Copy</b> a crosshair or {"the full config (in a few short parts)" if first else "config here"}.</li>
+        <li><b>Press <kbd>~</kbd></b> in CS2, paste, press Enter.</li>
+      </ol>'''
+
+
+# said before anything can be pasted
+CONSOLE_HINT = ("The CS2 console is off by default: turn it on in <b>Settings → Game → Enable Developer "
+                "Console → Yes</b>. <b>~</b> is the key below Esc.")
 
 
 def safe_value(v):
@@ -327,13 +512,6 @@ def player_cfg(rec, xp) -> str:
     return "\n".join(head + full_commands(rec, xp)) + "\n"
 
 
-def letter_hue(nick: str) -> int:
-    h = 0
-    for ch in nick or "?":
-        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
-    return h % 360
-
-
 def cmd_pre(cmds) -> str:
     """<pre> of a command line, one inline-block span per command so wrapping
     falls between commands, never inside one. Its text is one "; "-separated
@@ -343,8 +521,16 @@ def cmd_pre(cmds) -> str:
     return "<pre>" + " ".join(spans) + "</pre>"
 
 
-def cmd_block(cmds, label="Console commands") -> str:
-    return f'<div class="cmd" tabindex="0" role="group" aria-label="{esc(label)}, scrollable">{cmd_pre(cmds)}</div>'
+def cmd_block(cmds) -> str:
+    return f'<div class="cmd">{cmd_pre(cmds)}</div>'
+
+
+def parts_html(rows) -> str:
+    """Pastes to do in order, each with its button and its commands folded away: [(title, buttons, commands)]."""
+    return '<ol class="parts">' + "".join(f'''<li class="part">
+          <div class="part-head"><h3>{esc(title)}</h3>{buttons}</div>
+          <details class="more"><summary>Show {len(cmds)} command{"s" if len(cmds) != 1 else ""}<span class="sr-only">: {esc(title)}</span></summary>{cmd_block(cmds)}</details>
+        </li>''' for title, buttons, cmds in rows) + "</ol>"
 
 
 def res_key(r: str):
@@ -438,65 +624,66 @@ def finish_sized_avatars() -> None:
 
 def avatar_img(path: str, size: int, lazy: bool = False, alt: str = "") -> str:
     src, srcset = path, ""
-    if size == AVATAR_SIZES[0]:
+    if size <= AVATAR_SIZES[0]:
         x1, x2 = (sized_avatar(path, w) for w in AVATAR_SIZES)
         if x1:
             src = x1
             srcset = f' srcset="/{esc(versioned(x1))} 1x, /{esc(versioned(x2 or path))} 2x"'
     return (f'<img class="avatar" src="/{esc(versioned(src))}"{srcset} alt="{esc(alt)}" width="{size}" height="{size}"'
-            + (' loading="lazy"' if lazy else "") + ">")
+            + (' loading="lazy" decoding="async"' if lazy else "") + ">")
 
 
-def letter_div(nick: str) -> str:
-    hue = letter_hue(nick)
-    return (f'<div class="avatar-letter" role="img" aria-label="{esc(nick)}" '
-            f'style="background:linear-gradient(135deg,hsl({hue} 45% 30%),hsl({(hue + 40) % 360} 45% 22%))">'
-            f'{esc((nick or "?")[:1].upper())}</div>')
+def face(nick: str, path, size: int, lazy: bool = True) -> str:
+    """A player's picture in a list: decorative, because the name follows it."""
+    return avatar_img(path, size, lazy=lazy) if path else letter_div(nick, size)
+
+
+def letter_div(nick: str, size: int = 72) -> str:
+    """Stand-in for a missing photo. The name is always written next to it, so it says nothing itself."""
+    return f'<span class="avatar avatar-letter s{size}" aria-hidden="true">{esc((nick or "?")[:1].upper())}</span>'
+
+
+CATEGORY_TITLES = {"mouse": "Mouse and sensitivity", "viewmodel": "Viewmodel", "radar": "Radar", "hud": "HUD", "misc": "Other settings"}
 
 
 def category_sections_html(rec) -> str:
     sections = section_commands(rec)
+    nick = rec.get("nick") or rec["slug"]
     mouse = (rec.get("tables") or {}).get("Mouse", {})
     parts = []
-    for key, title, tag, _t in BUCKETS:
-        if key == "crosshair" or not sections[key]:
+    for key, title in CATEGORY_TITLES.items():
+        if not sections[key]:
             continue
-        pieces = chunk(sections[key])
-        buttons = "".join(
-            f'<button type="button" class="btn ghost small" data-copy="{esc(console_line(piece))}">'
-            f'Copy{f" {i + 1}/{len(pieces)}" if len(pieces) > 1 else ""}</button>'
-            for i, piece in enumerate(pieces))
-        parts.append(f'''<section class="section">
-  <div class="section-head"><h2>{esc(title)} <span class="tag">{esc(tag)}</span></h2>
-  {buttons}</div>
-  {cmd_block(sections[key])}''')
+        short = {"mouse": "mouse settings", "viewmodel": "viewmodel", "radar": "radar", "hud": "HUD", "misc": "other settings"}[key]
+        button = copy_button(chunk(sections[key]), "Copy " + short, f", {esc(nick)}", f"{nick}'s {short}", "btn btn-2")
+        body = cmd_block(sections[key])
         if key == "mouse":
             bits = []
             if mouse.get("DPI"):
-                bits.append(f"DPI {esc(mouse['DPI'])}")
+                bits.append(f"{esc(mouse['DPI'])} DPI")
+            if mouse.get("Polling rate"):
+                bits.append(f"{esc(mouse['Polling rate'])} polling rate")
             sens = (rec.get("convars") or {}).get("sensitivity")
+            edpi = ""
             if mouse.get("DPI") and sens:
                 try:
-                    bits.append(f"eDPI {round_edpi(mouse['DPI'], sens)}")
+                    edpi = f" That is eDPI {round_edpi(mouse['DPI'], sens)}."
                 except ValueError:
                     pass
-            if mouse.get("Polling rate"):
-                bits.append(f"polling {esc(mouse['Polling rate'])}")
             if bits:
-                parts[-1] += (f'\n  <p class="note">DPI &amp; polling rate are set in your <b>mouse software</b>, '
-                              f'not in-game. Recommended: {" · ".join(bits)}</p>')
+                body += (f'\n      <p class="note">{esc(nick)} uses {" and ".join(bits)}. {edpi} Set DPI and polling rate in your '
+                         "mouse software, not in the game.</p>")
             hint = rec.get("dpi_hint")
             if hint and not mouse.get("DPI"):
-                parts[-1] += (f'\n  <p class="note">Their DPI isn\'t documented with this sensitivity. The matcher below '
-                              f'assumes <b>{esc(hint["dpi"])} DPI</b>, from <a href="{esc(hint["source"])}" target="_blank" '
-                              f'rel="noopener nofollow">their setup.gg profile</a> ({esc(hint["date"])}, where they used '
-                              f'sensitivity {esc(hint["sens"])}); change it if you know better.</p>')
-            parts[-1] += '\n  <div id="dpi-slot"></div>'
+                body += (f'\n      <p class="note">Their DPI isn\'t documented with this sensitivity. The matcher below '
+                         f'assumes <b>{esc(hint["dpi"])} DPI</b>, from <a href="{esc(hint["source"])}" target="_blank" '
+                         f'rel="noopener nofollow">their setup.gg profile</a> ({esc(human_date(hint["date"]))}, where they used '
+                         f'sensitivity {esc(hint["sens"])}); change it if you know better.</p>')
+            body += '\n      <div id="dpi-slot"></div>'
         if key == "misc":
-            parts[-1] += ('\n  <p class="note">Misc convars (fps caps, gamma, gameplay toggles) '
-                          "captured from this player's config.</p>")
-        parts[-1] += "\n</section>"
-    return "\n".join(parts)
+            body += '\n      <p class="note">FPS caps, gamma and gameplay options from this player\'s config.</p>'
+        parts.append(section(key, title, body, button))
+    return "\n    ".join(parts)
 
 
 def scaling_mode(video) -> str:
@@ -506,22 +693,16 @@ def scaling_mode(video) -> str:
 
 def video_tables_html(rec):
     tables = rec.get("tables") or {}
-    video = tables.get("Video Settings", {})
-    adv = tables.get("Advanced Video", {})
-    if not video and not adv:
+    groups = [("Display", tables.get("Video Settings", {})), ("Advanced video", tables.get("Advanced Video", {}))]
+    if not any(d for _, d in groups):
         return ""
-    def rows(d):
-        return "".join(f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k, v in d.items())
-    inner = ""
-    if video:
-        inner += f'<div><table class="set"><caption class="sr-only">Video settings</caption><tbody>{rows(video)}</tbody></table></div>'
-    if adv:
-        inner += f'<div><table class="set"><caption class="sr-only">Advanced video</caption><tbody>{rows(adv)}</tbody></table></div>'
-    return f'''<section class="section">
-  <div class="section-head"><h2>Video settings <span class="tag">manual</span></h2></div>
-  <div class="cols">{inner}</div>
-  <p class="note">CS2 doesn't allow these via console commands — set them in Settings → Video. For <b>stretched</b> scaling also configure your GPU driver panel.</p>
-</section>'''
+    inner = "".join(
+        f'<table class="set"><caption>{name}</caption><thead class="sr-only"><tr><th scope="col">Setting</th><th scope="col">Value</th></tr></thead><tbody>'
+        + "".join(f'<tr><th scope="row">{esc(k)}</th><td>{esc(v)}</td></tr>' for k, v in d.items()) + "</tbody></table>"
+        for name, d in groups if d)
+    return section("video", "Video settings", f'''<p class="note">CS2 doesn't take these from the console. Set them by hand in Settings, Video.</p>
+      <div class="tables">{inner}</div>
+      <p class="note">For a stretched picture, also set scaling in your graphics driver.</p>''')
 
 
 # Launch options a visitor must not get from someone else's line: they block VAC servers
@@ -557,27 +738,24 @@ def launch_filter(line: str):
     return kept, left_out
 
 
-def launch_section_html(launch) -> str:
+def launch_section_html(launch, nick: str) -> str:
     """The pro's launch options as they are, with a copy button for what is safe to copy."""
     if not launch:
         return ""
     kept, left_out = launch_filter(launch)
-    button = (f'\n  <button type="button" class="btn ghost small" data-copy="{esc(" ".join(kept))}">Copy</button>'
-              if kept else "")
+    button = (copy_button([" ".join(kept)], "Copy launch options", f", {esc(nick)}", f"{nick}'s launch options", "btn btn-2",
+                          done="Launch options copied. Paste them in Steam.") if kept else "")
     notes = ""
     if left_out:
-        notes = f'\n  <p class="note">{"Left out of the copy" if kept else "Nothing here to copy"}: {esc(", ".join(left_out))}.'
+        notes = f'\n      <p class="note">{"Left out of the copy" if kept else "Nothing here to copy"}: {esc(", ".join(left_out))}.'
         trusted = [n for n in TRUSTED_OFF if any(o.lower().startswith(n) for o in left_out)]
         if trusted:
             notes += (f' {" and ".join(trusted)} {"turns" if len(trusted) == 1 else "turn"} Trusted mode off, '
                       "which can affect your trust score.")
         notes += "</p>"
-    paste = ('\n  <p class="note">Steam → right-click Counter-Strike 2 → Properties → Launch Options → paste.</p>'
+    paste = ('\n      <p class="note">In Steam, right-click Counter-Strike 2, Properties, Launch Options, and paste.</p>'
              if kept else "")
-    return f'''<section class="section">
-  <div class="section-head"><h2>Launch Options <span class="tag">Steam</span></h2>{button}</div>
-  <div class="cmd" tabindex="0" role="group" aria-label="Launch options, scrollable"><pre>{esc(launch)}</pre></div>{notes}{paste}
-</section>'''
+    return section("launch", "Launch options", f'<div class="cmd"><pre>{esc(launch)}</pre></div>{notes}{paste}', button)
 
 
 def adapted_section_html(rec) -> str:
@@ -587,10 +765,8 @@ def adapted_section_html(rec) -> str:
     if not notes:
         return ""
     items = "".join(f"<li>{esc(n)}</li>" for n in notes)
-    body = (f'<ul class="xh-notes plain">{items}</ul>' if len(notes) <= 6 else
-            f'<details class="raw"><summary>Show what changed</summary><ul class="xh-notes plain">{items}</ul></details>')
-    return (f'<section class="section"><div class="section-head"><h2>Adapted for CS2 <span class="tag">{len(notes)}</span>'
-            f'</h2></div>{body}</section>')
+    return section("adapted", "Adapted for CS2", f'''<p class="note">{len(notes)} setting{"s" if len(notes) != 1 else ""} in this config had to be renamed, changed or left out to work in the current game.</p>
+      <details class="more"><summary>Show what changed</summary><ul class="list">{items}</ul></details>''')
 
 
 def _cell(v: float) -> int:
@@ -598,11 +774,15 @@ def _cell(v: float) -> int:
     return math.ceil(v - 0.5)
 
 
+# Preview tiles are 48 px (lists), 96 px and 144 px (player pages), so a picture of 24, 36 or 72
+# game pixels is drawn at a whole number of screen pixels per game pixel. 24 fits nearly every crosshair, which
+# keeps previews comparable: the same scale for all but the largest.
+XHAIR_FRAMES = (24, 36, 72, 144)
+
+
 def xhair_svg(preview: dict, height: int, aria: str):
-    """Inline-SVG preview of the converted crosshair: the pixel rectangles the
-    converter's renderer model draws at the pro's resolution, 1 game px = 1 CSS
-    px unless resized to fit the 64-160px box. Ships in the HTML, so it renders
-    without JavaScript. Returns (svg, label)."""
+    """Inline-SVG preview of the crosshair: the pixel rectangles the converter's renderer model draws at the
+    pro's resolution. Ships in the HTML, so it renders without JavaScript. Returns (svg, label)."""
     def cells(rects):
         out = []
         for x, y, w, h in rects:
@@ -612,24 +792,18 @@ def xhair_svg(preview: dict, height: int, aria: str):
 
     fill, outline = cells(preview["fill"]), cells(preview["outline"])
     extent = max([max(-x, x + w, -y, y + h) for x, y, w, h in fill + outline] or [4])
-    half = extent + 3
-    size = 2 * half
-    disp = max(64, min(160, size))
-    label = (f"{height}p pixels, enlarged" if size < disp else
-             f"{height}p pixels, shrunk to fit" if size > disp else f"1:1 at {height}p")
+    size = next((s for s in XHAIR_FRAMES if s >= 2 * (extent + 1)), 2 * (extent + 1))
+    label = f"Enlarged preview, as drawn at {height}p."
 
     def rgba(c):
-        return f"rgba({c[0]},{c[1]},{c[2]},{c[3] / 255:.3f})"
+        return f"rgba({c[0]},{c[1]},{c[2]},{c[3] / 255:.3f})" if c[3] < 255 else f"#{c[0]:02x}{c[1]:02x}{c[2]:02x}"
 
     def path(rects):
         # one path, so overlapping rects are filled once (no doubled alpha)
         return "".join(f"M{x} {y}h{w}v{h}h{-w}z" for x, y, w, h in rects)
 
-    parts = [
-        f'<svg class="xhair-svg" width="{disp}" height="{disp}" viewBox="{-half} {-half} {size} {size}" '
-        f'shape-rendering="crispEdges" role="img" aria-label="Crosshair preview, {label}: {esc(aria)}">',
-        f'<rect x="{-half}" y="{-half}" width="{size}" height="{size}" fill="#4a505b"/>',
-    ]
+    parts = [f'<svg class="xhair-svg" width="72" height="72" viewBox="{-size // 2} {-size // 2} {size} {size}" '
+             f'shape-rendering="crispEdges" role="img" aria-label="{esc(aria)}">']
     if outline and preview.get("outlineRgba"):
         parts.append(f'<path fill="{rgba(preview["outlineRgba"])}" d="{path(outline)}"/>')
     if fill:
@@ -638,89 +812,234 @@ def xhair_svg(preview: dict, height: int, aria: str):
     return "".join(parts), label
 
 
-def xhair_aria(xp) -> str:
+# CS2's own names for the crosshair styles (the game's settings menu, build 2000922)
+XHAIR_STYLES = {0: "Dynamic Cross", 1: "Dynamic Circle", 2: "Dynamic Cross (Classic)", 3: "Static Circle", 4: "Static Cross",
+                5: "Dynamic Cross (Legacy/Shot Feedback)", 6: "Dot Only", 7: "Dynamic Quadrant", 8: "Static Square", 9: "Static Quadrant"}
+
+
+def color_word(r: int, g: int, b: int) -> str:
+    """A plain name for a crosshair colour, for people who can't see the preview."""
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    if v < .15:
+        return "black"
+    if s < .15:
+        return "white" if v > .85 else "grey"
+    h *= 360
+    name = next(n for limit, n in ((15, "red"), (45, "orange"), (68, "yellow"), (85, "yellow-green"), (150, "green"),
+                                   (172, "mint green"), (200, "cyan"), (255, "blue"), (290, "purple"), (345, "pink"), (361, "red")) if h < limit)
+    return ("dark " if v < .5 else "pale " if s < .4 else "") + name
+
+
+def xhair_values(xp) -> dict:
+    return dict(c.split(" ", 1) for c in crosshair_commands(xp))
+
+
+def xhair_facts(xp) -> list:
+    """The crosshair in words: [(name, value)]."""
+    v = xhair_values(xp)
+    num = lambda k: int(float(v.get(k) or 0))
+    rgb = [num(f"cl_crosshaircolor_{c}") for c in "rgb"]
+    opacity = round(num("cl_crosshaircolor_a") / 255 * 100)
     n = xp["native"]
-    return f"{n['length']} pixel arms, {n['thickness']} pixel thick, gap {n['gap']}, at {xp['height']}p"
+    return [("Style", XHAIR_STYLES.get(num("cl_crosshairstyle"), "")),
+            ("Colour", f"{color_word(*rgb).capitalize()} ({rgb[0]}, {rgb[1]}, {rgb[2]})" + (f", {opacity}% opaque" if opacity < 100 else "")),
+            ("Length", f"{n['length']} px"), ("Thickness", f"{n['thickness']} px"),
+            ("Gap", f"{v.get('cl_crosshair_gap', n['gap'])} px"),
+            ("Outline", {0: "None", 1: "Full", 2: "Half"}.get(num("cl_crosshair_drawoutline"), "None")),
+            ("Centre dot", "Yes" if num("cl_crosshairdot") else "No"),
+            ("Made at", f"{xp['height']}p")]
+
+
+def xhair_aria(xp) -> str:
+    """"Small yellow static cross, no outline, no dot"."""
+    f, v, n = dict(xhair_facts(xp)), xhair_values(xp), xp["native"]
+    reach = n["length"] + max(n["gap"], 0)
+    size = "Tiny" if reach <= 3 else "Small" if reach <= 6 else "Medium" if reach <= 10 else "Large"
+    a = int(float(v.get("cl_crosshaircolor_a") or 255))
+    outline = {"None": "no outline", "Full": "outlined", "Half": "half outlined"}[f["Outline"]]
+    style = f["Style"].lower().replace(" (legacy/shot feedback)", "").replace(" (classic)", "")
+    if style == "dot only":
+        return f"{color_word(*(int(float(v[f'cl_crosshaircolor_{c}'])) for c in 'rgb')).capitalize()} dot, {outline}"
+    return (f"{size} {'see-through ' if a < 180 else ''}{f['Colour'].split(' (')[0].lower()} {style}, {outline}, "
+            + ("centre dot" if f["Centre dot"] == "Yes" else "no dot"))
+
+
+def luminance(rgb) -> float:
+    """WCAG relative luminance of an (r, g, b) colour, 0-255 each."""
+    lin = [c / 255 / 12.92 if c / 255 <= .04045 else ((c / 255 + .055) / 1.055) ** 2.4 for c in rgb]
+    return .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2]
+
+
+# what is behind the previews (style.css: --tile of both themes, .xh-dark, .xh-light)
+TILES = {"": [(0x4a, 0x50, 0x5b), (0x3d, 0x43, 0x4e)], " xh-dark": [(0x14, 0x17, 0x1c)], " xh-light": [(0xe6, 0xe9, 0xef)]}
+
+
+def tile_class(preview: dict) -> str:
+    """The first tile this crosshair stands out from by 3:1: the usual grey, a dark one, a light one."""
+    r, g, b, a = preview["rgba"]
+    a /= 255
+    def contrast(tile):
+        x, y = sorted((luminance(tile), luminance([c * a + t * (1 - a) for c, t in zip((r, g, b), tile)])))
+        return (y + .05) / (x + .05)
+    least = {name: min(map(contrast, tiles)) for name, tiles in TILES.items()}
+    return next((name for name, c in least.items() if c >= 3), max(least, key=least.get))
+
+
+def xhair_tile(xp) -> str:
+    """The preview on its grey tile, or the reason there is none."""
+    if not (xp or {}).get("commands"):
+        return '<span class="xh xh-none">No crosshair</span>'
+    if not xp.get("preview"):
+        return f'<span class="xh xh-none">No preview<span class="sr-only">: {esc(xhair_aria(xp))}</span></span>'
+    return f'<span class="xh{tile_class(xp["preview"])}">{xhair_svg(xp["preview"], xp["height"], xhair_aria(xp))[0]}</span>'
+
+
+def xhair_source(rec, xp, classic_game="") -> str:
+    """Where the crosshair comes from, in a few words."""
+    kind = kind_of(xp)
+    if classic_game:
+        return f"Converted from {classic_game}"
+    if kind == "match":
+        return f"Used in a match on {match_day(rec)}"
+    return "Listed by settings.gg" if kind == "copied" else "Converted from their old crosshair"
 
 
 def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
     nick = rec.get("nick") or rec["slug"]
-    history = (f' — see their <a href="{esc(history_url(rec))}" '
-               f'target="_blank" rel="noopener">crosshair history</a>' if rec.get("steamid64") else "")
+    history = (f' See their <a href="{esc(history_url(rec))}" '
+               f'target="_blank" rel="noopener">crosshair history</a>.' if rec.get("steamid64") else "")
     ref_link = (f'<a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> '
                 f'v{esc(reference["version"])}, model {esc(reference["model"])}, CS2 build {esc(reference["build"])}, '
                 f'crosshair settings unchanged through {esc(_CS2["build"])}')
     cmds = crosshair_commands(xp)
     if not cmds:
         why = " ".join((xp or {}).get("blockers") or []) or (xp or {}).get("error") or "no data"
-        return f'''<section class="section" id="crosshair">
-      <div class="section-head"><h2>Crosshair <span class="tag">new system</span></h2></div>
-      <p class="note warn">This crosshair can't be converted automatically: {esc(why)}</p>
-      <p class="note">Converter: {ref_link}.</p>
-    </section>'''
+        return section("crosshair", "Crosshair", f'''<p class="callout">This crosshair can't be converted automatically: {esc(why)}</p>
+      <p class="note">Converter: {ref_link}.</p>''')
 
     height = xp["height"]
-    svg, label = xhair_svg(xp["preview"], height, xhair_aria(xp)) if xp.get("preview") else ("", "no preview for this style")
-    notes = ""
-    if xp.get("warnings"):
-        notes = ('<ul class="xh-notes" aria-label="Conversion notes">'
-                 + "".join(f"<li>{esc(w['text'])}</li>" for w in xp["warnings"]) + "</ul>")
     authored = {
-        "resolution": f"authored at {height}p, {esc(nick)}'s resolution",
-        "config": f"authored at {height}p, as their config says",
-        "code": f"authored at {height}p, as its share code says",
-        "crosshair-source": f"authored at {height}p, the resolution the crosshair's source lists",
-    }.get(xp.get("heightSource"), f"authored at {height}p (their resolution isn't listed)")
+        "resolution": f"Made at {height}p, {esc(nick)}'s resolution",
+        "config": f"Made at {height}p, as their config says",
+        "code": f"Made at {height}p, as its share code says",
+        "crosshair-source": f"Made at {height}p, the resolution the crosshair's source lists",
+    }.get(xp.get("heightSource"), f"Made at {height}p (their resolution isn't listed)")
     kind = kind_of(xp)
+    community = (f"<p>Valve published no conversion formula. This uses a community reconstruction ({ref_link}); for Static Cross "
+                 f"at 1080p and 960p it agrees with the rule crosshairrestore.com measured from in-game screenshots (CS2 builds "
+                 f"before Sept 30), and nothing else has been checked against captures.</p>")
+    more = [f"<p>{authored}. CS2 rescales it to your resolution.</p>"]
     if source_note:
-        about = (f'<p class="note">{source_note} Converted to CS2\'s crosshair system since the Sept 22, 2026 update, '
-                 f"{authored}; CS2 rescales it to your resolution.</p>\n"
-                 f'          <p class="note">Valve published no conversion formula. This uses a community reconstruction '
-                 f"({ref_link}); for Static Cross at 1080p and 960p it agrees with the rule crosshairrestore.com measured from "
-                 f"in-game screenshots (CS2 builds before Sept 30), and nothing else has been checked against captures.</p>")
+        lead = source_note
+        more.append(community)
     elif kind == "match":
         used = f"used in a match on {match_day(rec)}"
         if rec.get("steamid64"):
             used = f'<a href="{esc(history_url(rec))}" target="_blank" rel="noopener">{used}</a>'
-        about = (f'<p class="note">{esc(nick)}\'s crosshair {used}, the newest one we have from procrosshairs.com, '
-                 f"{authored}; CS2 rescales it to your resolution.</p>")
+        lead = f"The crosshair {esc(nick)} {used}, the newest one we have from procrosshairs.com."
     elif kind == "copied":
-        about = (f'<p class="note">{esc(nick)}\'s crosshair as listed by settings.gg, in the format CS2 uses since the '
-                 f"Sept 22, 2026 update, so it's copied as-is, {authored}; CS2 rescales it to your resolution.</p>")
+        lead = (f"{esc(nick)}'s crosshair as listed by settings.gg. It is in the format CS2 uses since the Sept 22, 2026 "
+                "update, so it's copied as-is.")
     else:
-        about = (f'<p class="note">Converted from the old crosshair settings.gg lists for {esc(nick)} to CS2\'s '
-                 f"crosshair system since the Sept 22, 2026 update, {authored}; CS2 rescales it to your resolution. "
-                 f"Many pros rebuilt their crosshair after the update, so this may not be what {esc(nick)} uses now{history}.</p>\n"
-                 f'          <p class="note">Valve published no conversion formula. This uses a community reconstruction '
-                 f"({ref_link}); for Static Cross at 1080p and 960p it agrees with the rule crosshairrestore.com measured from "
-                 f"in-game screenshots (CS2 builds before Sept 30), and nothing else has been checked against captures.</p>")
+        lead = (f"Converted from the old crosshair settings.gg lists for {esc(nick)}. Many pros rebuilt their crosshair after the "
+                f"Sept 22, 2026 update, so this may not be what {esc(nick)} uses now.{history}")
+        more.append(community)
     # the paste sets every setting that shapes this crosshair (crosshair.mjs complete())
-    about += ('\n          <p class="note">The paste sets every setting that shapes this crosshair, including the '
-              "iron-sight dot" + (" (CS2's defaults where their config has no value)" if kind != "match"
-                                   else " (CS2's defaults, since this share code doesn't hold it)" if interim_code(rec) else "")
-              + ", so nothing from your current crosshair carries over.</p>")
-    pieces = xhair_chunks(cmds)
-    buttons = "".join(
-        f'<button type="button" class="btn small" data-copy="{esc(console_line(piece))}">'
-        f'Copy crosshair{f" {i + 1}/{len(pieces)}" if len(pieces) > 1 else ""}</button>'
-        for i, piece in enumerate(pieces))
+    more.append("<p>The paste sets every setting that shapes this crosshair, including the "
+                "iron-sight dot" + (" (CS2's defaults where their config has no value)" if kind != "match"
+                                    else " (CS2's defaults, since this share code doesn't hold it)" if interim_code(rec) else "")
+                + ", so nothing from your current crosshair carries over.</p>")
+    if xp.get("warnings"):
+        more.append(f'<ul class="list" aria-label="Notes about this conversion">'
+                    + "".join(f"<li>{esc(w['text'])}</li>" for w in xp["warnings"]) + "</ul>")
+    pieces, whose = xhair_chunks(cmds), f"{nick}'s"
+    facts = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in xhair_facts(xp))
+    if len(pieces) == 1:
+        blocks = parts_html([("Crosshair commands", copy_button(pieces, "Copy commands", f", {esc(whose)} crosshair", f"{whose} crosshair", "btn btn-2"), cmds)])
+    else:
+        blocks = (f'<p class="note">CS2\'s console takes at most 510 characters at a time, so this crosshair needs {len(pieces)} pastes, in this order.</p>'
+                  + parts_html([(f"Paste {i} of {len(pieces)}",
+                                 copy_button([p], f"Copy paste {i}", f" of {esc(whose)} crosshair", f"paste {i} of {whose} crosshair", "btn btn-2"), p)
+                                for i, p in enumerate(pieces, 1)]))
+    share = ""
     if xp.get("shareCode"):  # set by crosshair.mjs only when it is the code of this very crosshair
-        buttons += f'<button type="button" class="btn ghost small" data-copy="{esc(xp["shareCode"])}">Copy share code</button>'
-    return f'''<section class="section" id="crosshair">
-      <div class="section-head"><h2>Crosshair <span class="tag">new system</span></h2>
-        {buttons}</div>
-      <div class="xhair-box">
-        <div class="xhair-preview">
-          {svg}
-          <div class="xhair-label">{label}</div>
+        share = copy_button([xp["shareCode"]], "Copy share code", f", {esc(nick)}", f"{whose} share code", "btn btn-2",
+                            done="Share code copied. In CS2, import it in the crosshair settings.")
+    summary = "About this crosshair" if kind == "match" and not source_note else "How it was converted"
+    return section("crosshair", "Crosshair", f'''<p>{lead}</p>
+      <dl class="facts">{facts}</dl>
+      {blocks}
+      <details class="more"><summary>{summary}</summary>{"".join(more)}</details>''', share)
+
+
+def fact_strip(items) -> str:
+    """The key numbers under the name."""
+    items = [(k, v) for k, v in items if v]
+    if not items:
+        return ""
+    return '<dl class="strip">' + "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in items) + "</dl>"
+
+
+def video_facts(video) -> list:
+    low = {k.lower(): v for k, v in video.items()}
+    return [("Resolution", low.get("resolution")),
+            ("Picture", " ".join(x for x in (low.get("aspect ratio"), (low.get("scaling mode") or "").lower()) if x))]
+
+
+def profile_main(*, crumbs, photo, nick, year="", sub, links, strip, xp, source, actions, intro, sections) -> str:
+    """What a current and a classic player page share: a summary with the crosshair and its copy button, then the
+    sections with a list of them at the side. sections: [(id, short name, html)], empty html left out."""
+    sections = [s for s in sections if s[2]]
+    toc = "".join(f'<li><a href="#{i}">{esc(name)}</a></li>' for i, name, _ in sections if name)
+    cmds = crosshair_commands(xp)
+    pieces = xhair_chunks(cmds)
+    label = xhair_svg(xp["preview"], xp["height"], "")[1] if cmds and xp.get("preview") else ""
+    hint = f'<p class="note console-hint">{CONSOLE_HINT}</p>'
+    if cmds:
+        copy = copy_button(pieces, "Copy crosshair", f", {esc(nick)}", f"{nick}'s crosshair", "btn btn-big")
+        if len(pieces) > 1:
+            copy += (f'\n          <p class="note needs-js" id="get-next">Too long for one paste: CS2\'s console takes 510 characters at a time. Copy and paste part 1, '
+                     f'then come back for part {" and ".join(str(i) for i in range(2, len(pieces) + 1))}.</p>')
+        panel = f'''<section class="get" aria-labelledby="get-title">
+        <h2 class="sr-only" id="get-title">{esc(nick)}'s crosshair</h2>
+        <div class="get-pic">{xhair_tile(xp)}</div>
+        <div class="get-do">
+          <p class="get-src">{esc(source)}</p>
+          <p class="note">{esc(xhair_aria(xp))}.{f" {esc(label)}" if label else ""}</p>
+          {copy}
+          {hint}
+          <noscript><p class="note">The copy buttons need JavaScript. <a href="#crosshair">The commands</a> are on this page to copy by hand.</p></noscript>
         </div>
-        <div class="xhair-meta">
-          {cmd_block(cmds, "Crosshair commands")}
-          {notes}
-          {about}
+      </section>'''
+    else:
+        panel = f'''<section class="get" aria-labelledby="get-title">
+        <h2 class="sr-only" id="get-title">{esc(nick)}'s crosshair</h2>
+        <div class="get-none"><p class="get-src">No crosshair to copy</p><p class="note">This one can't be converted to the current game. <a href="#crosshair">Why</a></p>{hint}</div>
+      </section>'''
+    return f'''    {breadcrumb_html(crumbs)}
+    <div class="sum">
+      <div class="who">
+        {photo}
+        <div>
+          <h1>{esc(nick)}{f' <span class="year">{esc(year)}</span>' if year else ""}</h1>
+          {sub}
+          {f'<ul class="links">{"".join(f"<li>{x}</li>" for x in links)}</ul>' if links else ""}
         </div>
       </div>
-    </section>'''
+      {panel}
+      <div class="sum-more">
+        {strip}
+        {f'<div class="actions">{actions}</div>' if actions else ""}
+      </div>
+    </div>
+    {intro}
+    <nav class="toc-m" aria-label="On this page"><details class="more"><summary>On this page</summary><ul>{toc}</ul></details></nav>
+    <div class="body">
+      <nav class="toc" aria-labelledby="toc-title"><h2 id="toc-title">On this page</h2><ul>{toc}</ul></nav>
+      <div class="secs">
+    {chr(10).join("    " + h for _, _, h in sections)}
+      </div>
+    </div>'''
 
 
 def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_entries=(), related=()) -> str:
@@ -732,7 +1051,6 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
     video = (rec.get("tables") or {}).get("Video Settings", {})
 
     parts = console_parts(rec, xp)
-    xh_cmds = crosshair_commands(xp)
 
     dpi = mouse.get("DPI", "")
     sens = cv.get("sensitivity", "")
@@ -768,16 +1086,11 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
     if raw_path.exists():
         raw_cfg = raw_path.read_text(encoding="utf-8", errors="replace")
 
-    chips = []
-    for year, rank in hltv_places:
-        chips.append(f'<span class="chip"><b>HLTV #{rank} of {year}</b></span>')
-    if dpi:
-        chips.append(f'<span class="chip"><b>{esc(dpi)}</b> DPI</span>')
-    if mouse.get("Polling rate"):
-        chips.append(f'<span class="chip">{esc(mouse["Polling rate"])}</span>')
-    for v in (video.get("Resolution"), video.get("Aspect Ratio"), scaling_mode(video)):
-        if v:
-            chips.append(f'<span class="chip">{esc(v)}</span>')
+    standings = "".join(f'<span class="badge">HLTV #{rank} of {year}</span> ' for year, rank in hltv_places)
+    other = rec.get("not")
+    sub = ((f'<p class="real">{esc(real)}</p>' if real else "")
+           + (f'<p class="real">Not <a href="/p/{esc(other["slug"])}/">{esc(other["name"])}</a></p>' if other else "")
+           + (f'<p class="stand">{standings.strip()}</p>' if standings else ""))
 
     links = []
     if rec.get("steamid64"):
@@ -785,31 +1098,34 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
     if not match_only:
         links.append(f'<a href="https://settings.gg/players/{esc(rec.get("source_slug", slug))}" target="_blank" rel="noopener">settings.gg</a>')
     if rec.get("steamid64"):
-        links.append(f'<a href="{esc(history_url(rec))}" target="_blank" rel="noopener">crosshair history</a>')
+        links.append(f'<a href="{esc(history_url(rec))}" target="_blank" rel="noopener">Crosshair history</a>')
     for key, cid, stood in classic_entries:
-        links.append(f'<a href="/classic/{esc(key)}/{esc(cid)}/">{esc(stood)} (classic)</a>')
+        links.append(f'<a href="/classic/{esc(key)}/{esc(cid)}/">Classic: {esc(stood)}</a>')
 
     ph = rec.get("photo")
-    alt = (f"{nick}" + (f" at {ph['event']}" if ph.get("event") else "") + (f", {ph['date']}" if ph.get("date") else "")) if ph else ""
-    avatar_html = avatar_img(rec["avatar"], 92, alt=alt) if rec.get("avatar") else letter_div(nick)
-    photo_credit = f' · Photo: {photo_credit_html(ph)}' if ph else ""
+    alt = (f"{nick}" + (f" at {ph['event']}" if ph.get("event") else "") + (f", {ph['date']}" if ph.get("date") else "")) if ph else f"Portrait of {nick}"
+    photo = avatar_img(rec["avatar"], 128, alt=alt) if rec.get("avatar") else letter_div(nick, 128)
     crosshair_credit = (
         f'Crosshair from <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a>, decoded with' if kind == "match"
         else "Crosshair conversion by")
     decoder = ({"name": "cursed-crosshair-generator", "url": "https://github.com/patriqcs/cursed-crosshair-generator"}
                if kind == "match" and interim_code(rec) else reference)
-    download = f'<a class="btn ghost" href="/cfg/{esc(slug)}.cfg" download="{esc(slug)}.cfg">Download .cfg</a>'
+    settings_credit = "" if match_only else 'Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a>. '
+    credits = (f'<p>{settings_credit}{crosshair_credit} <a href="{esc(decoder["url"])}" target="_blank" rel="noopener">{esc(decoder["name"])}</a> (MIT).</p>'
+               + (f'<p>Photo: {photo_credit_html(ph)}.</p>' if ph else ""))
 
     raw_html = ""
     if raw_cfg:
         raw_is_new = xp["listedNew"] if kind == "match" else kind == "copied"
-        raw_html = f'''<section class="section">
-      <div class="section-head"><h2>Original autoexec.cfg <span class="tag">{"settings.gg" if raw_is_new else "pre-patch"}</span></h2>
-        <a class="btn ghost small" href="/cfg/raw/{esc(slug)}.cfg" download="{esc(slug)}-original.cfg">Download original</a>
-      </div>
-      <details class="raw"><summary>Show original config file</summary>{cmd_block_raw(raw_cfg)}</details>
-      <p class="note">{"The autoexec.cfg exactly as settings.gg serves it. The commands and .cfg above leave out the convars that don't work in CS2." if raw_is_new else "The autoexec.cfg exactly as settings.gg serves it, in the format from before the Sept 22, 2026 update: its crosshair settings no longer work in CS2, so don't exec it — use the commands or .cfg above."}</p>
-    </section>'''
+        about = ("The autoexec.cfg exactly as settings.gg serves it. The commands and .cfg above leave out the settings that don't work in CS2."
+                 if raw_is_new else
+                 "The autoexec.cfg exactly as settings.gg serves it, in the format from before the Sept 22, 2026 update. Its crosshair settings no longer work in CS2, so don't run it: use the commands or .cfg above.")
+        raw_html = section("original", "Original autoexec.cfg", f'''<p class="note">{about}</p>
+      <details class="more"><summary>Show the original file</summary>{cmd_block_raw(raw_cfg)}</details>''',
+                           f'<a class="btn btn-2" href="/cfg/raw/{esc(slug)}.cfg" download="{esc(slug)}-original.cfg">{icon("download")}Download original</a>',
+                           "settings.gg" if raw_is_new else "pre-patch")
+
+    launch_html = launch_section_html(rec.get("launch_options"), nick)
 
     entity = {
         "@type": "Person",
@@ -820,106 +1136,46 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
         "url": f"{BASE}/p/{slug}/",
     }
     crumbs = [("All players", f"{BASE}/"), (nick, f"{BASE}/p/{slug}/")]
-    other = rec.get("not")
-    not_html = (f'\n        <div class="real">Not <a href="/p/{esc(other["slug"])}/">{esc(other["name"])}</a></div>'
-                if other else "")
     person = {
         "@context": "https://schema.org",
         "@type": "ProfilePage",
         "mainEntity": {k: v for k, v in entity.items() if v},  # no nulls in structured data
         "breadcrumb": breadcrumb_ld(crumbs),
     }
-    if not xh_cmds:
-        head_copy = ""
-    elif len(xhair_chunks(xh_cmds)) == 1:
-        head_copy = f'<button type="button" class="btn" data-copy="{esc(console_line(xh_cmds))}">Copy crosshair</button>'
-    else:
-        head_copy = '<a class="btn" href="#crosshair">Crosshair ↓</a>'
+    download = f'<a class="btn btn-2" href="/cfg/{esc(slug)}.cfg" download="{esc(slug)}.cfg">{icon("download")}Download .cfg</a>'
     if match_only:
-        full_link = settings_credit = ""
-        full_config = (f'<p class="note" id="match-only">No other current settings for {esc(nick)} are published by our sources '
-                       "(settings.gg and procrosshairs.com), so this page has only a match crosshair.</p>")
+        only = (f'<p id="match-only">No other current settings for {esc(nick)} are published by our sources '
+                 "(settings.gg and procrosshairs.com), so this page has only a match crosshair.</p>")
+        full, actions = "", download
     else:
-        full_link = '<a class="btn ghost" href="#full-config">Full config ↓</a>' if parts else ""
-        settings_credit = 'Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · '
-        full_config = full_config_html(parts, f"/cfg/{slug}.cfg", slug)
+        only = ""
+        full = full_config_html(parts, f"/cfg/{slug}.cfg", slug)
+        actions = (f'<a class="btn btn-2" href="#full-config">See full config</a>' if parts else "") + download
+    categories = category_sections_html(rec)
+    main = profile_main(
+        crumbs=crumbs, photo=photo, nick=nick, sub=sub, links=links, xp=xp, source=xhair_source(rec, xp),
+        strip=only or fact_strip([("eDPI", edpi), ("DPI", dpi), ("Sensitivity", sens), ("Polling rate", mouse.get("Polling rate")), *video_facts(video)]),
+        actions=actions, intro="",
+        sections=[("crosshair", "Crosshair", crosshair_section_html(rec, xp, reference)),
+                  ("how", "How to paste", section("how", "How to paste it in CS2", steps_html(first=False))),
+                  ("full-config", "Full config", full),
+                  *category_toc(rec), ("", "", categories),
+                  ("adapted", "Adapted for CS2", adapted_section_html(rec)),
+                  ("launch", "Launch options", launch_html),
+                  ("video", "Video settings", video_tables_html(rec)),
+                  ("original", "Original file", raw_html),
+                  ("related", "More players", related_players_html(rec, related))])
+    return page_html(
+        title=title, desc=desc, path=f"/p/{slug}/", page="player-static", ld=person, main=main,
+        head=social_head(title=og_title, desc=og_desc, path=f"/p/{slug}/", image=avatar_url, kind="profile"),
+        foot=f'<div class="credits"><h2>Sources for this page</h2>{credits}</div>',
+        tail=f'<script type="application/json" id="player-data">{embed}</script>\n  ')
 
-    return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{esc(title)}</title>
-  <meta name="description" content="{esc(desc)}">
-  <link rel="canonical" href="{BASE}/p/{esc(slug)}/">
-  <meta name="theme-color" content="#0d1014">
-  <meta property="og:site_name" content="CS2 Pro Configs">
-  <meta property="og:title" content="{esc(og_title)}">
-  <meta property="og:description" content="{esc(og_desc)}">
-  <meta property="og:type" content="profile">
-  <meta property="og:url" content="{BASE}/p/{esc(slug)}/">
-  <meta property="og:image" content="{avatar_url}">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{esc(og_title)}">
-  <meta name="twitter:description" content="{esc(og_desc)}">
-  <meta name="twitter:image" content="{avatar_url}">
-  <link rel="icon" href="{FAVICON}">
-  <link rel="stylesheet" href="{asset_url('style.css')}">
-  <script type="application/ld+json">
-  {json_script(person)}
-  </script>
-</head>
-<body data-page="player-static">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="/">CS2<span class="dot">//</span>PROS <small>configs</small></a>
-      <div class="spacer"></div>
-      <a class="btn ghost small" href="/">All players</a>
-    </div>
-  </header>
 
-  <main class="wrap" id="main">
-    {breadcrumb_html(crumbs)}
-    <div class="profile-head">
-      {avatar_html}
-      <div>
-        <h1>{esc(nick)}</h1>
-        <div class="real">{esc(real)}</div>{not_html}
-        <div class="links">{''.join(links)}</div>
-      </div>
-    </div>
-    <div class="chips profile-chips">{''.join(chips)}</div>
-    <div class="head-actions">
-      {head_copy}
-      {download}
-      {full_link}
-    </div>
-    {CONSOLE_HINT}
-    {crosshair_section_html(rec, xp, reference)}
-
-    {full_config}
-
-    {category_sections_html(rec)}
-    {adapted_section_html(rec)}
-    {launch_section_html(rec.get("launch_options"))}
-    {video_tables_html(rec)}
-    {raw_html}
-    {related_players_html(rec, related)}
-  </main>
-
-  <footer>
-    <div class="wrap">
-      <p>{settings_credit}{crosshair_credit} <a href="{esc(decoder["url"])}" target="_blank" rel="noopener">{esc(decoder["name"])}</a> (MIT){photo_credit} · Unofficial fan-made tool, not affiliated with Valve, settings.gg or procrosshairs.com. CS2 and Counter-Strike are trademarks of Valve.</p>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="application/json" id="player-data">{embed}</script>
-  <script src="{asset_url('app.js')}"></script>
-</body>
-</html>
-'''
+def category_toc(rec) -> list:
+    """Side-list entries for the sections category_sections_html makes."""
+    sections = section_commands(rec)
+    return [(k, title, " ") for k, title in CATEGORY_TITLES.items() if sections[k]]
 
 
 def breadcrumb_html(crumbs) -> str:
@@ -970,47 +1226,40 @@ def related_players_html(rec, related) -> str:
     if not related:
         return ""
     items = "".join(
-        f'<li><a class="chip" href="/p/{esc(q["slug"])}/"><b>{esc(q.get("nick") or q["slug"])}</b>'
-        + (f' {q["edpi"]} eDPI' if by_edpi else "") + "</a></li>" for q in related)
-    title = "Pros with a similar eDPI" if by_edpi else "More pro configs"
-    more = ['<a href="/">all players</a>', '<a href="/#top10-title">the HLTV top 10</a>',
-            '<a href="/classic/">the classic configs</a>']
-    return f'''<section class="section related" aria-labelledby="related-title">
-      <div class="section-head"><h2 id="related-title">{title}</h2></div>
-      <ul class="related-list">{items}</ul>
-      <p class="note">{"Closest to " + esc(nick) + "'s eDPI (DPI × sensitivity). " if by_edpi else ""}Or browse {", ".join(more[:-1])} and {more[-1]}.</p>
-    </section>'''
-
-
-# under the head buttons of every player and classic page, so it is read before the first paste
-CONSOLE_HINT = ('<p class="note">The CS2 console is off by default: turn it on in <b>Settings → Game → Enable Developer '
-                'Console → Yes</b>. <b>~</b> is the key below Esc.</p>')
+        f'<li><a href="/p/{esc(q["slug"])}/">{face(q.get("nick") or q["slug"], q.get("avatar"), 48)}<span><b>{esc(q.get("nick") or q["slug"])}</b>'
+        + (f' <span class="sub">{q["edpi"]} eDPI</span>' if by_edpi else "") + "</span></a></li>" for q in related)
+    more = ['<a href="/#players">all players</a>', '<a href="/#top10">the HLTV Top 10</a>', '<a href="/classic/">the classic configs</a>']
+    return section("related", "Pros with a similar eDPI" if by_edpi else "More players",
+                   (f'<p class="note">Closest to {esc(nick)}\'s eDPI (DPI times sensitivity).</p>' if by_edpi else "")
+                   + f'''<ul class="mini">{items}</ul>
+      <p class="note">Or see {", ".join(more[:-1])} and {more[-1]}.</p>''')
 
 
 def full_config_html(parts, cfg_href: str, cfg_name: str) -> str:
     if not parts:
         return ""
     one = len(parts) == 1
-    how = (f"Press <b>~</b> in CS2, paste it, press Enter." if one else
+    how = ("Everything on this page in 1 paste: press <kbd>~</kbd> in CS2, paste it, press Enter." if one else
            "The CS2 console can reject a pasted line longer than 510 characters, so the full config comes in parts: "
-           "press <b>~</b> in CS2, paste part 1, press Enter, then do the same with the next part.")
-    part_blocks = "\n".join(f'''<div class="part">
-        <div class="part-head"><span class="part-label">{"" if one else f"Part {i + 1} · "}{esc(label)}</span>
-          <button type="button" class="btn small" data-copy="{esc(console_line(cmds))}">{"Copy config" if one else f"Copy part {i + 1}"}</button>
-          <span class="mydpi-slot" data-part="{i}"></span></div>
-        {cmd_block(cmds)}
-      </div>''' for i, (label, cmds) in enumerate(parts))
-    return f'''<section class="section" id="full-config">
-      <div class="section-head"><h2>Full config <span class="tag">{len(parts)} part{"s" if len(parts) != 1 else ""}</span></h2>
-        <a class="btn ghost small" href="{esc(cfg_href)}" download="{esc(cfg_name)}.cfg">Download .cfg</a></div>
-      <p class="note lead">{how} Or download the .cfg, save it in <code>Counter-Strike Global Offensive/game/csgo/cfg/</code> and run <code>exec {esc(cfg_name)}</code> in the console.</p>
-      {part_blocks}
-      <p class="note">Convars CS2 renamed are renamed, values outside CS2's range are set to the nearest one it accepts, and convars CS2 doesn't have or that are cheat-protected are left out (see Adapted for CS2 below).</p>
-    </section>'''
+           "press <kbd>~</kbd> in CS2, paste part 1, press Enter, then do the same with the next part.")
+    rows = parts_html([(label if one else f"Part {i}: {label}", f'<span class="mydpi-slot" data-part="{i - 1}"></span>'
+                        + copy_button([cmds], "Copy config" if one else f"Copy part {i}", "" if one else " of the full config",
+                                      "the full config" if one else f"part {i} of the full config", "btn btn-2"), cmds)
+                       for i, (label, cmds) in enumerate(parts, 1)])
+    return section("full-config", "Full config", f'''<p>{how}</p>
+      {rows}
+      <details class="more"><summary>Use the .cfg file, and what was changed</summary>
+        <p>Save the .cfg in <code>Counter-Strike Global Offensive/game/csgo/cfg/</code> and run <code>exec {esc(cfg_name)}</code> in the console. It holds the same commands.</p>
+        <p>Settings CS2 renamed are renamed, values outside CS2's range are set to the nearest one it accepts, and settings CS2 doesn't have or that are cheat-protected are left out.</p>
+      </details>''', f'<a class="btn btn-2" href="{esc(cfg_href)}" download="{esc(cfg_name)}.cfg">{icon("download")}Download .cfg</a>',
+                   f"{len(parts)} part{'' if one else 's'}")
 
 
 def cmd_block_raw(text: str) -> str:
-    return f'<div class="cmd" tabindex="0" role="group" aria-label="Config file, scrollable"><pre>{esc(text)}</pre></div>'
+    """A config file as it is. A long one scrolls in its box, which the keyboard can then reach."""
+    scrolls = text.count("\n") > 8
+    box = 'class="cmd cmd-file" tabindex="0" role="group" aria-label="Config file, scrollable"' if scrolls else 'class="cmd"'
+    return f'<div {box}><pre>{esc(text)}</pre></div>'
 
 
 # ---------------- classic: 20 players for each of 2011-2015, and famous lineups ----------------
@@ -1084,7 +1333,7 @@ def photo_credit_html(ph) -> str:
     lic = (f'<a href="{esc(ph["license_url"])}" target="_blank" rel="noopener nofollow">{esc(ph["license"])}</a>'
            if ph.get("license_url") else esc(ph.get("license") or ""))
     what = esc(ph.get("event") or "Photo")
-    return (f'<a href="{esc(ph["page"])}" target="_blank" rel="noopener nofollow">{what}</a> · {esc(ph.get("date") or "undated")}'
+    return (f'<a href="{esc(ph["page"])}" target="_blank" rel="noopener nofollow">{what}</a> · {esc(human_date(ph.get("date")))}'
             f' · by {esc(ph.get("author") or "unknown")} · {lic} · via {esc(ph.get("via") or "Wikimedia Commons")} · cropped')
 
 
@@ -1133,23 +1382,45 @@ def classic_cfg(rec, xp, year_obj, p) -> str:
     return "\n".join(head + full_commands(rec, xp)) + "\n"
 
 
+def source_name(url: str) -> str:
+    """What a source link is, from its address: "NEO/config.cfg", "revision 123770", "article on No. 1"."""
+    path = unquote(re.sub(r"^https?://[^/]+/?", "", url))
+    last = path.rstrip("/").split("/")[-1]
+    if m := re.search(r"oldid=(\d+)", url):
+        return f"revision {m.group(1)}"
+    if m := re.search(r"/commit/([0-9a-f]{7})", url):
+        return f"commit {m.group(1)}"
+    if "/blob/" in path:
+        return "/".join(path.split("/")[-2:])
+    if m := re.search(r"top-20-players-of-\d+-(.+)$", last):
+        place = re.search(r"-(\d+)$", m.group(1))
+        return f"article on No. {place.group(1)}" if place else m.group(1).replace("-", " ")
+    words = re.sub(r"^\d+-", "", last).replace("-", " ")
+    return (words if len(words) <= 40 else words[:40].rsplit(" ", 1)[0] + "...").capitalize()
+
+
 def source_links(urls) -> str:
-    """Links grouped by site: one link per site, or "hltv.org 1, 2, 3" when a
-    site has several, rather than repeating the host name."""
+    """Links grouped by site: the site's name for one link, "hltv.org: introduction, article on No. 1" for several."""
     hosts = {}
     for u in urls or []:
         hosts.setdefault(re.sub(r"^https?://(www\.)?", "", u).split("/")[0] or u, []).append(u)
     link = lambda u, text: f'<a href="{esc(u)}" target="_blank" rel="noopener nofollow">{esc(text)}</a>'
-    return ", ".join(
-        link(us[0], host) if len(us) == 1
-        else f"{esc(host)} " + ", ".join(link(u, str(i)) for i, u in enumerate(us, 1))
-        for host, us in hosts.items())
+    out = []
+    for host, us in hosts.items():
+        if len(us) == 1:
+            out.append(link(us[0], host))
+            continue
+        names = [source_name(u) for u in us]
+        names = [f"{n} ({i})" if names.count(n) > 1 else n for i, n in enumerate(names, 1)]
+        out.append(f"{esc(host)}: " + ", ".join(map(link, us, names)))
+    return "; ".join(out)
 
 
 def classic_date_note(y, c, converted=None) -> str:
     """converted: whether the crosshair converted (None: the config has crosshair settings)."""
     year = y["year"]
     date = str(c.get("date") or "")
+    shown = esc(human_date(date))
     cy = int(date[:4]) if date[:4].isdigit() else None
     if cy is None:
         return "undated"
@@ -1161,11 +1432,11 @@ def classic_date_note(y, c, converted=None) -> str:
         t = y.get("target") or ""
         w = c.get("window")
         if t and (date.startswith(t) or (w and len(w) == 2 and w[0] <= f"{t}-31" and w[1] > f"{t}-01")):
-            return f"from {esc(date)}, the time of this lineup"
-        return f"from {esc(date)}, the closest to {esc(y.get('when'))} we found{closest}"
+            return f"from {shown}, the time of this lineup"
+        return f"from {shown}, the closest to {esc(y.get('when'))} we found{closest}"
     if cy == year:
-        return f"from {esc(date)}, the year of the ranking"
-    return f"from {esc(date)}, the closest to {year} we found{closest}"
+        return f"from {shown}, the year of the ranking"
+    return f"from {shown}, the closest to {year} we found{closest}"
 
 
 def classic_other_dates(c) -> str:
@@ -1178,7 +1449,7 @@ def classic_other_dates(c) -> str:
             by_date.setdefault(pv["date"], []).append(name if name.isupper() else name.lower())
     if not by_date:
         return ""
-    return ", with " + " and ".join(f"the {' and '.join(names)} from {esc(d)}" for d, names in by_date.items())
+    return ", with " + " and ".join(f"the {' and '.join(names)} from {esc(human_date(d))}" for d, names in by_date.items())
 
 
 def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) -> str:
@@ -1187,7 +1458,8 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
     c = p["config"]
     nick = p["nick"]
     real = p.get("real_name") or ""
-    url = f"{BASE}/classic/{key}/{p['id']}/"
+    path = f"/classic/{key}/{p['id']}/"
+    url = f"{BASE}{path}"
     parts = console_parts(rec, xp)
     xh_cmds = crosshair_commands(xp)
     mouse = c.get("mouse") or {}
@@ -1203,27 +1475,18 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
                          "parts": [cmds for _, cmds in parts],
                          **({"dpi_assumed": hint["dpi"]} if hint else {})})
     current = players_by_slug.get(p.get("current_slug") or "")
-
-    chips = ([f'<span class="chip"><b>{esc(p.get("team"))}</b> {esc(standing(year_obj, p).removeprefix(p.get("team") or "").lstrip(", "))}</span>']
-             if roster else [f'<span class="chip"><b>#{p["rank"]}</b> {esc(year_obj["short"])}</span>'])
-    if p.get("prize"):
-        chips.append(f'<span class="chip">{esc(p["prize"])} in 2012</span>')
-    if p.get("team") and not roster:
-        chips.append(f'<span class="chip">{esc(p["team"])}</span>')
-    chips.append(f'<span class="chip">config {esc(c.get("date") or "undated")}</span>')
-    if p.get("photo"):
-        chips.append(f'<a class="chip" href="#sources" title="Where the photo comes from">photo {esc(p["photo"].get("date") or "undated")}</a>')
-    if dpi:
-        chips.append(f'<span class="chip"><b>{esc(dpi)}</b> DPI</span>')
-    for v in (video.get("Resolution"), video.get("Aspect Ratio"), scaling_mode(video)):
-        if v:
-            chips.append(f'<span class="chip">{esc(v)}</span>')
-    links = []
-    if current:
-        links.append(f'<a href="/p/{esc(current["slug"])}/">current settings</a>')
-    links.append(f'<a href="/classic/#y{key}">' + ("both lineups" if roster else f"all of {year}") + "</a>")
-
     game = config_game(c)
+
+    stood = [standing(year_obj, p) if roster else f"No. {p['rank']} in {year_obj['short'] if not year_obj['short'][:1].isdigit() else 'the ' + year_obj['short'] + ' list'}"]
+    if p.get("prize"):
+        stood.append(f"{p['prize']} in 2012")
+    if p.get("team") and not roster:
+        stood.append(p["team"])
+    sub = (f'<p class="real">{esc(real)}</p>' if real else "") + f'<p class="stand">{esc(", ".join(stood))}</p>'
+    links = [f'<a href="/classic/#y{key}">' + ("Both lineups" if roster else f"All of {year}") + "</a>"]
+    if current:
+        links.append(f'<a href="/p/{esc(current["slug"])}/">Current settings</a>')
+
     era = (f"{esc(nick)} played CS 1.6 in {year}, so these are their {game} settings "
            if p.get("game") == "CS 1.6" else f"These are {esc(nick)}'s {game} settings ")
     when = classic_date_note(year_obj, c, kind_of(xp) in ("converted", "copied"))
@@ -1236,36 +1499,27 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
         intro = (f"{esc(p.get('team'))} in {esc(year_obj.get('when'))}" + (f" ({esc(team_note)})" if team_note else "")
                  + (f", with {esc(', '.join(mates[:-1]))} and {esc(mates[-1])}" if len(mates) > 1 else "") + ".")
     else:
-        intro = f'#{p["rank"]} in {esc(year_obj["ranking"])}' + (f" ({esc(p['team'])})" if p.get("team") else "") + "."
-    source_note = f'{era}{when} (see <a href="#sources">where these settings come from</a>).'
+        intro = ""
+    source_note = (f'Converted from {esc(game)} to the crosshair system CS2 has since the Sept 22, 2026 update. '
+                   '<a href="#sources">Where these settings come from</a>')
     prov_items = "".join(
-        f'''<li><b>{esc(pv["what"])}</b> · {esc(pv["date"])} · confidence {esc(pv["confidence"])} · {source_links(pv.get("sources"))}
-          <details><summary>How the date is known</summary><p class="note">{esc(pv["date_basis"])}</p></details></li>'''
+        f'''<li><b>{esc(pv["what"])}</b><br>From {esc(human_date(pv["date"]))}, {esc(pv["confidence"])} confidence. Source: {source_links(pv.get("sources"))}
+          <details class="more"><summary>How the date is known<span class="sr-only">: {esc(pv["what"])}</span></summary><p>{esc(pv["date_basis"])}</p></details></li>'''
         for pv in c.get("provenance") or [])
     if hint:
-        prov_items += (f'<li><b>DPI (assumed)</b> · {esc(hint["date"])} · {source_links([hint["source"]])}'
-                       f'<details><summary>Why it is assumed</summary><p class="note">No source lists a DPI with this '
+        prov_items += (f'<li><b>DPI (assumed)</b><br>From {esc(human_date(hint["date"]))}. Source: {source_links([hint["source"]])}'
+                       f'<details class="more"><summary>Why it is assumed</summary><p>No source lists a DPI with this '
                        f'sensitivity, so the DPI matcher assumes the {esc(hint["dpi"])} DPI of their setup.gg profile, '
                        f'which lists sensitivity {esc(hint["sens"])}; change it on the page if you know better.</p></details></li>')
     if p.get("photo"):
-        prov_items += f'<li><b>Photo</b> · {photo_credit_html(p["photo"])}</li>'
-    sources_html = (f'''<section class="section" id="sources">
-      <div class="section-head"><h2>Where these settings come from</h2></div>
-      <ul class="provenance">{prov_items}</ul>
-      <p class="note">{"No source lists a DPI with this sensitivity, so the DPI matcher's DPI is assumed (see above)." if hint else "DPI is only taken from a source that lists the same sensitivity, so the eDPI matches the sensitivity shown."} The other parts can come from configs of different dates, as listed.</p>
-    </section>''' if prov_items else "")
+        prov_items += f'<li><b>Photo</b><br>{photo_credit_html(p["photo"])}</li>'
+    sources_html = section("sources", "Where these settings come from", f'''<ul class="prov">{prov_items}</ul>
+      <p class="note">{"No source lists a DPI with this sensitivity, so the DPI matcher's DPI is assumed (see above)." if hint else "DPI is only taken from a source that lists the same sensitivity, so the eDPI matches the sensitivity shown."} The other parts can come from configs of different dates, as listed.</p>''') if prov_items else ""
     confidence = c.get("confidence") or "medium"
     original = "\n".join(f"{k} {v}" for k, v in (c.get("convars") or {}).items())
     all_sources = list(dict.fromkeys(u for pv in c.get("provenance") or [] for u in pv.get("sources") or [])) or c.get("sources")
-    original_html = (f'''<section class="section">
-      <div class="section-head"><h2>Original config <span class="tag">{esc(game)}</span></h2></div>
-      <details class="raw"><summary>Show the documented {esc(game)} settings</summary>{cmd_block_raw(original)}</details>
-      <p class="note">The settings as documented ({source_links(all_sources)}), before converting. Several of these convars don't exist in CS2, so use the commands above.</p>
-    </section>''' if original else "")
-    notes_html = f'<p class="note">{esc(c["notes"])}</p>' if c.get("notes") else ""
-    head_copy = (f'<button type="button" class="btn" data-copy="{esc(console_line(xh_cmds))}">Copy crosshair</button>'
-                 if xh_cmds and len(xhair_chunks(xh_cmds)) == 1 else
-                 '<a class="btn" href="#crosshair">Crosshair ↓</a>' if xh_cmds else "")
+    original_html = section("original", "Original config", f'''<p class="note">The settings as documented ({source_links(all_sources)}), before converting. Several of them don't exist in CS2, so use the commands above.</p>
+      <details class="more"><summary>Show the documented {esc(game)} settings</summary>{cmd_block_raw(original)}</details>''') if original else ""
     cfg_href = f"/cfg/classic/{rec['slug']}.cfg"
     title = (f"{nick} {'CS:GO ' if game == 'CS:GO' else ''}Config for CS2 ({standing(year_obj, p)})" if roster else
              f"{nick} {year} CS:GO Config for CS2 (#{p['rank']} {year_obj['short']})")
@@ -1277,8 +1531,8 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
     more = len(full_commands(rec, xp)) > named
     desc = (f"{nick}'s {game} settings from {c.get('date')} ({standing(year_obj, p)}) "
             + ("for CS2: " + ", ".join(has) + (" and more." if more else ".") if has else "converted for CS2."))
-    avatar_html = (avatar_img(rec["avatar"], 92, alt=photo_alt(p) if p.get("photo") else "") if rec.get("avatar")
-                   else letter_div(nick))
+    photo = (avatar_img(rec["avatar"], 128, alt=photo_alt(p) if p.get("photo") else f"Portrait of {nick}") if rec.get("avatar")
+             else letter_div(nick, 128))
     image = f"{BASE}/{versioned(rec['avatar'])}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
     crumbs = [("All players", f"{BASE}/"), ("Classic", f"{BASE}/classic/"),
               (label, f"{BASE}/classic/#y{key}"), (nick, url)]
@@ -1298,80 +1552,30 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
         "mainEntity": {k: v for k, v in entity.items() if v},
         "breadcrumb": breadcrumb_ld(crumbs),
     }
-    return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{esc(title)}</title>
-  <meta name="description" content="{esc(desc)}">
-  <link rel="canonical" href="{url}">
-  <meta name="theme-color" content="#0d1014">
-  <meta property="og:site_name" content="CS2 Pro Configs">
-  <meta property="og:title" content="{esc(nick)} {esc(year_obj.get("when") if roster else year)} — classic CS:GO config for CS2">
-  <meta property="og:description" content="{esc(desc)}">
-  <meta property="og:type" content="article">
-  <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{image}">
-  <meta name="twitter:card" content="summary">
-  <link rel="icon" href="{FAVICON}">
-  <link rel="stylesheet" href="{asset_url('style.css')}">
-  <script type="application/ld+json">
-  {json_script(ld)}
-  </script>
-</head>
-<body data-page="player-static">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="/">CS2<span class="dot">//</span>PROS <small>configs</small></a>
-      <div class="spacer"></div>
-      <a class="btn ghost small" href="/classic/">Classic</a>
-      <a class="btn ghost small" href="/">All players</a>
-    </div>
-  </header>
-
-  <main class="wrap" id="main">
-    {breadcrumb_html(crumbs)}
-    <div class="profile-head">
-      {avatar_html}
-      <div>
-        <h1>{esc(nick)} <span class="h1-year">{esc(year_obj.get("h1") or year)}</span></h1>
-        <div class="real">{esc(real)}</div>
-        <div class="links">{"".join(links)}</div>
-      </div>
-    </div>
-    <div class="chips profile-chips">{"".join(chips)}</div>
-    <p class="note classic-note">{intro} {era}{when}{classic_other_dates(c)}. Source confidence: <b>{esc(confidence)}</b>.</p>
-    {notes_html}
-    <div class="head-actions">
-      {head_copy}
-      <a class="btn ghost" href="{cfg_href}" download="{esc(rec["slug"])}.cfg">Download .cfg</a>
-      {'<a class="btn ghost" href="#full-config">Full config ↓</a>' if parts else ""}
-    </div>
-    {CONSOLE_HINT}
-    {crosshair_section_html(rec, xp, reference, source_note=source_note)}
-    {full_config_html(parts, cfg_href, rec["slug"])}
-    {category_sections_html(rec)}
-    {adapted_section_html(rec)}
-    {video_tables_html(rec)}
-    {sources_html}
-    {original_html}
-    {classic_related_html(year_obj, p, players_by_slug, groups)}
-  </main>
-
-  <footer>
-    <div class="wrap">
-      <p>{"Lineups" if roster else "Rankings"}: {esc(year_obj["ranking"])} ({source_links(year_obj.get("sources"))}) · Crosshair conversion by <a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> (MIT) · Unofficial fan-made tool, not affiliated with Valve, HLTV or any player.</p>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="application/json" id="player-data">{embed}</script>
-  <script src="{asset_url('app.js')}"></script>
-</body>
-</html>
-'''
+    about = (f'<div class="callout"><p>{intro + " " if intro else ""}{era}{when}{classic_other_dates(c)}. Source confidence: <b>{esc(confidence)}</b>.</p>'
+             + (f'<details class="more"><summary>Notes about this config</summary><p>{esc(c["notes"])}</p></details>' if c.get("notes") else "") + "</div>")
+    main = profile_main(
+        crumbs=crumbs, photo=photo, nick=nick, year=year_obj.get("h1") or str(year), sub=sub, links=links, xp=xp,
+        source=xhair_source(rec, xp, game),
+        strip=fact_strip([("Config from", human_date(c.get("date"))), ("eDPI", edpi), ("DPI", dpi), ("Sensitivity", sens), *video_facts(video)]),
+        actions=(f'<a class="btn btn-2" href="#full-config">See full config</a>'
+                 f'<a class="btn btn-2" href="{cfg_href}" download="{esc(rec["slug"])}.cfg">{icon("download")}Download .cfg</a>'),
+        intro=about,
+        sections=[("crosshair", "Crosshair", crosshair_section_html(rec, xp, reference, source_note=source_note)),
+                  ("how", "How to paste", section("how", "How to paste it in CS2", steps_html(first=False))),
+                  ("full-config", "Full config", full_config_html(parts, cfg_href, rec["slug"])),
+                  *category_toc(rec), ("", "", category_sections_html(rec)),
+                  ("adapted", "Adapted for CS2", adapted_section_html(rec)),
+                  ("video", "Video settings", video_tables_html(rec)),
+                  ("sources", "Sources", sources_html),
+                  ("original", "Original config", original_html),
+                  ("related", f"More from {glabel(year_obj)}", classic_related_html(year_obj, p, players_by_slug, groups))])
+    return page_html(
+        title=title, desc=desc, path=path, page="player-static", ld=ld, main=main,
+        head=social_head(title=f'{nick} {year_obj.get("when") if roster else year} — classic CS:GO config for CS2', desc=desc, path=path, image=image, kind="article", twitter=False),
+        foot=(f'<div class="credits"><h2>Sources for this page</h2><p>{"Lineups" if roster else "Rankings"}: {esc(year_obj["ranking"])} ({source_links(year_obj.get("sources"))}). '
+              f'Crosshair conversion by <a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> (MIT).</p></div>'),
+        tail=f'<script type="application/json" id="player-data">{embed}</script>\n  ')
 
 
 def classic_href(y, p, players_by_slug):
@@ -1391,56 +1595,58 @@ def classic_related_html(year_obj, p, players_by_slug, groups=()) -> str:
         href = classic_href(year_obj, q, players_by_slug)
         if q["id"] == p["id"] or not href:
             continue
-        badge = esc((year_obj.get("badges") or {}).get(q.get("team"), q.get("team") or "")) if roster else f"#{q['rank']}"
-        items.append(f'<li><a class="chip" href="{href}"><b>{esc(q["nick"])}</b> {badge}</a></li>')
-    others = [f'<li><a class="chip" href="/classic/#y{gkey(y)}">{esc(glabel(y))}</a></li>'
-              for y in groups if gkey(y) != gkey(year_obj)]
+        sub = (year_obj.get("badges") or {}).get(q.get("team"), q.get("team") or "") if roster else f"No. {q['rank']}"
+        items.append(f'<li><a href="{href}">{face(q["nick"], classic_face(q, players_by_slug), 48)}<span><b>{esc(q["nick"])}</b> <span class="sub">{esc(sub)}</span></span></a></li>')
+    others = [f'<a href="/classic/#y{gkey(y)}">{esc(glabel(y))}</a>' for y in groups if gkey(y) != gkey(year_obj)]
     if not items and not others:
         return ""
-    title = f"More from {esc(year_obj.get('title') or glabel(year_obj))}"
-    return f'''<section class="section related" aria-labelledby="related-title">
-      <div class="section-head"><h2 id="related-title">{title}</h2></div>
-      {f'<ul class="related-list">{"".join(items)}</ul>' if items else ""}
-      {f'<p class="note">Other years and lineups:</p><ul class="related-list">{"".join(others)}</ul>' if others else ""}
-      <p class="note">Or browse <a href="/classic/">all classic configs</a> and <a href="/">all current players</a>.</p>
-    </section>'''
+    return section("related", f"More from {glabel(year_obj)}",
+                   (f'<ul class="mini">{"".join(items)}</ul>' if items else "")
+                   + (f'<p class="note">Other years: {", ".join(others)}.</p>' if others else "")
+                   + '<p class="note">Or see <a href="/classic/">all classic configs</a> and <a href="/">all current players</a>.</p>')
 
 
-def classic_index_page(classic, players_by_slug) -> str:
+def classic_face(p, players_by_slug):
+    """The picture of a classic entry: a photo from that time, else the current portrait, else None."""
+    if p.get("photo"):
+        return p["photo"]["src"]
+    return (players_by_slug.get(p.get("current_slug") or "") or {}).get("avatar")
+
+
+def classic_index_page(classic, players_by_slug, crosshairs) -> str:
     sections = []
     for y in classic["years"]:
+        roster, key = is_roster(y), gkey(y)
         cards = {}  # one grid per team for a lineup group, one for a ranking
         for p in y["players"]:
             c = p.get("config")
-            current = players_by_slug.get(p.get("current_slug") or "")
-            avatar = (avatar_img(p["photo"]["src"], 72, lazy=True, alt=photo_alt(p)) if p.get("photo") else
-                      avatar_img(current["avatar"], 72, lazy=True) if current and current.get("avatar")
-                      else letter_div(p["nick"]))
             href = classic_href(y, p, players_by_slug)
-            sub = (f'<span class="classic-date">config {esc(c.get("date") or "undated")}</span>' if c else
-                   '<span class="classic-date none">no CS:GO config documented</span>')
-            short_team = (y.get("badges") or {}).get(p.get("team"), p.get("team") or "")
-            badge = (f'<span class="top10-rank">{esc(short_team)}</span>' if is_roster(y) else
-                     f'<span class="top10-rank{" medal" if p["rank"] <= 3 else ""}">#{p["rank"]}</span>')
-            inner = (f'{badge}{avatar}<span class="top10-nick">{esc(p["nick"])}</span>'
-                     f'<span class="top10-team">{esc(p.get("standing") or p.get("team") or "")}</span>{sub}')
-            cards.setdefault(p.get("team") if is_roster(y) else "", []).append(
-                f'<li class="top10-card"><a href="{href}">{inner}</a></li>' if href
-                else f'<li class="top10-card"><div class="card-static">{inner}</div></li>')
-        grids = "".join((f'<h3 class="classic-team">{esc(team)}</h3>' if team else "")
-                        + f'<ol class="top10-grid">{"".join(items)}</ol>' for team, items in cards.items())
-        sections.append(f'''<section class="top10 classic-year" id="y{gkey(y)}" aria-labelledby="y{gkey(y)}-title">
-  <div class="top10-head">
-    <h2 id="y{gkey(y)}-title">{esc(y.get("title") or y["year"])}</h2>
-    <span class="top10-list">{esc(y["when"] if is_roster(y) else y["ranking"])}</span>
-    <span class="top10-src">{source_links(y.get("sources"))}</span>
-  </div>
-  {f'<p class="top10-note">{esc(y["note"])}</p>' if y.get("note") else ""}
-  {grids}
-</section>''')
+            xp = crosshairs.get(classic_key(y, p)) if c else None
+            when = human_date(c.get("date")) if c else ""
+            stats = f'<span class="stats">Config<span class="w"> from</span> {esc(when)}</span>' if c else ""
+            rank = "" if roster else f'<span class="rank">{p["rank"]}</span> '
+            inner = (f'{rank}{face(p["nick"], classic_face(p, players_by_slug), 72)}<span class="card-who"><span class="nick">{esc(p["nick"])}</span> '
+                     f'<span class="real">{esc(p.get("standing") or p.get("team") or "")}</span> {stats}</span>')
+            if xp and crosshair_commands(xp):
+                tile = xhair_tile(xp)
+                button = list_copy_button(xp, p["nick"], human_date(y["target"]) if roster else y["year"])
+            else:
+                tile, button = "", f'<p class="card-none">{"No crosshair to copy" if c else "No CS:GO config documented" + (", see their current settings" if href else "")}</p>'
+            body = f'<a class="card" href="{href}">{inner}{tile}</a>{button}' if href else f'<div class="card">{inner}</div>{button}'
+            cards.setdefault(p.get("team") if roster else "", []).append(f"<li>{body}</li>")
+        grids = "".join((f'<h3>{esc(team)}</h3>' if team else "") + f'<{"ul" if roster else "ol"} class="grid">{"".join(items)}</{"ul" if roster else "ol"}>'
+                        for team, items in cards.items())
+        sections.append(f'''    <section class="year-sec" id="y{key}" aria-labelledby="y{key}-title">
+      <div class="year-head">
+        <h2 id="y{key}-title">{esc(y.get("title") or y["year"])}</h2>
+        <p>{esc(y["when"] if roster else y["ranking"])}. <span class="note">Source: {source_links(y.get("sources"))}</span></p>
+        {f'<details class="more"><summary>About this {"lineup" if roster else "list"}<span class="sr-only">: {esc(glabel(y))}</span></summary><p>{esc(y["note"])}</p></details>' if y.get("note") else ""}
+      </div>
+      {grids}
+    </section>''')
     years = [y["year"] for y in classic["years"] if not is_roster(y)]
     span = f"{min(years)}–{max(years)}"
-    jump = " ".join(f'<a class="chip" href="#y{gkey(y)}">{esc(glabel(y))}</a>' for y in classic["years"])
+    jump = "".join(f'<li><a href="#y{gkey(y)}">{esc(glabel(y).replace(" · Jan 2015", ""))}</a></li>' for y in classic["years"])
     lineups = [f"{y['title']} in {y['when']}" for y in classic["years"] if is_roster(y)]
     plus = f", plus {' and '.join(lineups)}" if lineups else ""
     desc = f"20 top players of each year {span} (2012 by prize money){plus}, with their CS:GO settings as CS2 console commands."
@@ -1455,55 +1661,22 @@ def classic_index_page(classic, players_by_slug) -> str:
         "mainEntity": {"@type": "ItemList", "numberOfItems": len(entries), "itemListElement": [
             {"@type": "ListItem", "position": i, "name": n, "url": u} for i, (n, u) in enumerate(entries, 1)]},
     }
-    return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Classic CS:GO Pro Configs {span} for CS2 — Yearly Top 20s</title>
-  <meta name="description" content="{esc(desc)}">
-  <link rel="canonical" href="{BASE}/classic/">
-  <meta name="theme-color" content="#0d1014">
-  <meta property="og:site_name" content="CS2 Pro Configs">
-  <meta property="og:title" content="Classic pro configs {span}, converted for CS2">
-  <meta property="og:description" content="{esc(desc)}">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="{BASE}/classic/">
-  <meta property="og:image" content="{BASE}/assets/og-default.png">
-  <link rel="icon" href="{FAVICON}">
-  <link rel="stylesheet" href="{asset_url('style.css')}">
-  <script type="application/ld+json">{json_script(ld)}</script>
-</head>
-<body data-page="plain">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="/">CS2<span class="dot">//</span>PROS <small>configs</small></a>
-      <div class="spacer"></div>
-      <a class="btn ghost small" href="/">All players</a>
+    main = f'''    <div class="page-head">
+      <h1>Classic configs, {min(years)} to {max(years)}</h1>
+      <p class="lead">20 top players of each year from {span} (2012 by prize money){esc(plus)}, with their CS:GO settings converted for CS2. Players with no documented config are listed without one.</p>
+      <details class="more"><summary>How these configs were dated and converted</summary>
+        <p>Each config is dated and sourced. When nothing from the exact time is documented, or it can't be converted, the closest one is used and its date shown.</p>
+        <p>{esc(classic.get("about") or "")}</p>
+        <p>Crosshair conversion is a community reconstruction: only Static Cross at 1080p and 960p is checked against third-party in-game captures.</p>
+      </details>
     </div>
-  </header>
-  <main class="wrap" id="main">
-    <div class="hero">
-      <h1>Classic configs<span class="dot">.</span> {span}</h1>
-      <p>20 top players of each year from {span} (2012 by prize money){esc(plus)}, with their CS:GO settings converted for CS2: the crosshair converted to the
-         new crosshair system, sensitivity, viewmodel and the rest as console commands. Each config is dated and sourced; when
-         nothing from the exact time is documented (or it can't be converted), the closest one is used and its date shown. Players with no
-         documented config are listed without one.</p>
-      <div class="chips classic-jump">{jump}</div>
-      <p class="note">{esc(classic.get("about") or "")}</p>
-    </div>
-    {"".join(sections)}
-    {classic_photo_credits_html(classic)}
-  </main>
-  <footer>
-    <div class="wrap">
-      <p>Crosshair conversion: community reconstruction (only Static Cross at 1080p and 960p is checked against third-party in-game captures). Unofficial fan-made tool, not affiliated with Valve, HLTV or any player.</p>
-    </div>
-  </footer>
-</body>
-</html>
-'''
+    <nav class="years" aria-label="Years"><ul>{jump}</ul></nav>
+{chr(10).join(sections)}
+    {classic_photo_credits_html(classic)}'''
+    return page_html(
+        title=f"Classic CS:GO Pro Configs {span} for CS2 — Yearly Top 20s", desc=desc, path="/classic/", ld=ld, main=main, current="classic",
+        head=social_head(title=f"Classic pro configs {span}, converted for CS2", desc=desc, path="/classic/", image=f"{BASE}/assets/og-default.png",
+                         card=None, twitter=False))
 
 
 def classic_photo_credits_html(classic) -> str:
@@ -1514,13 +1687,11 @@ def classic_photo_credits_html(classic) -> str:
             ph = p.get("photo")
             if ph and (p["nick"], ph["page"]) not in seen:
                 seen.add((p["nick"], ph["page"]))
-                items.append(f"<li><b>{esc(p['nick'])}</b> · {photo_credit_html(ph)}</li>")
+                items.append(f"<li><b>{esc(p['nick'])}</b>: {photo_credit_html(ph)}</li>")
     if not items:
         return ""
-    return (f'<section class="section classic-credits" id="photo-credits"><details><summary>Photo credits '
-            f'<span class="tag">{len(items)}</span></summary><ul class="provenance">{"".join(items)}</ul>'
-            '<p class="note">Freely licensed photos from Wikimedia Commons and Flickr, cropped to fit; the photo closest to each entry\'s time is used.</p>'
-            '</details></section>')
+    return section("photo-credits", "Photo credits", f'''<p class="note">Freely licensed photos from Wikimedia Commons and Flickr, cropped to fit; the photo closest to each entry's time is used.</p>
+      <details class="more"><summary>Show all {len(items)} credits</summary><ul class="list">{"".join(items)}</ul></details>''')
 
 
 def classic_teaser_html(classic) -> str:
@@ -1528,15 +1699,14 @@ def classic_teaser_html(classic) -> str:
         return ""
     years = [y["year"] for y in classic["years"] if not is_roster(y)]
     span = f"{min(years)}–{max(years)}"
-    chips = " ".join(f'<a class="chip" href="/classic/#y{gkey(y)}">{esc(glabel(y))}</a>' for y in classic["years"])
+    links = "".join(f'<li><a href="/classic/#y{gkey(y)}">{esc(glabel(y).replace(" · Jan 2015", ""))}</a></li>' for y in classic["years"])
     lineups = [f"{y['title']} in {y['when']}" for y in classic["years"] if is_roster(y)]
     plus = f", plus {' and '.join(lineups)}," if lineups else ","
-    return f'''<section class="classic-teaser" aria-labelledby="classic-teaser-title">
-  <div><h2 id="classic-teaser-title">Classic configs · {span}</h2>
-  <p>20 top players of each year from {span} (2012 by prize money){esc(plus)} their CS:GO settings converted for CS2.</p></div>
-  <div class="chips">{chips}</div>
-  <a class="btn ghost small" href="/classic/">Browse classic configs →</a>
-</section>'''
+    return f'''<section class="teaser browse" aria-labelledby="classic-title">
+      <div><h2 id="classic-title">Classic configs</h2>
+      <p>20 top players of each year from {span} (2012 by prize money){esc(plus)} their CS:GO settings converted for CS2.</p></div>
+      <ul class="year-links">{links}</ul>
+    </section>'''
 
 
 # crosshair kind -> where it comes from, in the hero and, shorter, in the descriptions
@@ -1555,34 +1725,25 @@ def crosshair_sources(players, crosshairs):
                  for i in (0, 1))
 
 
+def player_card(p, xp) -> str:
+    slug, nick = p["slug"], p.get("nick") or p["slug"]
+    speed = f'{p["edpi"]} eDPI' if p.get("edpi") is not None else f'Sensitivity {p["sens"]}' if p.get("sens") else ""
+    res = esc(p.get("res") or "")
+    stats = (f'{esc(speed)}<span class="w">, {res}</span>' if speed and res else esc(speed) or res) or "Crosshair only"
+    cmds = crosshair_commands(xp)
+    button = (list_copy_button(xp, nick) if cmds else
+              '<p class="card-none">No crosshair to copy</p>')
+    return (f'<li><a class="card" href="/p/{esc(slug)}/" data-slug="{esc(slug)}" data-edpi="{p.get("edpi") if p.get("edpi") is not None else ""}" '
+            f'data-sens="{esc(p.get("sens") or "")}" data-res="{esc(p.get("res") or "")}">'
+            f'{face(nick, p.get("avatar"), 72)}<span class="card-who"><span class="nick">{esc(nick)}</span> <span class="real">{esc(p.get("real_name") or "")}</span> '
+            f'<span class="stats">{stats}</span></span>{xhair_tile(xp)}</a>{button}</li>')
+
+
 def index_page(players, top10_data, checked, crosshairs, classic=None, top20_data=None) -> str:
     count = len(players)
     sources, sources_short = crosshair_sources(players, crosshairs)
     d = datetime.strptime(checked, "%Y-%m-%d")
-
-    cards = []
-    for p in players:
-        slug = p["slug"]
-        nick = p.get("nick") or slug
-        real = p.get("real_name") or ""
-        avatar = avatar_img(p["avatar"], 72, lazy=True) if p.get("avatar") else letter_div(nick)
-        chips = []
-        if p.get("edpi") is not None:
-            chips.append(f'<span class="chip"><b>{p["edpi"]}</b> eDPI</span>')
-        if p.get("sens"):
-            chips.append(f'<span class="chip">sens {esc(p["sens"])}</span>')
-        if p.get("res"):
-            chips.append(f'<span class="chip">{esc(p["res"])}</span>')
-        xp = crosshairs[slug]
-        if not chips and xp.get("preview"):  # a match-only player: the crosshair is all there is
-            chips.append(xhair_svg(xp["preview"], xp["height"], xhair_aria(xp))[0])
-        cards.append(f'''<a class="card" href="/p/{esc(slug)}/" data-nick="{esc(nick.lower())}" data-real="{esc(real.lower())}" data-slug="{esc(slug)}" data-edpi="{p.get("edpi") if p.get("edpi") is not None else ""}" data-sens="{esc(p.get("sens") or "")}" data-res="{esc(p.get("res") or "")}">
-  {avatar}
-  <div class="nick">{esc(nick)}</div>
-  <div class="real">{esc(real)}</div>
-  <div class="chips">{''.join(chips)}</div>
-</a>''')
-
+    cards = "\n".join(player_card(p, crosshairs[p["slug"]]) for p in players)
     ld = {
         "@context": "https://schema.org",
         "@type": "WebSite",
@@ -1596,89 +1757,62 @@ def index_page(players, top10_data, checked, crosshairs, classic=None, top20_dat
         },
     }
 
-    return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CS2 Pro Configs — {count} Pro Settings to Copy &amp; Paste</title>
-  <meta name="description" content="{count} CS2 pros' settings as console commands. Crosshairs: {sources_short}. Plus sensitivity, viewmodel, HUD and radar.">
-  <link rel="canonical" href="{BASE}/">
-  <meta name="theme-color" content="#0d1014">
-  <meta property="og:site_name" content="CS2 Pro Configs">
-  <meta property="og:title" content="CS2 Pro Configs — Pro Player Settings as Console Commands">
-  <meta property="og:description" content="Full CS2 settings from {count} pro players as ready-to-paste console commands. Crosshairs: {sources_short}.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="{BASE}/">
-  <meta property="og:image" content="{BASE}/assets/og-default.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="CS2 Pro Configs — Pro Player Settings as Console Commands">
-  <meta name="twitter:description" content="Copy any pro's CS2 config as console commands. Crosshairs: {sources_short}. Plus sensitivity, viewmodel, HUD, radar.">
-  <meta name="twitter:image" content="{BASE}/assets/og-default.png">
-  <link rel="icon" href="{FAVICON}">
-  <link rel="stylesheet" href="{asset_url('style.css')}">
-  <script type="application/ld+json">{json_script(ld)}</script>
-</head>
-<body data-page="index">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="/">CS2<span class="dot">//</span>PROS <small>configs</small></a>
-      <div class="spacer"></div>
-      <label class="search">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search players… ( / )" autocomplete="off" aria-label="Search players by nickname or real name">
-        <kbd aria-hidden="true">/</kbd>
-      </label>
-    </div>
-  </header>
-
-  <main class="wrap" id="main">
-    <div class="hero">
-      <h1>Play like a pro<span class="dot">.</span> Copy, paste, play.</h1>
-      <p>Full CS2 settings from {count} of the world's best players as ready-to-paste console commands. Crosshairs:
-         {sources}. Pick a player, copy, paste into your console.</p>
-      <div class="steps">
-        <div class="step"><b><span class="num">1</span>Pick a pro</b>Search by nickname and open their profile.</div>
-        <div class="step"><b><span class="num">2</span>Copy the config</b>Grab the crosshair, a single section, or the full config (in a few short parts).</div>
-        <div class="step"><b><span class="num">3</span>Paste in CS2 console</b>The console is off by default: turn it on in Settings → Game → Enable Developer Console → Yes. Press <b>~</b> (the key below Esc), paste, Enter. Or download the .cfg and <code>exec</code> it.</div>
+    options = "".join(f'<option value="{esc(r)}">{esc(r)}</option>' for r in sorted({p["res"] for p in players if p.get("res")}, key=res_key))
+    main = f'''    <div class="hero">
+      <div class="hero-main">
+        <h1>Copy a CS2 pro's crosshair and settings</h1>
+        <p class="lead">Find one of {count} pros, copy their crosshair or full config, and paste it in your console. Crosshairs: {sources}.</p>
+        <form class="hero-search needs-js" id="search" role="search" action="/" aria-label="Players">
+          <label for="q">Find a player</label>
+          <div class="field">{icon("search")}<input id="q" name="q" type="search" placeholder="Nickname or real name" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-describedby="q-help"></div>
+          <p class="help" id="q-help">Results update as you type. Press Enter to open the first one.</p>
+        </form>
+        <noscript><p class="callout">Search needs JavaScript. Every player is listed below, so your browser's Find works too.</p></noscript>
       </div>
+      <section class="how browse" id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How to paste it in CS2</h2>
+        {steps_html()}
+      </section>
     </div>
 
-    {hltv_sections_html(top10_data, top20_data, players)}
+    <div class="ranks browse">
+    {hltv_sections_html(top10_data, top20_data, players, crosshairs)}
+    </div>
     {classic_teaser_html(classic)}
 
-    <div class="controls">
-      <label for="sort">Sort</label>
-      <select id="sort">
-        <option value="recent">Featured</option>
-        <option value="edpi-desc">eDPI high → low</option>
-        <option value="edpi-asc">eDPI low → high</option>
-        <option value="sens-desc">Sens high → low</option>
-        <option value="sens-asc">Sens low → high</option>
-        <option value="name">Name A → Z</option>
-      </select>
-      <label for="res">Resolution</label>
-      <select id="res"><option value="">Any</option>{''.join(f'<option value="{esc(r)}">{esc(r)}</option>' for r in sorted({p["res"] for p in players if p.get("res")}, key=res_key))}</select>
-      <span class="result-count" id="result-count" aria-live="polite"></span>
-    </div>
-
-    <h2 class="sr-only">All players</h2>
-    <div class="grid" id="grid">{''.join(cards)}</div>
-  </main>
-
-  <footer>
-    <div class="wrap">
-      <p>Checked {d.day} {d:%B %Y} · Data source: <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> (community-generated pro configs) and <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a> (crosshairs used in matches).</p>
-      <p>Unofficial fan-made tool. Not affiliated with settings.gg, procrosshairs.com, Valve or any player. CS2, Counter-Strike and all related marks belong to Valve.</p>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="{asset_url('app.js')}"></script>
-</body>
-</html>
-'''
+    <section class="players" id="players" aria-labelledby="players-title">
+      <div class="bar">
+        <div class="bar-title"><h2 id="players-title">All players</h2><p id="result-count" role="status">{count} players</p></div>
+        <div class="filters needs-js">
+          <div id="sort-box"><label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="recent">Featured</option>
+            <option value="edpi-desc">eDPI, high to low</option>
+            <option value="edpi-asc">eDPI, low to high</option>
+            <option value="sens-desc">Sensitivity, high to low</option>
+            <option value="sens-asc">Sensitivity, low to high</option>
+            <option value="name">Name, A to Z</option>
+          </select></div>
+          <div><label for="res">Resolution</label>
+          <select id="res"><option value="">Any</option>{options}</select></div>
+        </div>
+      </div>
+      <a class="skip-list" href="#foot">Skip the list of players</a>
+      <div class="empty" id="empty" hidden></div>
+      <ul class="grid" id="grid">
+{cards}
+      </ul>
+    </section>'''
+    return page_html(
+        title=f"CS2 Pro Configs — {count} Pro Settings to Copy & Paste",
+        desc=f"{count} CS2 pros' settings as console commands. Crosshairs: {sources_short}. Plus sensitivity, viewmodel, HUD and radar.",
+        path="/", page="index", ld=ld, main=main,
+        head=social_head(title="CS2 Pro Configs — Pro Player Settings as Console Commands",
+                         desc=f"Full CS2 settings from {count} pro players as ready-to-paste console commands. Crosshairs: {sources_short}.",
+                         path="/", image=f"{BASE}/assets/og-default.png", card="summary_large_image",
+                         tw_desc=f"Copy any pro's CS2 config as console commands. Crosshairs: {sources_short}. Plus sensitivity, viewmodel, HUD, radar."),
+        foot=(f'<div class="credits"><h2>About the data</h2><p>Checked {d.day} {d:%B %Y} · Data source: <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> '
+              f'(community-generated pro configs) and <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a> (crosshairs used in matches).</p></div>'))
 
 
 def ranked_slug(t) -> str:
@@ -1686,35 +1820,36 @@ def ranked_slug(t) -> str:
     return t.get("slug") or t["nick"].lower()
 
 
-def ranking_section_html(title_id, title, subtitle, source_url, entries, note, players, articles=False) -> str:
-    """One grid of ranked players. articles: each entry's "hltv" is its article, linked under the card."""
+def ranking_section_html(title_id, title, subtitle, source_url, entries, note, players, crosshairs=None,
+                         articles=False, source="source: HLTV") -> str:
+    """One panel of ranked players. With crosshairs, a top 10 with copy buttons; without, the narrow countdown
+    list. articles: each entry's "hltv" is its article, linked in the row."""
     by_slug = {p["slug"]: p for p in players}
-    cards = []
+    wide = crosshairs is not None
+    rows = []
     for t in entries:
         slug = ranked_slug(t)
         p = by_slug.get(slug)
         href = f"/p/{esc(slug)}/" if p else esc(t["hltv"])
-        hint = f' title="{esc(t["nick"])} — open config"' if p else ""
-        med = " medal" if t["rank"] <= 3 else ""
-        avatar = avatar_img(p["avatar"], 72) if p and p.get("avatar") else letter_div(t["nick"])
-        article = (f'<p class="top10-note"><a href="{esc(t["hltv"])}" target="_blank" rel="noopener">HLTV article ↗</a></p>'
+        xp = crosshairs.get(slug) if wide else None
+        article = (f'<a class="article" href="{esc(t["hltv"])}" target="_blank" rel="noopener">HLTV article<span class="sr-only">, {esc(t["nick"])}</span></a>'
                    if articles else "")
-        cards.append(f'<li class="top10-card" data-rank="{t["rank"]}"><a href="{href}"{hint}>'
-                     f'<span class="top10-rank{med}">#{t["rank"]}</span>{avatar}'
-                     f'<span class="top10-nick">{esc(t["nick"])}</span>'
-                     f'<span class="top10-team">{esc(t.get("team") or "")}</span></a>{article}</li>')
-    return f'''<section class="top10" aria-labelledby="{title_id}">
-  <div class="top10-head">
-    <h2 id="{title_id}">{esc(title)}</h2>
-    <span class="top10-list">{esc(subtitle)}</span>
-    <a class="top10-src" href="{esc(source_url)}" target="_blank" rel="noopener">source: HLTV ↗</a>
-  </div>
-  <ol class="top10-grid">{''.join(cards)}</ol>
-  <p class="top10-note">{esc(note)}</p>
-</section>'''
+        rows.append(f'<li data-rank="{t["rank"]}"><a class="row" href="{href}"><span class="place">{t["rank"]}</span> '
+                    f'{face(t["nick"], p and p.get("avatar"), 48 if wide else 32, lazy=False)}<span class="row-who"><b>{esc(t["nick"])}</b> <span class="sub">{esc(t.get("team") or "")}</span></span>'
+                    f'{xhair_tile(xp) if crosshair_commands(xp) else ""}</a>'
+                    + (copy_button(xhair_chunks(crosshair_commands(xp)), "Copy", f", {esc(t['nick'])}'s crosshair", f"{t['nick']}'s crosshair", "btn btn-2", ico=False)
+                       if wide and crosshair_commands(xp) else "") + article + "</li>")
+    tag, side, small = ("ol", "", "") if wide else ("ol", " panel-side", " rows-s")
+    link = f'<a href="{esc(source_url)}" target="_blank" rel="noopener">{source}</a>'
+    return f'''<section class="panel{side}" id="{title_id.removesuffix("-title")}" aria-labelledby="{title_id}">
+      <div class="panel-head"><h2 id="{title_id}">{esc(title)}</h2>
+      <p class="note">{esc(subtitle)} · {link}</p></div>
+      <{tag} class="rows{small}">{"".join(rows)}</{tag}>
+      <p class="note">{esc(note)}</p>
+    </section>'''
 
 
-def hltv_sections_html(top10_data, top20_data, players) -> str:
+def hltv_sections_html(top10_data, top20_data, players, crosshairs) -> str:
     """The countdown of the year being revealed above last year's top 10. Once places 1-10 of
     the new year are all in, its top 10 alone. #top10-title is always on a complete top 10."""
     new = sorted(top20_data["players"], key=lambda t: t["rank"]) if top20_data else []
@@ -1725,42 +1860,26 @@ def hltv_sections_html(top10_data, top20_data, players) -> str:
         return ranking_section_html(
             "top10-title", f"HLTV Top 10 of {year}", f"HLTV Top 20 Players of {year} · as of {as_of}",
             top20_data["sourceUrl"], first10,
-            f"HLTV's official player ranking for {year}: the first 10 of its year-end Top 20.", players, articles=True)
+            f"HLTV's official player ranking for {year}: the first 10 of its year-end Top 20.", players, crosshairs, articles=True)
     sections = []
-    if new:
-        sections.append(ranking_section_html(
-            "top20-title", f"HLTV Top 20 of {top20_data['year']}", f"countdown · as of {as_of}",
-            top20_data["sourceUrl"], new, top20_data["note"], players, articles=True))
     if top10_data:
         sections.append(ranking_section_html(
             "top10-title", f"HLTV Top 10 of {top10_data['year']}",
             f"{top10_data['listName']} · as of {top10_data['asOf']}",
-            top10_data["sourceUrl"], top10_data["players"], top10_data["note"], players))
+            top10_data["sourceUrl"], top10_data["players"], top10_data["note"], players, crosshairs))
+    if new:
+        sections.append(ranking_section_html(
+            "top20-title", f"HLTV Top 20 of {top20_data['year']}", f"countdown · as of {as_of}",
+            top20_data["sourceUrl"], sorted(new, key=lambda t: -t["rank"]), top20_data["note"], players, articles=True))
     return "\n    ".join(sections)
 
 
 def not_found_page() -> str:
-    return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page not found — CS2 Pro Configs</title>
-  <meta name="robots" content="noindex">
-  <link rel="icon" href="{FAVICON}">
-  <link rel="stylesheet" href="{asset_url('style.css')}">
-</head>
-<body data-page="plain">
-  <main class="wrap" style="min-height:70vh;display:flex;align-items:center;justify-content:center">
-    <div class="error-box">
-      <h1 style="margin-top:0">404 — page not found</h1>
-      <p>That player page doesn't exist.</p>
-      <p><a class="btn" href="/">Browse all pro configs</a></p>
-    </div>
-  </main>
-</body>
-</html>
-'''
+    return page_html(title="Page not found — CS2 Pro Configs", desc="", path="", indexable=False, main='''    <div class="page-head missing">
+      <h1>Page not found</h1>
+      <p class="lead">There is no page at this address. The player may have been renamed or removed.</p>
+      <p class="actions"><a class="btn" href="/#players">See all players</a><a class="btn btn-2" href="/classic/">Classic configs</a></p>
+    </div>''')
 
 
 def redirect_stub() -> str:
@@ -1782,6 +1901,17 @@ def redirect_stub() -> str:
 </body>
 </html>
 '''
+
+
+def names_json(players, classic, listed=()) -> str:
+    """What the header search looks through: [path, nick, real name or where a classic entry stood].
+    Equal matches keep this order, and the players of HLTV's current lists (listed: slugs) come first, marked with a 1."""
+    first = {slug: i for i, slug in enumerate(listed)}
+    players = sorted(players, key=lambda p: first.get(p["slug"], len(first)))
+    rows = [[f"/p/{p['slug']}/", p.get("nick") or p["slug"], p.get("real_name") or "", *([1] if p["slug"] in first else [])] for p in players]
+    rows += [[f"/classic/{gkey(y)}/{p['id']}/", p["nick"], f"{p.get('real_name') or ''}, classic {y.get('when') or y['year']}".lstrip(", ")]
+             for y in (classic or {}).get("years", []) for p in y["players"] if p.get("config")]
+    return json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def sitemap_xml(entries) -> str:
@@ -1862,6 +1992,7 @@ def main() -> None:
             if p.get("config") and p.get("current_slug"):
                 classic_of.setdefault(p["current_slug"], []).append((gkey(y), p["id"], standing(y, p)))
 
+    write_if_changed(ROOT / "assets" / "names.json", names_json(players, classic, [ranked_slug(t) for d in (top10_data, top20_data) if d for t in d["players"]]))  # before the pages: they carry its hash
     emit(ROOT / "index.html", index_page(players, top10_data, checked, crosshair["players"], classic, top20_data), f"{BASE}/", "1.0")
     print("index.html")
 
@@ -1887,7 +2018,7 @@ def main() -> None:
         players_by_slug = {p["slug"]: p for p in players}
         (ROOT / "classic").mkdir(exist_ok=True)
         (ROOT / "cfg" / "classic").mkdir(parents=True, exist_ok=True)
-        emit(ROOT / "classic" / "index.html", classic_index_page(classic, players_by_slug), f"{BASE}/classic/", "0.9")
+        emit(ROOT / "classic" / "index.html", classic_index_page(classic, players_by_slug, crosshair.get("classic", {})), f"{BASE}/classic/", "0.9")
         m = 0
         for y in classic["years"]:
             for p in y["players"]:
