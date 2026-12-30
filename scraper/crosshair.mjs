@@ -126,14 +126,81 @@ const cells = (r) => [r.x, r.y, r.w, r.h];
 // the converter's texts address someone pasting into its app; reword them for a page
 const pageText = (t) => String(t)
   .replace(/ Add cl_crosshairstyle 4 to the paste[^.]*\./, '')
-  .replace(/^Exported style 2 keeps the old style family\. .*$/, 'Exported as style 2, Dynamic Cross (Classic), which like the old ' +
-    "style 2 places the bars at the weapon's spread plus the gap, so the gap is the old one without Static Cross's fixed 4 px " +
-    'and can be negative. The at-rest shape matches the old one with a rifle; this is from the game code, not checked in game.')
-  .replace(/^Exported style 5 keeps the old style family\. .*$/, 'Exported as style 5, Dynamic Cross (Legacy/Shot Feedback), which ' +
-    'like the old style 5 rests at this gap and widens when you fire; how far it widens is not checked in game.')
   .replace('Not in the paste, game defaults used: ', 'Not in this config, so the pre-update game defaults are used: ')
   .replace("Added from the old game's defaults because your paste did not set them: ",
     'Not in this config, so the pre-update game defaults are used: ');
+
+// One plain sentence per converter warning. A function takes the converter's text, for the values and variants in it,
+// and returns nothing for a wording it doesn't know.
+const PLAIN = {
+  'additive-blend-approximated': (t) => t.replace(/^.*opacity (\d+) and never.* opacity (\d+) for the colour and (\d+) for .*$/,
+    'The old game added the colour to the background at opacity $1, which never darkened it; in CS2 opacity $1 looks dimmer, ' +
+    'so the colour is at $2 here and any outline at $3.'),
+  'aim-shape-preserved': (t) => t.replace(/^.*\((\d+%) overlap.* is (\d+%)\..*$/,
+    'The visible colour of the old crosshair was just a dot, so matching the dot came first: it overlaps $1, and the whole ' +
+    'crosshair with its outline $2.'),
+  'appearance-refined': "The length, thickness or gap isn't the closest one to the old size, because these values together look " +
+    'more like the old crosshair.',
+  'crossed-arms-folded': (t) => (t.includes('opposite side')
+    ? 'The old gap was so negative that each arm ended up on the opposite side of the centre, so the gap here is worked out ' +
+      'from where the arms ended up.'
+    : t.includes('one solid bar') && 'The old gap was so negative that the arms met across the centre as solid bars, so the arms ' +
+      'here are worked out from those bars.'),
+  'dimension-limit': "The length, thickness or gap can't fully match the old one, because CS2 only takes whole pixels up to a limit.",
+  'dot-only-as-arms': 'The old size 0 showed only the dot, but CS2 may draw nothing at length 0, so this crosshair has short arms ' +
+    'on top of the dot.',
+  'empty-geometry': 'The old crosshair drew nothing you could see, and neither does this one.',
+  'inverted-t-unrepresentable': (t) => {
+    const px = /(\d+) px above and (\d+) px below/.exec(t);
+    if (px) return `The old T's vertical arm reached ${px[1]} px above the bar and ${px[2]} px below it, but CS2 only draws the part below.`;
+    if (t.includes('equally far')) return "The old T's vertical arm reached equally far above and below the bar, but CS2 only draws the part below.";
+    if (t.includes('upside-down T')) return 'The old T was upside down, with its vertical arm above the bar, but CS2 draws that arm below.';
+    return t.includes('outline strokes crossed') && "The old T's vertical outline was on the other side of the centre, but CS2 draws it below.";
+  },
+  'legacy-style-5-gap': (t) => {
+    const m = /at (\d+) that is (-?\d+) instead of (-?\d+) pixels/.exec(t);
+    return m && `At ${m[1]}p the old style 5 had a gap of ${m[2]} px at rest${m[2] === m[3] ? '' : `, where style 4 had ${m[3]} px`}; ` +
+      "this comes from the old game's code and isn't checked in game.";
+  },
+  'negative-gap-static-unverified': 'The old gap was too negative to copy, so the gap here is a replacement that may look a little different.',
+  'old-shape-not-drawable': (t) => {
+    const why = [t.includes('dark outline pixels') && 'its outline was wider than 1 px or covered some of the colour',
+      t.includes('mirrored left to right') && "its left and right sides weren't the same"].filter(Boolean);
+    return why.length && `CS2 can't draw the old crosshair exactly, because ${why.join(' and ')}, so this is the closest shape found.`;
+  },
+  'outline-asymmetric-approx': (t) => t.replace(/^Old outline thickness (\S+) drew (\d+) px on the top\/left and (\d+) px .*$/,
+    "The old outline (thickness $1) was $2 px wide on the top and left and $3 px on the bottom and right, but CS2's is 1 px on every side."),
+  'outline-half-mapping': "An old outline thinner than 1 only showed on the top and left, so this crosshair uses CS2's half outline, " +
+    'which looked the same in the one in-game capture we know of.',
+  'outline-only-as-core': (t) => t.replace(/^.*\(black, opacity (\d+)\) with the outline off\.$/,
+    'The old size 0 showed only the outline, but CS2 draws nothing at length 0, so black bars at opacity $1 replace it, with the outline off.'),
+  'outline-overpaint-lost': 'In the old game the outline of one part could darken another bar or the dot, but in CS2 the colour is ' +
+    'always on top, so some dark pixels differ.',
+  'outline-replacement-unverified': "CS2's outline is taken to be 1 px wide on every side, which isn't checked in game yet.",
+  'outline-width-reduced': (t) => t.replace(/^Old outline thickness (\S+) drew (\d+) px; .*$/,
+    "The old outline (thickness $1) was $2 px wide, but CS2's is 1 px."),
+  'outline-zero-width': 'The old outline had thickness 0, which drew nothing, so the outline is off here.',
+  'pixel-centering-shift': (t) => t.startsWith('Odd-width') &&
+    'Bars with an odd width are centred on a different pixel in CS2, so the crosshair may appear 1 px off.',
+  'style-dynamic-at-rest': (t) => t.replace(/^Old style (\d) moved .*$/,
+    "The old style $1 moved when you moved or fired, but this is a Static Cross, which doesn't move."),
+  'style-family-experimental': (t) => (t.startsWith('Exported style 5 ')
+    ? 'This is style 5, Dynamic Cross (Legacy/Shot Feedback), which like the old style 5 rests at this gap and widens when you ' +
+      "fire; how far it widens isn't checked in game."
+    : t.startsWith('Exported style 2 ') && "This is style 2, Dynamic Cross (Classic), which like the old one adds the gap to the weapon's " +
+      "spread, so the gap can be negative; this comes from the game's code and isn't checked in game."),
+  'visible-minimum': 'The old thickness 0 still drew a thin line, so the thickness here is at least 1.',
+  'weapon-gap-dropped': 'The old gap changed with the weapon (cl_crosshairgap_useweaponvalue 1), but CS2 has one gap, so this ' +
+    "crosshair leaves out the weapon's part.",
+  'zero-length-outline-dropped': "The old crosshair also showed outline marks around its gap, which CS2 can't draw without arms, so " +
+    'the outline of the short arms here covers only some of them.',
+};
+
+/** The converter's warning in plain words; one without a sentence in PLAIN keeps its own text. */
+export function plainWarning({ code, text }) {
+  const plain = PLAIN[code];
+  return { code, text: (typeof plain === 'function' ? plain(text) : plain) || pageText(text) };
+}
 
 function previewOf(native, height, flags, outlineMode, value) {
   try {
@@ -311,8 +378,8 @@ export function convertPlayer(rec) {
   const own = [];
   const ci = legacy.findIndex(([k]) => k === 'cl_crosshaircolor');
   if (ci >= 0 && !(Math.trunc(Number(numeric(legacy[ci][1]))) >= 0 && Math.trunc(Number(numeric(legacy[ci][1]))) <= 5)) {
-    own.push({ code: 'color-index-default', text: `Old colour index ${legacy[ci][1]} is not a preset; the old game drew it in its ` +
-      'default green (50, 250, 50) and ignored the stored RGB, so that green is used.' });
+    own.push({ code: 'color-index-default', text: `Old colour index ${legacy[ci][1]} is not a preset, so the old game drew its ` +
+      'default green (50, 250, 50) and this crosshair does too.' });
     legacy[ci] = ['cl_crosshaircolor', '1'];
   }
   const parsed = parseLegacyTextWithNotes(legacy.map(([k, v]) => `${k} ${v}`).join('\n'));
@@ -355,7 +422,7 @@ export function convertPlayer(rec) {
     // and pre-update captures (crosshairrestore.com) contradict, so it would only cast doubt on correct pixels
     warnings: [...own, ...(filled ? [filled] : []), ...report.warnings]
       .filter((w) => !GENERIC.has(w.code) && w.code !== 'legacy-rounding-disagreement')
-      .map((w) => ({ code: w.code, text: pageText(w.text ?? w.message) })),
+      .map(plainWarning),
     preview: {
       fill: rectangles(geometry, flags).map(cells),
       outline: outlineOn ? outlineRectangles(geometry, flags, nativeOutlineExtent(settings, overrides.outlineMode)).map(cells) : [],
@@ -405,9 +472,8 @@ export function classicRecord(year, p, key = year) {
     // at rest at round(4 x height / 1200 + gap), wider while firing (CS:GO's game code, 2016-17)
     const raw = Number(String(convars.cl_crosshairstyle ?? '').trim());
     if (csgoEra && Number.isFinite(raw) && Math.trunc(raw) >= 6) {
-      notes.push({ code: 'style-unlisted', text: `Style ${convars.cl_crosshairstyle} was not a listed style, but CS:GO accepted it and drew ` +
-        "it like style 5: at rest at round(4 × height / 1200 + gap), wider while firing (CS:GO's game code, 2016-17), so it is " +
-        'converted as style 5.' });
+      notes.push({ code: 'style-unlisted', text: `Style ${convars.cl_crosshairstyle} was not a listed style, but CS:GO drew it like ` +
+        'style 5, so it is converted as style 5.' });
       convars.cl_crosshairstyle = '5';
     }
     const style = String(convars.cl_crosshairstyle ?? '').trim();
@@ -416,17 +482,16 @@ export function classicRecord(year, p, key = year) {
     if (style === '4' && before(STYLE4_STATIC_GAP) && convars.cl_crosshairgap_useweaponvalue === undefined) {
       // the converter's weapon-gap-dropped warning then says what that means now
       convars.cl_crosshairgap_useweaponvalue = '1';
-      rewrite['weapon-gap-dropped'] = 'Until 5 Jun 2013 the style 4 gap changed per weapon; the current game has one gap, so the ' +
-        'export uses the gap without the weapon value.';
+      rewrite['weapon-gap-dropped'] = 'Until 5 Jun 2013 the style 4 gap changed with the weapon, but CS2 has one gap, so this ' +
+        "crosshair leaves out the weapon's part.";
     }
     if (style === '2' && before(STYLE2_ACCURATE)) {
       // not CS2's accurate style 2 but the shot-feedback kind, like style 5 (16 Jul 2014), whose at-rest rule it gets
       convars.cl_crosshairstyle = '5';
-      notes.push({ code: 'era-style-2', text: 'Style 2 was the original classic crosshair until 12 Feb 2014: it widened when you fired but ' +
-        "didn't show weapon accuracy, which is what style 5 (added July 2014) does too, so it is exported as style 5. CS2's style 2 " +
-        'is the later, accurate version.' });
-      rewrite['legacy-style-5-gap'] = 'At rest the bars are placed at round(4 × height / 1200 + gap), the rule CS:GO kept for style 5; ' +
-        'no game code or capture from 2012-13 confirms it for the original style 2.';
+      notes.push({ code: 'era-style-2', text: "Until 12 Feb 2014 style 2 widened when you fired but didn't show weapon accuracy, like " +
+        "the later style 5, so this crosshair is style 5 and not CS2's style 2, which shows accuracy." });
+      rewrite['legacy-style-5-gap'] = 'The gap at rest follows the rule CS:GO used for style 5, because nothing from 2012-13 shows how ' +
+        'the original style 2 placed its bars.';
     }
     for (const [k, added] of ERA) {
       if (convars[k] !== undefined) continue;
@@ -438,8 +503,8 @@ export function classicRecord(year, p, key = year) {
         // on by default (width 1) in CS:GO's 2016-17 code and in CS2; a game-written config of that time always lists it
         convars[k] = '1';
         if (convars.cl_crosshair_outlinethickness === undefined) convars.cl_crosshair_outlinethickness = '1';
-        outlineOn = { code: 'era-default-outline', text: 'Not in this config, so on with width 1, the default in CS:GO (2016-17 game ' +
-          'code) and in CS2; the default in 2013-2015 is not documented.' };
+        outlineOn = { code: 'era-default-outline', text: "This config doesn't set the outline, so it is on with width 1, the default " +
+          'in later CS:GO and in CS2; the default in 2013-2015 is not documented.' };
         continue;
       } else byDefault.push(k);
       convars[k] = '0';
@@ -448,8 +513,8 @@ export function classicRecord(year, p, key = year) {
     // with the outline on drew 0.1: one pixel on the top and left edges
     const ot = Number(convars.cl_crosshair_outlinethickness);
     if (csgoEra && Number(convars.cl_crosshair_drawoutline) > 0 && Number.isFinite(ot) && ot < 0.1) {
-      notes.push({ code: 'outline-min', text: `cl_crosshair_outlinethickness ${convars.cl_crosshair_outlinethickness} is below CS:GO's ` +
-        'minimum of 0.1; the old game used 0.1, which drew the outline on the top and left edges only.' });
+      notes.push({ code: 'outline-min', text: `The outline thickness ${convars.cl_crosshair_outlinethickness} counted as 0.1, CS:GO's ` +
+        'minimum, which drew the outline on the top and left edges only.' });
       convars.cl_crosshair_outlinethickness = '0.1';
     }
     // with the outline off its thickness does nothing; set it so no "default used" note is shown for it

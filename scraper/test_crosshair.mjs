@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALPHABET, VERSION_3_EXAMPLES } from './vendor/small-indie-crosshair-company/lib/settings/sharecode.js';
-import { classicRecord, convertPlayer, CURRENT_CVARS } from './crosshair.mjs';
+import { classicRecord, convertPlayer, CURRENT_CVARS, plainWarning } from './crosshair.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIX = JSON.parse(readFileSync(join(HERE, 'test_crosshair_fixtures.json'), 'utf8'));
@@ -313,6 +313,56 @@ check('a CS2 config keeps the parser default for recoil', classic('2024-01-01').
 check('alpha outside 0-255 is clamped', classic('2014', { cl_crosshairalpha: '99999' }).convars.cl_crosshairalpha, '255');
 check('the crosshair converts at its own source\'s resolution', classic('2014', {}, { video: { Resolution: '1024x768' },
   crosshair_resolution: '1280x1024' }).tables['Video Settings'].Resolution, '1280x1024');
+
+// ---- warnings: one plain sentence each, with the player's own values ----
+const said = (r) => Object.fromEntries(convertPlayer(r).warnings.map((w) => [w.code, w.text]));
+const odd = said(classic('2013', { cl_crosshairstyle: '5', cl_crosshairsize: '14', cl_crosshairthickness: '0', cl_crosshairgap: '-39',
+  cl_crosshair_drawoutline: '1', cl_crosshair_outlinethickness: '2', cl_crosshair_t: '1', cl_crosshairgap_useweaponvalue: '1' }));
+check('a crosshair with many warnings says each in plain words', odd, {
+  'defaults-filled': 'Not in this config, so the pre-update game defaults are used: dot 0, alpha 200, usealpha 1, colour 5, rgb 0/255/0.',
+  'legacy-style-5-gap': "At 1080p the old style 5 had a gap of -35 px at rest; this comes from the old game's code and isn't checked in game.",
+  'old-shape-not-drawable': "CS2 can't draw the old crosshair exactly, because its outline was wider than 1 px or covered some of the colour, so this is the closest shape found.",
+  'pixel-centering-shift': 'Bars with an odd width are centred on a different pixel in CS2, so the crosshair may appear 1 px off.',
+  'appearance-refined': "The length, thickness or gap isn't the closest one to the old size, because these values together look more like the old crosshair.",
+  'visible-minimum': 'The old thickness 0 still drew a thin line, so the thickness here is at least 1.',
+  'crossed-arms-folded': 'The old gap was so negative that each arm ended up on the opposite side of the centre, so the gap here is worked out from where the arms ended up.',
+  'inverted-t-unrepresentable': 'The old T was upside down, with its vertical arm above the bar, but CS2 draws that arm below.',
+  'outline-replacement-unverified': "CS2's outline is taken to be 1 px wide on every side, which isn't checked in game yet.",
+  'outline-width-reduced': "The old outline (thickness 2) was 2 px wide, but CS2's is 1 px.",
+  'style-family-experimental': "This is style 5, Dynamic Cross (Legacy/Shot Feedback), which like the old style 5 rests at this gap and widens when you fire; how far it widens isn't checked in game.",
+  'weapon-gap-dropped': "The old gap changed with the weapon (cl_crosshairgap_useweaponvalue 1), but CS2 has one gap, so this crosshair leaves out the weapon's part.",
+});
+check('the style 5 gap names style 4 only when that differed', said(rec('fino', { cl_crosshairgap: '-1' }))['legacy-style-5-gap']
+  .replace(/^At \d+p /, ''), "the old style 5 had a gap of 2 px at rest, where style 4 had 3 px; this comes from the old game's code and isn't checked in game.");
+check('style 2 says its gap is added to the spread', said(rec('kscerato', { cl_crosshairstyle: '2' }))['style-family-experimental']
+  .startsWith("This is style 2, Dynamic Cross (Classic), which like the old one adds the gap to the weapon's spread"), true);
+const outlined = (thickness, over = {}) => said(rec('kscerato', { cl_crosshair_drawoutline: '1', cl_crosshair_outlinethickness: thickness, ...over }));
+check('an uneven outline keeps its thickness and widths', outlined('1.5')['outline-asymmetric-approx'],
+  "The old outline (thickness 1.5) was 2 px wide on the top and left and 1 px on the bottom and right, but CS2's is 1 px on every side.");
+check('additive colour keeps its opacities', outlined('1', { cl_crosshairusealpha: '0' })['additive-blend-approximated'],
+  'The old game added the colour to the background at opacity 200, which never darkened it; in CS2 opacity 200 looks dimmer, ' +
+  'so the colour is at 255 here and any outline at 200.');
+// the converter's own wordings, for the variants the fixtures don't reach
+const plain = (code, text) => plainWarning({ code, text }).text;
+check('a dot-like crosshair keeps its overlaps', plain('aim-shape-preserved', 'The old visible aiming shape is a dot. The export prioritizes ' +
+  'those aiming pixels (100% overlap after alignment); total appearance overlap, including outline differences, is 42%. These are model ' +
+  'comparisons, not in-game validation.'), 'The visible colour of the old crosshair was just a dot, so matching the dot came first: it ' +
+  'overlaps 100%, and the whole crosshair with its outline 42%.');
+check('an old T through the bar keeps its lengths', plain('inverted-t-unrepresentable', "The old T's single vertical arm ran through the " +
+  'horizontal bar, 33 px above and 7 px below it, which a T cannot draw. The export keeps T, so only the part below the bar is drawn.'),
+  "The old T's vertical arm reached 33 px above the bar and 7 px below it, but CS2 only draws the part below.");
+check('black bars for an outline-only crosshair keep their opacity', plain('outline-only-as-core', 'The old crosshair showed only outline ' +
+  'strokes (size 0 with an outline) and the current game draws nothing for length 0, so the export draws those strokes as bars in the old ' +
+  'outline colour (black, opacity 180) with the outline off.'), 'The old size 0 showed only the outline, but CS2 draws nothing at length 0, ' +
+  'so black bars at opacity 180 replace it, with the outline off.');
+check('merged arms are not called crossed arms', plain('crossed-arms-folded', 'The negative gap made the old arms cross the centre and merge ' +
+  'into one solid bar per axis.').includes('met across the centre'), true);
+check('an uneven old shape says why it can\'t be drawn', plain('old-shape-not-drawable', 'its visible shape is not the same mirrored left to right'),
+  "CS2 can't draw the old crosshair exactly, because its left and right sides weren't the same, so this is the closest shape found.");
+check('a warning without a sentence of its own keeps its text', plain('some-new-code', 'New note, 3 px.'), 'New note, 3 px.');
+check('...and so does one worded in a way we don\'t know', ['legacy-style-5-gap', 'pixel-centering-shift', 'crossed-arms-folded',
+  'inverted-t-unrepresentable', 'old-shape-not-drawable', 'style-family-experimental', 'aim-shape-preserved', 'outline-width-reduced']
+  .filter((code) => plain(code, 'New note, 3 px.') !== 'New note, 3 px.'), []);
 
 if (fails.length) {
   console.log(`${fails.length} failure(s) of ${n} checks:`);

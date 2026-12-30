@@ -91,6 +91,13 @@ check("every paste sets the iron-sight dot (nothing of the visitor's own carries
       sorted(s for s, p in P.items() if p.get("commands") and not {"cl_ironsight_usecrosshaircolor", "cl_ironsight_dot_scale"}
              <= {c.split(" ")[0] for c in p["commands"]})[:5], [])
 
+# ---- conversion notes are plain: no converter jargon, no sentence that stands in for every warning ----
+shown = [(s, w["text"]) for g in (P, xh["classic"]) for s, p in g.items() for w in p.get("warnings", [])]
+check("there are conversion notes to check", len(shown) > 0, True)
+check("no conversion note is generic or shows converter jargon",
+      [f"{s}: {t}" for s, t in shown if any(bad in t for bad in (
+          "may not look exactly like the old crosshair", "aiming-shape", "issue #11", "search window"))][:5], [])
+
 # ---- every shown crosshair command is within CS2's range ----
 def in_range(cmd):
     name, v = cmd.split(" ")
