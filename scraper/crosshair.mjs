@@ -58,7 +58,7 @@ export const REFERENCE = {
 const GENERIC = new Set(['community-reconstruction', 'shape-loss-excludes-appearance']);
 const NUMBER = /^-?\d+(\.\d+)?$/;
 
-// the current game's crosshair cvars (build 2000922, unchanged through 2000930), in export order
+// the current game's crosshair cvars (build 2000922, unchanged through 2000955), in export order
 export const CURRENT_CVARS = [
   'cl_crosshairstyle', 'cl_crosshair_length', 'cl_crosshair_thickness', 'cl_crosshair_gap',
   'cl_crosshairdot', 'cl_crosshair_t', 'cl_crosshair_drawoutline',
@@ -69,10 +69,10 @@ export const CURRENT_CVARS = [
   'cl_crosshair_dynamic_spread_limit', 'cl_crosshair_sniper_width', 'cl_ironsight_usecrosshaircolor',
   'cl_ironsight_dot_scale', 'cl_crosshair_screen_height',
 ];
-// Crosshair cvars the converter doesn't write, with CS2's default and range (build 2000930 dump). A paste sets
+// Crosshair cvars the converter doesn't write, with CS2's default and range (build 2000955 dump). A paste sets
 // every one that shapes its crosshair, so nothing of the visitor's own crosshair carries over, as a crosshair
 // share paste does. Which style uses which, from the game's crosshair settings menu (settingsmenu_crosshair.js,
-// 2000930): the classic split sliders for style 2, the split ratio also as style 9's quadrant size, the spread
+// 2000955): the classic split sliders for style 2, the split ratio also as style 9's quadrant size, the spread
 // limit for the dynamic styles 0, 1 and 7; the iron-sight dot for every style.
 const EXTRA = {
   cl_crosshair_dynamic_splitdist: [3, 0, 127],
@@ -89,7 +89,7 @@ const STYLES_OF = {
   cl_crosshair_dynamic_spread_limit: [0, 1, 7],
 };
 const appliesTo = (name, style) => !STYLES_OF[name] || STYLES_OF[name].includes(style);
-// CS2's defaults (2000930) for the core cvars a new-format listing may leave out
+// CS2's defaults (2000955) for the core cvars a new-format listing may leave out
 const CORE_DEFAULTS = [
   ['cl_crosshairstyle', 7], ['cl_crosshair_length', 8], ['cl_crosshair_thickness', 2], ['cl_crosshair_gap', 4],
   ['cl_crosshairdot', 0], ['cl_crosshair_t', 0], ['cl_crosshair_drawoutline', 1],

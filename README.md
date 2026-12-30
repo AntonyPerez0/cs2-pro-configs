@@ -108,7 +108,8 @@ something). `--limit` runs skip both checks and delete nothing.
 The conversion uses a pinned copy of the community converter
 [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company)
 (v0.19.1, model `community-static-v11`, CS2 build 2000922, crosshair cvars unchanged
-through 2000930), vendored under `scraper/vendor/`:
+through 2000955), vendored under `scraper/vendor/` (the upstream repository was archived
+on 7 December 2026):
 
 - **Resolution:** each pro is converted at their own resolution, and
   `cl_crosshair_screen_height` is set to it, so the crosshair keeps the pixels the

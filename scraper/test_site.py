@@ -39,7 +39,7 @@ def check(name, got, want):
         FAILS.append(f"{name}: got {got!r}, want {want!r}")
 
 
-# crosshair cvars of the current game (build 2000922, unchanged through 2000930);
+# crosshair cvars of the current game (build 2000922, unchanged through 2000955);
 # mirrors CURRENT_CVARS in crosshair.mjs
 CURRENT_XHAIR = set(re.findall(r"'(cl_(?:crosshair|ironsight)\w*)'", re.search(
     r"CURRENT_CVARS = \[(.*?)\];", (HERE / "crosshair.mjs").read_text(), re.S).group(1)))
@@ -68,6 +68,29 @@ vendored = (HERE / "vendor" / "small-indie-crosshair-company" / "VENDORED.md").r
 check("pinned reference commit matches the vendored copy", xh["reference"]["commit"] in vendored, True)
 check("only current crosshair cvars",
       sorted({c.split(" ")[0] for p in P.values() for c in p.get("commands", [])} - CURRENT_XHAIR), [])
+
+# ---- the convar list is as new as the texts say, and its crosshair convars are still the converter's ----
+dump = json.loads((HERE / "cs2_convars.json").read_text())
+named = [int(b) for b in re.findall(r"\b2000\d{3}\b", (ROOT / "README.md").read_text(encoding="utf-8"))]
+check(f"cs2_convars.json (build {dump['build']}) is not older than the newest build README names ({max(named)})",
+      int(dump["build"]) >= max(named), True)
+# [min, max] in build 2000922, the converter's. If a new dump differs, the "unchanged through" texts are wrong.
+RGBA, ANY = [0, 255], [None, None]
+check("crosshair convars have the ranges of the converter's build",
+      {n: CS2_CONVARS.get(n) for n in CURRENT_XHAIR}, {
+          "cl_crosshairstyle": [0, 9], "cl_crosshair_length": [0, 255], "cl_crosshair_thickness": [0, 32],
+          "cl_crosshair_gap": [-3840, 3840], "cl_crosshairdot": ANY, "cl_crosshair_t": ANY,
+          "cl_crosshair_drawoutline": [0, 2], "cl_crosshair_recoil": ANY,
+          **{f"cl_crosshair{part}_{c}": RGBA for part in ("outline", "color") for c in "rgba"},
+          "cl_crosshair_dynamic_splitdist": [0, 127], "cl_crosshair_dynamic_splitalpha_innermod": [0, 1],
+          "cl_crosshair_dynamic_splitalpha_outermod": [0.3, 1], "cl_crosshair_dynamic_maxdist_splitratio": [0, 1],
+          "cl_crosshair_dynamic_spread_limit": [0, 255], "cl_crosshair_sniper_width": ANY,
+          "cl_ironsight_usecrosshaircolor": ANY, "cl_ironsight_dot_scale": [0.1, 2],
+          "cl_crosshair_screen_height": [240, None]})
+check("converted pages name the converter's build and the convar list's",
+      [s for s in converted if f"CS2 build {xh['reference']['build']}, crosshair settings unchanged through {dump['build']})"
+       not in (ROOT / "p" / s / "index.html").read_text(encoding="utf-8")][:5], [])
+
 bad_height = []
 for slug in converted:
     rec = records[slug]

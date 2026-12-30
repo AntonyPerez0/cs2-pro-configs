@@ -648,7 +648,8 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
     history = (f' — see their <a href="{esc(history_url(rec))}" '
                f'target="_blank" rel="noopener">crosshair history</a>' if rec.get("steamid64") else "")
     ref_link = (f'<a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> '
-                f'v{esc(reference["version"])}, model {esc(reference["model"])}, CS2 build {esc(reference["build"])}')
+                f'v{esc(reference["version"])}, model {esc(reference["model"])}, CS2 build {esc(reference["build"])}, '
+                f'crosshair settings unchanged through {esc(_CS2["build"])}')
     cmds = crosshair_commands(xp)
     if not cmds:
         why = " ".join((xp or {}).get("blockers") or []) or (xp or {}).get("error") or "no data"
