@@ -772,7 +772,7 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
     if rec.get("steamid64"):
         links.append(f'<a href="https://steamcommunity.com/profiles/{esc(rec["steamid64"])}" target="_blank" rel="noopener">Steam profile</a>')
     if not match_only:
-        links.append(f'<a href="https://settings.gg/players/{esc(slug)}" target="_blank" rel="noopener">settings.gg</a>')
+        links.append(f'<a href="https://settings.gg/players/{esc(rec.get("source_slug", slug))}" target="_blank" rel="noopener">settings.gg</a>')
     if rec.get("steamid64"):
         links.append(f'<a href="{esc(history_url(rec))}" target="_blank" rel="noopener">crosshair history</a>')
     for key, cid, stood in classic_entries:

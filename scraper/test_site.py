@@ -24,7 +24,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from sitegen import (CS2_CONVARS, LINE_LIMIT, adaptation_notes, chunk, console_line, console_parts,  # noqa: E402
                      crosshair_section_html, full_commands, full_config_html, hltv_sections_html, json_script,
-                     launch_filter, launch_section_html, player_cfg, ranked_slug, res_key, safe_value, section_commands, xhair_chunks)
+                     launch_filter, launch_section_html, player_cfg, player_page, ranked_slug, res_key, safe_value, section_commands, with_photo, xhair_chunks)
 import scrape  # noqa: E402
 from scrape import KEY_RE, demojibake, image_ext  # noqa: E402
 
@@ -157,8 +157,16 @@ for slug, rec in records.items():
 check("every copy button on every page fits one console line", sorted(set(page_bad))[:5], [])
 check("downloadable .cfg is the converted config and names its exec command", cfg_bad[:5], [])
 
+def sample_slug(players):
+    """A player whose crosshair section can be built: not everybody has a crosshair."""
+    return next(s for s, p in players.items() if p.get("native"))
+
+
+check("the sample player has a crosshair, even when the first one has none",
+      sample_slug({"none": {"kind": "none"}, "has": {"native": True}}), "has")
+
 # a crosshair longer than one console line gets one copy button per piece
-some = next(iter(records))
+some = sample_slug({s: P[s] for s in records})
 long_xp = {**P[some], "kind": "converted", "commands": [f"cl_crosshair_dynamic_splitdist {i:020d}" for i in range(20)]}
 section = crosshair_section_html(records[some], long_xp, xh["reference"])
 copies = [html.unescape(v) for v in re.findall(r'data-copy="([^"]*)"', section)]
@@ -253,6 +261,22 @@ check("names are not mis-decoded UTF-8 (\"NovÃ½\")",
       [p["slug"] for p in index["players"] for k in ("nick", "real_name") if p.get(k) and demojibake(p[k]) != p[k]][:5], [])
 check("demojibake keeps real Latin-1 text", [demojibake("Tim Ångström"), demojibake("NovÃ½")], ["Tim Ångström", "Nový"])
 
+def note_spare_photos(free_photos, players):
+    """settings.gg can add an avatar for a pro with a free photo, any week. Their own avatar is
+    shown then (with_photo), so the spare photo is only worth a note."""
+    for p in players:
+        if p["slug"] in free_photos and p.get("avatar"):
+            print(f"note: {p['slug']} has a settings.gg avatar now; their data/photos.json entry is unused")
+
+
+fails, out = len(FAILS), io.StringIO()
+with contextlib.redirect_stdout(out):
+    note_spare_photos({"a": {}, "b": {}}, [{"slug": "a", "avatar": "data/avatars/a.webp"}, {"slug": "b", "avatar": None}])
+check("a settings.gg avatar for a pro with a free photo is a note, and theirs is shown",
+      (len(FAILS) - fails, "note: a has" in out.getvalue(), "note: b" in out.getvalue(),
+       with_photo({"slug": "a", "avatar": "own"}, {"a": {"src": "data/avatars/sized.json"}})["avatar"]),
+      (0, True, False, "own"))
+
 # ---- classic section (top 10 of 2011-2015 and lineups), when present ----
 classic_path = ROOT / "data" / "classic.json"
 if classic_path.exists():
@@ -333,8 +357,7 @@ if classic_path.exists():
             bad_photo.append(f"{tag}: licence link")
         if not ph.get("author") or (ph.get("date") and not re.match(r"^\d{4}", str(ph["date"]))):
             bad_photo.append(f"{tag}: author/date")
-    check("free photos (current pros without an avatar) don't shadow a settings.gg avatar",
-          [s for s in free_photos if any(q["slug"] == s and q.get("avatar") for q in json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))["players"])], [])
+    note_spare_photos(free_photos, index["players"])
     check("photos are free, credited and present", bad_photo[:5], [])
     pastes = [c for k, x in XC.items() for c in x.get("commands", [])]
     check("classic: only current crosshair cvars", sorted({c.split(" ")[0] for c in pastes} - CURRENT_XHAIR), [])
@@ -445,9 +468,14 @@ def match_row(code, ms, match_id="2400792", faceit=None):
 NEW_CODE, OLD_CODE = "CSGNEeqn4GjWExbuYBxJPx5DsYYqONGV7S3jWGvCB6zeGG", "CSGO-b57wT-uvT3A-LJdaE-uSduy-f8KvM"
 NEWEST = {"code": NEW_CODE, "time": "2026-12-11T15:04:04Z", "match_id": "2400792"}
 LAST = {"code": OLD_CODE, "time": "2026-01-02T03:04:05Z", "match_id": "1"}
-cfg_zip = io.BytesIO()
-with zipfile.ZipFile(cfg_zip, "w") as z:
-    z.writestr("autoexec.cfg", '"sensitivity" "1.5"\n')
+def zipped(cfg):
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        z.writestr("autoexec.cfg", cfg)
+    return b.getvalue()
+
+
+cfg_zip = io.BytesIO(zipped('"sensitivity" "1.5"\n'))
 
 
 class Reply:
@@ -457,11 +485,16 @@ class Reply:
         self.text, self.status_code, self.content = text, status, content
 
 
-def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_count=None):
+def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_count=None, files=None,
+                args=(), profiles=None, configs=None, avatars=None, left=None):
     """scrape.py's main() for the players in `pages` (their procrosshairs.com reply or exception), with
     `last` as last week's match crosshairs, `match_only` as MATCH_ONLY and `prev_count` as last week's
-    player count. settings.gg lists every page whose slug isn't a match-only one's. Returns (written records, output, match page requests,
+    player count. settings.gg lists every page whose slug isn't a match-only one's. `files` (path: text or
+    bytes) exist before the run, and `left` (a dict) gets every file there afterwards. `profiles` and
+    `configs` replace a player's profile HTML and autoexec.cfg, `avatars` maps a slug to (avatar URL, image
+    bytes, or None when the download fails). Returns (written records, output, match page requests,
     settings.gg requests)."""
+    profiles, configs, avatars = profiles or {}, configs or {}, avatars or {}
     asked, settings_asked = [], []
     unlisted = {p["slug"] for p in match_only}
 
@@ -474,14 +507,21 @@ def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_co
                 if isinstance(reply, Exception):
                     raise reply
                 return reply
+            if url.startswith("https://img.test/"):
+                image = next(b for u, b in avatars.values() if u == url)
+                return Reply(status=404) if image is None else Reply(content=image)
             slug = path.split("/")[-1]
             settings_asked.append((path, timeout))
             if path == "players":
-                return Reply("".join(f'<a href="/players/{s}"><h2>{s}</h2></a>' for s in pages if s not in unlisted))
+                return Reply("".join(
+                    f'<a href="/players/{s}"><h2>{s}</h2>' + (f'<img src="{avatars[s][0]}">' if s in avatars else "") + "</a>"
+                    for s in pages if s not in unlisted))
             if slug in settings_down:
                 return Reply(status=500)
             if path.startswith("api/download/"):
-                return Reply(content=cfg_zip.getvalue())
+                return Reply(content=zipped(configs[slug]) if slug in configs else cfg_zip.getvalue())
+            if slug in profiles:
+                return Reply(profiles[slug])
             return Reply(f'<h1>{slug}</h1><a href="https://procrosshairs.com/player/76{list(pages).index(slug)}/{slug}">x</a>')
 
     class Clock:
@@ -500,6 +540,9 @@ def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_co
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "data" / "players").mkdir(parents=True)
+        for path, content in (files or {}).items():
+            (root / path).parent.mkdir(parents=True, exist_ok=True)
+            (root / path).write_bytes(content if isinstance(content, bytes) else content.encode())
         for slug, m in last.items():
             (root / "data" / "players" / f"{slug}.json").write_text(json.dumps(
                 {"slug": slug, "nick": "last week", "steamid64": f"76{list(pages).index(slug)}", "convars": {}, "match_crosshair": m}))
@@ -508,7 +551,7 @@ def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_co
         try:
             scrape.MATCH_ONLY = list(match_only)
             scrape.ROOT, scrape.get_session, scrape.time, scrape.MATCH_BUDGET = root, Session, Clock(), budget
-            sys.argv = ["scrape.py", "--workers", "1"]
+            sys.argv = ["scrape.py", "--workers", "1", *args]
             with contextlib.redirect_stdout(out):
                 try:
                     scrape.main()
@@ -519,6 +562,8 @@ def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_co
             sys.argv = argv
             for k, v in saved.items():
                 setattr(scrape, k, v)
+        if left is not None:
+            left.update({f.relative_to(root).as_posix(): f.read_bytes() for f in root.rglob("*") if f.is_file()})
         written = {f.stem: json.loads(f.read_text()) for f in (root / "data" / "players").glob("*.json")}
         if "exit" not in out.getvalue():
             index = json.loads((root / "data" / "index.json").read_text())
@@ -579,7 +624,7 @@ check("scraper: a match-only player keeps the last known match crosshair",
       run_scraper({"niko": broken["down"], "good": good}, {"niko": LAST}, match_only=[NIKO])[0]["niko"]["match_crosshair"], LAST)
 # listed by settings.gg after all: under another slug (the fake profile's steamid64 is 760), or the same one
 check("scraper: settings.gg's profile wins over the curated entry, by steamid64",
-      list(run_scraper({"kovac": good, "niko": good}, {}, match_only=[{**NIKO, "steamid64": "760"}])[0]), ["kovac"])
+      list(run_scraper({"kovac": good, "niko": good}, {}, match_only=[{**NIKO, "steamid64": "760"}])[0]), ["niko"])
 real_list = scrape.get_player_list
 try:
     scrape.get_player_list = lambda: [{"slug": "niko", "nick": "NiKo", "avatar_url": None}]
@@ -590,11 +635,121 @@ finally:
 check("scraper: ...and by slug", (list(written), written["niko"].get("match_only"), written["niko"]["convars"]),
       (["niko"], None, {"sensitivity": "1.5"}))
 check("scraper: ...even when that profile can't be read: he isn't published as match-only", unread, {})
-# last week 11 players, 10 of them from settings.gg: 8 is 80% of those, 7 isn't
-for listed, stops in ((8, False), (7, True)):
+# last week 11 players, 10 of them from settings.gg: 9 is 90% of those, 8 isn't
+for listed, stops in ((9, False), (8, True)):
     out = run_scraper({**{f"p{i}": good for i in range(listed)}, "niko": good}, {}, match_only=[NIKO], prev_count=11)[1]
     check(f"scraper: {listed} players listed after 10 last run {'stops' if stops else 'goes on'}",
           ("aborting" in out, "exit 1" in out), (stops, stops))
+
+# ---- a full run deletes the files of players settings.gg no longer lists ----
+def player_files(slug):
+    return [f"p/{slug}/index.html", f"cfg/{slug}.cfg", f"cfg/raw/{slug}.cfg", f"data/players/{slug}.json",
+            f"data/avatars/{slug}.webp", f"data/avatars/{slug}.png", f"data/avatars/{slug}.jpg"]
+
+
+KEPT = ["data/avatars/free/left.webp", "data/avatars/classic/left.webp", "data/avatars/sized.json", "cfg/classic/left.cfg"]
+there = {f: "{}" for s in ("left", "stays", "down", "niko") for f in player_files(s)} | dict.fromkeys(KEPT, "{}")
+pages = {"stays": good, "down": good}
+left = {}
+out = run_scraper(pages, {}, files=there, left=left, settings_down=("down",), match_only=[NIKO])[1]
+check("scraper: a player who left loses every file, and is named in the log",
+      ([f for f in player_files("left") if f in left], "removed players no longer listed: left\n" in out), ([], True))
+check("scraper: ...a failed profile, a curated player and the free and classic photos are kept",
+      [f for f in [*player_files("down"), *player_files("niko"), *KEPT] if f not in left], [])
+left = {}
+run_scraper(pages, {}, files=there, left=left, args=("--limit", "1"))
+check("scraper: --limit deletes nothing", [f for f in there if f not in left], [])
+left = {}
+out = run_scraper({"stays": good}, {}, files=there, left=left, prev_count=10)[1]
+check("scraper: a run that stops deletes nothing", ("exit 1" in out, [f for f in there if f not in left]), (True, []))
+
+# ---- a curated player settings.gg lists under another slug keeps their page ----
+CURATED = {**NIKO, "steamid64": "760"}  # the fake profile's
+left = {}
+written = run_scraper({"kovac": good, "niko": good}, {}, match_only=[CURATED], left=left,
+                      files={f: "{}" for f in player_files("niko")})[0]
+check("scraper: ...with settings.gg's settings, remembering its slug there",
+      (written["niko"]["source_slug"], written["niko"]["convars"], "cfg/raw/niko.cfg" in left, "p/niko/index.html" in left),
+      ("kovac", {"sensitivity": "1.5"}, True, True))
+others = [f"o{i}" for i in range(8)]
+again = run_scraper({"kovac": good, "niko": good, **dict.fromkeys(others, good)}, {}, match_only=[CURATED],
+                    settings_down=("kovac",), files={"data/players/niko.json": json.dumps(written["niko"])})[0]
+check("scraper: ...and keeps them when that profile can't be read",
+      (list(again), again["niko"].get("source_slug"), again["niko"].get("convars")),
+      (["niko", *others], "kovac", {"sensitivity": "1.5"}))
+slug = next(s for s, r in records.items() if not r.get("match_only"))
+page = player_page({**records[slug], "source_slug": "other-slug"}, P[slug], xh["reference"])
+check("...and their page links to their settings.gg profile", 'href="https://settings.gg/players/other-slug"' in page, True)
+
+
+# ---- a field that goes missing stops the run before anything is written ----
+def profile(i, without=None):
+    tables = "".join(
+        f"<table><caption>{caption}</caption>"
+        + "".join(f"<tr><td>{'Renamed' if without == k else k}</td><td>{v}</td></tr>" for k, v in rows.items()) + "</table>"
+        for caption, rows in (("Mouse", {"DPI": "400", "Mouse Sensitivity": "2"}), ("Video Settings", {"Resolution": "1280x960"})))
+    steam = "" if without == "steamid64" else f'<a href="https://procrosshairs.com/player/76{i}/x">x</a>'
+    return f"<h1>p{i}</h1>{steam}{tables}"
+
+
+ten = {f"p{i}": good for i in range(10)}
+XHAIR_CFG = '"cl_crosshairsize" "2"\n'
+full = run_scraper(ten, {}, profiles={f"p{i}": profile(i) for i in range(10)}, configs=dict.fromkeys(ten, XHAIR_CFG))[0]
+previous = {f"data/players/{s}.json": json.dumps(r) for s, r in full.items()}
+# a curated player has none of these fields and doesn't count
+previous["data/players/niko.json"] = json.dumps({**NIKO, "match_only": True})
+
+
+def run_without(field, n, **kw):
+    left = {}
+    out = run_scraper(ten, {}, files=previous, left=left, match_only=[NIKO],
+                      profiles={f"p{i}": profile(i, field if i < n else None) for i in range(10)},
+                      configs={f"p{i}": '"sensitivity" "1"\n' if field == "crosshair" and i < n else XHAIR_CFG
+                               for i in range(10)}, **kw)[1]
+    return out, all(left.get(f) == v.encode() for f, v in previous.items()) and "data/index.json" not in left
+
+
+for field, name in (("DPI", "DPI"), ("Mouse Sensitivity", "sensitivity"), ("Resolution", "resolution"),
+                    ("steamid64", "steamid64"), ("crosshair", "crosshair convars")):
+    out, untouched = run_without(field, 2)
+    check(f"scraper: {name} missing for 2 of 10 players stops the run, nothing written",
+          (f"fields went missing - aborting: {name}: 8 players, 10 last run\n" in out, "exit 1" in out, untouched),
+          (True, True, True))
+    check(f"scraper: {name} missing for 1 of 10 goes on", "exit" in run_without(field, 1)[0], False)
+check("scraper: --limit compares no fields", "aborting" in run_without("DPI", 10, args=("--limit", "10"))[0], False)
+
+written = run_scraper({"a": good, "b": good}, {"a": LAST}, configs={"a": "// empty\n", "b": "// empty\n"})[0]
+check("scraper: a config without convars keeps last week's record, and adds no new player",
+      (list(written), written["a"]["nick"]), (["a"], "last week"))
+
+# ---- a changed avatar is downloaded again ----
+WEBP, PNG = b"RIFF\x00\x00\x00\x00WEBPVP8 new", b"\x89PNG\r\n\x1a\nnew"
+OLD_URL, NEW_URL = "https://img.test/old", "https://img.test/new"
+
+
+def avatar_run(url, image, old_url=OLD_URL, listed=True):
+    left = {}
+    record = {"slug": "a", "nick": "a", "steamid64": "760", "convars": {}, "avatar_url": old_url}
+    written = run_scraper({"a": good}, {}, left=left, avatars={"a": (url, image)} if listed else {},
+                          files={"data/players/a.json": json.dumps(record), "data/avatars/a.webp": b"old"})[0]["a"]
+    images = {f.rsplit("/", 1)[1]: b for f, b in left.items() if f.startswith("data/avatars/")}
+    return images, written.get("avatar"), written["avatar_url"]
+
+
+check("scraper: a new avatar URL replaces the file", avatar_run(NEW_URL, WEBP),
+      ({"a.webp": WEBP}, "data/avatars/a.webp", NEW_URL))
+check("scraper: ...and removes the old one when the type changed", avatar_run(NEW_URL, PNG),
+      ({"a.png": PNG}, "data/avatars/a.png", NEW_URL))
+for why, image in (("fails", None), ("isn't an image", b"<html>")):
+    check(f"scraper: a download that {why} keeps the old file and URL", avatar_run(NEW_URL, image),
+          ({"a.webp": b"old"}, "data/avatars/a.webp", OLD_URL))
+check("scraper: the same URL isn't downloaded again", avatar_run(OLD_URL, WEBP)[0], {"a.webp": b"old"})
+check("scraper: no URL keeps the file", avatar_run(None, None, listed=False),
+      ({"a.webp": b"old"}, "data/avatars/a.webp", None))
+left = {}
+written = run_scraper({"a": good}, {}, avatars={"a": (NEW_URL, PNG)}, left=left)[0]
+check("scraper: a new player's avatar is downloaded", (written["a"]["avatar"], left.get("data/avatars/a.png")),
+      ("data/avatars/a.png", PNG))
 
 known = {r.get("steamid64") for r in records.values()}
 check("every match-only player is in the data", [p["slug"] for p in scrape.MATCH_ONLY

@@ -84,7 +84,17 @@ Each page shows one crosshair and says where it comes from, in this order:
 If a procrosshairs.com page fails or its format changes, the last known match crosshair
 stays and the log says so. Pros settings.gg has no profile for (NiKo) are listed by hand in
 `MATCH_ONLY` in `scrape.py`: their page has the match crosshair and says that our sources publish no
-other current settings. The weekly run spends about 2 minutes at most on these pages.
+other current settings. If settings.gg lists one of them, its profile is used on the same page, whatever
+slug it has there. The weekly run spends about 2 minutes at most on these pages.
+
+## The weekly refresh
+
+A player settings.gg no longer lists loses their page, `.cfg` files, record and avatar (curated
+players never do). A player whose profile can't be read, or whose config holds no settings, keeps
+last week's record. An avatar is downloaded again when its URL changes. The run stops, and nothing is
+committed, when the player list shrinks by more than 10%, or when over 10% fewer players than last run
+have a DPI, sensitivity, resolution, SteamID or crosshair setting (settings.gg renamed or dropped
+something). `--limit` runs skip both checks and delete nothing.
 
 The conversion uses a pinned copy of the community converter
 [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company)
