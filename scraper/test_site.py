@@ -943,6 +943,12 @@ check("the front page has a top 10 for the /#top10-title links", front.count('id
 check("the weekly job does not write the ranking",
       ((HERE / "top10.py").exists(),
        "top10.py" in (ROOT / ".github" / "workflows" / "update-data.yml").read_text()), (False, False))
+uses = re.findall(r"^[ \t-]*uses:[ \t]*[\"']?([^\s#\"']+)",
+                  (ROOT / ".github" / "workflows" / "update-data.yml").read_text(), re.M)
+# v7 runs on node24; GitHub flags older majors that run on Node 20
+check("the weekly job pins every action to major 7 or newer",
+      (bool(uses), [u for u in uses if not ((m := re.search(r"@v(\d+)(?:\.\d+)*$", u)) and int(m[1]) >= 7)]),
+      (True, []))
 
 
 def made_up(*ranks):
