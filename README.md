@@ -44,7 +44,7 @@ https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 - Search and sort across 621 pro players
 - **HLTV ranking** on the front page, official places only: the countdown of the Top 20 of 2026 above the Top 10 of 2025, each player linked to their config ([how to add a place](#hltv-ranking))
 - **Classic configs** (`/classic/`): the top 10 players of each year from 2011 to 2015, plus Cloud9 and iBUYPOWER as they were in January 2015, with their dated CS:GO settings converted for CS2 and period photos (see below)
-- **Your-DPI sensitivity matcher**: enter your mouse DPI once, get the in-game sensitivity that matches each pro's speed (eDPI match), or copy the config part with the sensitivity rewritten for your DPI
+- **Your-DPI sensitivity matcher**: enter your mouse DPI once, get the in-game sensitivity that matches each pro's speed (cm/360, allowing for a pro's own `m_yaw`), or copy the config part with the sensitivity rewritten for your DPI (that part keeps their `m_yaw`)
 - The crosshair from each pro's newest match where it has a code of the current CS2 crosshair system, with its date; otherwise the one settings.gg lists, converted when it is from before the update. With a pixel preview (inline SVG, works without JavaScript)
 - Per-category copy blocks (crosshair, sensitivity, viewmodel, radar, HUD, other)
 - Launch options as each pro lists them; the copy button leaves out the ones that block VAC servers or turn Trusted mode off, personal ones (language, config files, network ports, refresh rate) and `+` settings CS2 doesn't have

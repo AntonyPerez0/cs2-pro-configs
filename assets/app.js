@@ -77,23 +77,28 @@ function getUserDpi() {
   return Number.isFinite(v) && v >= 50 ? v : null;
 }
 
-/* cm per 360° for an eDPI in CS2: 2.54*360 / (0.022 * eDPI) = 41563.6 / eDPI */
-function cmPer360(edpi) {
-  return 41563.6 / edpi;
+/* CS2's m_yaw unless a config changes it: degrees turned per mouse count at sensitivity 1 */
+const DEFAULT_YAW = 0.022;
+
+/* cm per 360° turn: 2.54 cm per inch * 360 / (m_yaw * eDPI) */
+function cmPer360(edpi, yaw) {
+  return 914.4 / (yaw * edpi);
 }
 
 /* the pro's effective sensitivity (or null if their page lacks DPI/sens) */
-function proEdpi(dpi, sens) {
+function proEdpi(dpi, sens, mYaw) {
   const dpiPro = parseInt(String(dpi || "").replace(/[^\d]/g, ""), 10);
   const sensPro = parseFloat(sens);
   if (!Number.isFinite(dpiPro) || dpiPro <= 0 || !Number.isFinite(sensPro) || sensPro <= 0) return null;
   const edpi = dpiPro * sensPro;
-  return { edpi, cm: cmPer360(edpi) };
+  const yaw = parseFloat(mYaw) > 0 ? parseFloat(mYaw) : DEFAULT_YAW;
+  return { edpi, yaw, cm: cmPer360(edpi, yaw) };
 }
 
-function sensForDpi(base, yourDpi) {
+/* the sensitivity that turns like the pro on your DPI, for the m_yaw you will play with */
+function sensForDpi(base, yourDpi, yourYaw = DEFAULT_YAW) {
   if (!base || !Number.isFinite(yourDpi) || yourDpi < 50) return null;
-  return parseFloat((base.edpi / yourDpi).toFixed(4));
+  return parseFloat((base.edpi * (base.yaw / yourYaw) / yourDpi).toFixed(4));
 }
 
 /* ---------------- index page: DOM filter over prerendered cards ---------------- */
@@ -189,8 +194,8 @@ function runPlayerStatic() {
   }
   /* a classic config may not document the pro's DPI: then dpi_assumed (from
      another source, shown on the page) stands in, and the visitor can change it */
-  const assumed = !proEdpi(data.dpi, data.sens) && data.dpi_assumed ? String(data.dpi_assumed) : null;
-  let base = proEdpi(assumed || data.dpi, data.sens);
+  const assumed = !proEdpi(data.dpi, data.sens, data.m_yaw) && data.dpi_assumed ? String(data.dpi_assumed) : null;
+  let base = proEdpi(assumed || data.dpi, data.sens, data.m_yaw);
   if (!base) return;
 
   /* "Copy part N at my DPI" button next to the full-config part that holds
@@ -209,7 +214,8 @@ function runPlayerStatic() {
     mySlot.appendChild(btnMy);
     refreshAdjusted = () => {
       const dpi = getUserDpi();
-      const sens = sensForDpi(base, dpi);
+      // this part comes with the pro's own m_yaw
+      const sens = sensForDpi(base, dpi, base && base.yaw);
       if (sens !== null) {
         btnMy.dataset.copy = parts[sensPart]
           .map((c) => (c.startsWith("sensitivity ") ? `sensitivity ${sens}` : c))
@@ -253,7 +259,12 @@ function runPlayerStatic() {
       note.textContent = "Enter their DPI (50 or more) to match their sensitivity.";
       return;
     }
-    note.innerHTML = `Matching keeps the same <b>eDPI</b> (${Math.round(base.edpi)}) — that's <b>${base.cm.toFixed(1)} cm</b> per 360° turn at any DPI. Enter your DPI and use this sensitivity instead of theirs${sensPart >= 0 ? ` (or use <b>Copy ${partName} at my DPI</b> in the Full config above, which rewrites the <code>sensitivity</code> command for you)` : ""}.`;
+    const ownYaw = base.yaw !== DEFAULT_YAW;
+    const kept = ownYaw ? "turn distance" : `<b>eDPI</b> (${Math.round(base.edpi)})`;
+    note.innerHTML = `Matching keeps the same ${kept} — that's <b>${base.cm.toFixed(1)} cm</b> per 360° turn at any DPI. Enter your DPI and use this sensitivity instead of theirs${sensPart >= 0 ? ` (or use <b>Copy ${partName} at my DPI</b> in the Full config above, which rewrites the <code>sensitivity</code> command for you)` : ""}.`;
+    if (ownYaw) {
+      note.innerHTML += ` They use <code>m_yaw ${base.yaw}</code>: the sensitivity here is converted for the default ${DEFAULT_YAW}${sensPart >= 0 ? ", while the Full config sets theirs and so keeps it unconverted" : ""}.`;
+    }
   };
   const saved = getUserDpi();
   if (saved) input.value = saved;
@@ -278,7 +289,7 @@ function runPlayerStatic() {
       // a partial or invalid value ("8", "1.5", empty) turns matching off
       // rather than computing from it
       const v = theirs.valueAsNumber;
-      base = Number.isFinite(v) && v >= 50 ? proEdpi(String(Math.round(v)), data.sens) : null;
+      base = Number.isFinite(v) && v >= 50 ? proEdpi(String(Math.round(v)), data.sens, data.m_yaw) : null;
       renderNote();
       update();
     });

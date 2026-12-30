@@ -24,7 +24,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from sitegen import (CS2_CONVARS, LINE_LIMIT, adaptation_notes, chunk, console_line, console_parts,  # noqa: E402
                      crosshair_section_html, full_commands, full_config_html, hltv_sections_html, json_script,
-                     launch_filter, launch_section_html, player_cfg, player_page, ranked_slug, res_key, safe_value, section_commands, with_photo, xhair_chunks)
+                     category_sections_html, classic_page, launch_filter, launch_section_html, player_cfg, player_page, ranked_slug, res_key, safe_value, section_commands, with_photo, xhair_chunks)
 import scrape  # noqa: E402
 from scrape import KEY_RE, demojibake, image_ext  # noqa: E402
 
@@ -372,6 +372,25 @@ for f in list((ROOT / "p").glob("*/index.html")) + list((ROOT / "classic").glob(
     if pd.get("sens") and 'id="dpi-slot"' not in f.read_text(encoding="utf-8"):
         no_matcher.append(str(f.parent.relative_to(ROOT)) + " (no slot)")
 check("every profile with a sensitivity has the DPI matcher", no_matcher[:5], [])
+
+# ---- eDPI is rounded as app.js rounds it, everywhere it is calculated or stored ----
+check("eDPI: rounded to the nearest, halves up, not cut off",
+      [scrape.round_edpi("400", "2.3"), scrape.round_edpi(400, "2.29"), scrape.round_edpi("5", "0.5")], [920, 916, 3])
+made = {"slug": "made", "nick": "Made", "tables": {"Mouse": {"DPI": "400", "Mouse Sensitivity": "2.3"}},
+        "convars": {"sensitivity": "2.3", "m_yaw": "0.0165"}}
+check("eDPI: the scraper stores it rounded, and nothing without a DPI", [scrape.edpi(made), scrape.edpi({})], [920, None])
+check("eDPI: stored for every player within 0.5 of DPI x sensitivity",
+      [p["slug"] for p in index["players"] if p["edpi"] is not None
+       and abs(p["edpi"] - float(p["dpi"]) * float(p["sens"])) > 0.5][:5], [])
+made_classic = {"id": "made", "nick": "Made", "rank": 1, "config": {"mouse": {"DPI": "400"}}}
+pages = {"mouse note": category_sections_html(made),
+         "player page": player_page(made, {}, xh["reference"]),
+         "classic page": classic_page({"year": 2011, "short": "HLTV 2011", "ranking": "HLTV", "players": [made_classic]},
+                                      made_classic, made, {}, xh["reference"], {})}
+check("eDPI: pages show it rounded", [k for k, v in pages.items() if "920" not in v or "919" in v], [])
+check("the DPI matcher is told the pro's m_yaw",
+      [json.loads(re.search(r'id="player-data">(.*?)</script>', pages[k], re.S).group(1))["m_yaw"]
+       for k in ("player page", "classic page")], ["0.0165"] * 2)
 
 # ---- every page loads the current app.js / style.css (hash-versioned URLs, so no cached old copy) ----
 want = {n: hashlib.sha256((ROOT / "assets" / n).read_bytes()).hexdigest()[:10] for n in ("app.js", "style.css")}

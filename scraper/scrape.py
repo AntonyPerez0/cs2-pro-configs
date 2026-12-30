@@ -18,6 +18,7 @@ Usage:
 import argparse
 import io
 import json
+import math
 import random
 import re
 import shutil
@@ -424,12 +425,18 @@ def add_match_crosshairs(results: list, workers: int):
         print(f"        {e}")
 
 
+def round_edpi(dpi, sens) -> int:
+    """DPI x sensitivity, rounded as app.js's Math.round does. Cutting it off instead shows
+    400 x 2.3 (919.999... as a float) as 919."""
+    return math.floor(float(dpi) * float(sens) + 0.5)
+
+
 def edpi(rec: dict):
     mouse = rec.get("tables", {}).get("Mouse", {})
     dpi = mouse.get("DPI")
     sens = mouse.get("Mouse Sensitivity")
     try:
-        return int(float(dpi) * float(sens))
+        return round_edpi(dpi, sens)
     except (TypeError, ValueError):
         return None
 

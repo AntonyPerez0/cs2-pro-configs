@@ -99,13 +99,14 @@ async function copies(path, commands) {
 
 async function dpi() {
   const page = await open('/p/donk/');
-  const { tables: { Mouse } } = json('data/players/donk.json');
-  const want = parseFloat((parseInt(Mouse.DPI, 10) * parseFloat(Mouse['Mouse Sensitivity']) / 1600).toFixed(4));
+  const { tables: { Mouse }, convars } = json('data/players/donk.json');
+  const own = parseInt(Mouse.DPI, 10) * parseFloat(Mouse['Mouse Sensitivity']) / 1600;
+  const want = parseFloat((own * (parseFloat(convars.m_yaw || '0.022') / 0.022)).toFixed(4));
   const field = page.locator('.dpi-yours');
   await field.fill('1600');
   const values = () => page.$$eval('[data-copy]', (bs) => bs.filter((b) => b.offsetParent).map((b) => b.dataset.copy));
   check('DPI matcher gives the sensitivity for my DPI', (await values()).includes(`sensitivity ${want}`));
-  check('and rewrites it in the full config', (await values()).some((c) => c.includes(';') && c.split(';').includes(`sensitivity ${want}`)));
+  check('and rewrites it in the full config', (await values()).some((c) => c.includes(';') && c.split(';').includes(`sensitivity ${parseFloat(own.toFixed(4))}`)));
   await page.goto(BASE + '/p/zywoo/');
   check('my DPI is remembered on the next player', await page.locator('.dpi-yours').inputValue(), '1600');
   await page.locator('.dpi-yours').fill('');
@@ -116,6 +117,28 @@ async function dpi() {
   check('a one-part config is not called part 1', (await page.locator('.part button:visible, .dpi-note').allInnerTexts())
     .map((t) => [/part \d/i.test(t), t.includes('config at my DPI')]), [[false, false], [false, true], [false, true]]);
   check('DPI: no errors', page.problems, []);
+  await page.context().close();
+}
+
+// made-up settings in place of a real page's, so no pro has to keep a non-default m_yaw
+async function yaw(mYaw, cm, alone) {
+  const page = await open('/404.html');
+  const data = { dpi: '400', sens: '1.6', m_yaw: mYaw, parts: [[`m_yaw ${mYaw}`, 'sensitivity 1.6']] };
+  await page.route('**/p/donk/', async (route) => {
+    const body = (await (await route.fetch()).text()).replace(/(id="player-data">).*?(<\/script>)/s,
+      (_, a, b) => a + JSON.stringify(data) + b);
+    await route.fulfill({ body, contentType: TYPES['.html'] });
+  });
+  await page.goto(`${BASE}/p/donk/`);
+  await page.locator('.dpi-yours').fill('800');
+  const note = await page.locator('.dpi-note').innerText();
+  check(`m_yaw ${mYaw}: cm/360`, note.includes(`${cm} cm`));
+  check(`m_yaw ${mYaw}: explained only when it isn't the default`, note.includes(`m_yaw ${mYaw}`), mYaw !== '0.022');
+  await page.getByRole('button', { name: /^Copy sensitivity/ }).click();
+  check(`m_yaw ${mYaw}: the sensitivity alone is for the default m_yaw`, await page.evaluate(() => navigator.clipboard.readText()), `sensitivity ${alone}`);
+  await page.getByRole('button', { name: /at my DPI/ }).click();
+  check(`m_yaw ${mYaw}: the full config keeps theirs`, await page.evaluate(() => navigator.clipboard.readText()), `m_yaw ${mYaw};sensitivity 0.8`);
+  check(`m_yaw ${mYaw}: no errors`, page.problems, []);
   await page.context().close();
 }
 
@@ -147,6 +170,8 @@ const slugs = ['donk', 'ropz', index.find((p) => converted.players[p.slug].kind 
 async function allCopies() {
   for (const s of slugs) await copies(`/p/${s}/`, converted.players[s].commands);
   await copies(`/classic/${first}/`, converted.classic[first].commands);
+  await yaw('0.0165', '86.6', '0.6');
+  await yaw('0.022', '64.9', '0.8');
 }
 await Promise.all([home(), dpi(), noScript(), allCopies(),
   eachOf(PAGES.flatMap((p) => [[p, 360], [p, 768], [p, 1360]]), layout)]);

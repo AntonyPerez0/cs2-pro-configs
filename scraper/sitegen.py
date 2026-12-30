@@ -21,6 +21,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from scrape import round_edpi
+
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://copyprosta.com"
 MATCHES = "https://procrosshairs.com"
@@ -474,7 +476,7 @@ def category_sections_html(rec) -> str:
             sens = (rec.get("convars") or {}).get("sensitivity")
             if mouse.get("DPI") and sens:
                 try:
-                    bits.append(f"eDPI {int(float(mouse['DPI']) * float(sens))}")
+                    bits.append(f"eDPI {round_edpi(mouse['DPI'], sens)}")
                 except ValueError:
                     pass
             if mouse.get("Polling rate"):
@@ -726,7 +728,7 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
     dpi = mouse.get("DPI", "")
     sens = cv.get("sensitivity", "")
     try:
-        edpi = int(float(dpi) * float(sens))
+        edpi = round_edpi(dpi, sens)
     except (TypeError, ValueError):
         edpi = None
 
@@ -750,7 +752,7 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
         desc = og_desc = f"{nick}'s CS2 crosshair from a match, as copy-paste console commands."
 
     # only what app.js's DPI matcher reads
-    embed = json_script({"dpi": dpi, "sens": sens, "parts": [cmds for _, cmds in parts]})
+    embed = json_script({"dpi": dpi, "sens": sens, "m_yaw": cv.get("m_yaw"), "parts": [cmds for _, cmds in parts]})
 
     raw_cfg = ""
     raw_path = ROOT / "cfg" / "raw" / f"{slug}.cfg"
@@ -1165,11 +1167,12 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
     dpi = mouse.get("DPI", "")
     sens = rec["convars"].get("sensitivity", "")
     try:
-        edpi = int(float(dpi) * float(sens))
+        edpi = round_edpi(dpi, sens)
     except (TypeError, ValueError):
         edpi = None
     hint = c.get("dpi_hint") if not dpi else None
-    embed = json_script({"dpi": dpi, "sens": sens, "parts": [cmds for _, cmds in parts],
+    embed = json_script({"dpi": dpi, "sens": sens, "m_yaw": rec["convars"].get("m_yaw"),
+                         "parts": [cmds for _, cmds in parts],
                          **({"dpi_assumed": hint["dpi"]} if hint else {})})
     current = players_by_slug.get(p.get("current_slug") or "")
 
