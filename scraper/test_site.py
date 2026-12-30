@@ -118,6 +118,11 @@ for slug, p in P.items():
         if rec.get("steamid64") and (f'<a href="{url}" target="_blank" rel="noopener">{says}</a>' not in page or url not in cfg):
             bad_source.append(f"{slug}: no link")
         bad_source += [f"{slug}: {u}" for u in UNTRUE if u in page]
+        # an interim code is decoded after another project's work, and has no iron-sight dot settings
+        interim = rec["match_crosshair"]["code"].startswith("CSGO-")
+        decoder = "patriqcs/cursed-crosshair-generator" if interim else "sebastianspicker/small-indie-crosshair-company"
+        if f'decoded with <a href="https://github.com/{decoder}"' not in page or ("since this share code doesn't hold it" in page) != interim:
+            bad_source.append(f"{slug}: decoder credit or iron-sight note")
     elif SAYS["match"] in page + cfg:
         bad_source.append(f"{slug}: claims a match")
     if says not in page or says not in cfg:

@@ -205,6 +205,11 @@ def match_day(rec) -> str:
     return f"{d.day} {d:%b %Y}"
 
 
+def interim_code(rec) -> bool:
+    """Whether a shown match crosshair is an interim "CSGO-" code (Sept 23-29, 2026), decoded by crosshair.mjs itself."""
+    return rec["match_crosshair"]["code"].startswith("CSGO-")
+
+
 def crosshair_commands(xp) -> list:
     """Crosshair commands, or [] when the converter refused the input."""
     return list(xp.get("commands") or []) if xp else []
@@ -588,7 +593,8 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
                  f"in-game screenshots (CS2 builds before Sept 30), and nothing else has been checked against captures.</p>")
     # the paste sets every setting that shapes this crosshair (crosshair.mjs complete())
     about += ('\n          <p class="note">The paste sets every setting that shapes this crosshair, including the '
-              "iron-sight dot" + ("" if kind == "match" else " (CS2's defaults where their config has no value)")
+              "iron-sight dot" + (" (CS2's defaults where their config has no value)" if kind != "match"
+                                   else " (CS2's defaults, since this share code doesn't hold it)" if interim_code(rec) else "")
               + ", so nothing from your current crosshair carries over.</p>")
     pieces = xhair_chunks(cmds)
     buttons = "".join(
@@ -678,6 +684,8 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
     crosshair_credit = (
         f'Crosshair from <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a>, decoded with' if kind == "match"
         else "Crosshair conversion by")
+    decoder = ({"name": "cursed-crosshair-generator", "url": "https://github.com/patriqcs/cursed-crosshair-generator"}
+               if kind == "match" and interim_code(rec) else reference)
     download = f'<a class="btn ghost" href="/cfg/{esc(slug)}.cfg" download="{esc(slug)}.cfg">Download .cfg</a>'
 
     raw_html = ""
@@ -789,7 +797,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 
   <footer>
     <div class="wrap">
-      <p>Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · {crosshair_credit} <a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> (MIT){photo_credit} · Unofficial fan-made tool, not affiliated with Valve, settings.gg or procrosshairs.com. CS2 and Counter-Strike are trademarks of Valve.</p>
+      <p>Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · {crosshair_credit} <a href="{esc(decoder["url"])}" target="_blank" rel="noopener">{esc(decoder["name"])}</a> (MIT){photo_credit} · Unofficial fan-made tool, not affiliated with Valve, settings.gg or procrosshairs.com. CS2 and Counter-Strike are trademarks of Valve.</p>
     </div>
   </footer>
 

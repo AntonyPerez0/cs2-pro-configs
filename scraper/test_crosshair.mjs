@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ALPHABET } from './vendor/small-indie-crosshair-company/lib/settings/sharecode.js';
+import { ALPHABET, VERSION_3_EXAMPLES } from './vendor/small-indie-crosshair-company/lib/settings/sharecode.js';
 import { classicRecord, convertPlayer, CURRENT_CVARS } from './crosshair.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -155,7 +155,9 @@ const withMatch = (r, code) => {
   console.error = (m) => logged.push(m);
   try { return conv({ ...r, match_crosshair: { code, time: '2026-12-11T15:04:04Z', match_id: '1' } }); } finally { console.error = real; }
 };
-const OLD = 'CSGO-b57wT-uvT3A-LJdaE-uSduy-f8KvM', NEW = 'CSGNEeqn4GjWExbuYBxJPx5DsYYqONGV7S3jWGvCB6zeGG';  // donk's, 11 Dec 2026
+// donk's: version 1 of 6 Sept, version 4 of 27 Sept and the current format of 11 Dec 2026
+const OLD = 'CSGO-VeUo2-qw76k-xJeKX-izb9a-GVOAK', INTERIM = 'CSGO-b57wT-uvT3A-LJdaE-uSduy-f8KvM';
+const NEW = 'CSGNEeqn4GjWExbuYBxJPx5DsYYqONGV7S3jWGvCB6zeGG';
 const MATCH_COMMANDS = [
   'cl_crosshairstyle 4', 'cl_crosshair_length 2', 'cl_crosshair_thickness 2', 'cl_crosshair_gap 1',
   'cl_crosshairdot 0', 'cl_crosshair_t 0', 'cl_crosshair_drawoutline 0', 'cl_crosshair_recoil 0',
@@ -169,21 +171,23 @@ check('a match code of the new system beats an old settings.gg crosshair', [m.ki
 check('...with every setting its code holds (outline colours only with an outline)', m.commands, MATCH_COMMANDS);
 const m2 = withMatch(listed, NEW);
 check('...and beats a new-format settings.gg crosshair, taking nothing from it', [m2.kind, m2.listedNew, m2.commands], ['match', true, MATCH_COMMANDS]);
-check('an old match code changes nothing: old settings.gg crosshair', withMatch(rec('donk'), OLD), donk);
+check('an old match code (version 1) changes nothing: old settings.gg crosshair', withMatch(rec('donk'), OLD), donk);
 check('...and a new-format settings.gg crosshair wins over it', withMatch(listed, OLD), conv(listed));
 check('no match code changes nothing', conv({ ...rec('donk'), match_crosshair: undefined }), donk);
 check('old codes are not logged', logged, []);
 const damaged = `${NEW.slice(0, -1)}H`;
 check('a code that does not decode is ignored', [withMatch(rec('donk'), damaged), withMatch(listed, damaged)], [donk, conv(listed)]);
 check('...with a note in the log', [logged.length, logged[0]?.startsWith(`donk: match crosshair ${damaged} ignored: `)], [2, true]);
-// a code whose fields are all at their maximum, encoded here (checksum, then base 57, least significant digit first)
-const encode = (tail) => {
-  const bytes = [0, ...tail, ...Array(31 - tail.length).fill(0)];
-  bytes[0] = bytes.reduce((a, x) => a + x, 0) % 256;
-  let v = bytes.reduce((a, x) => a * 256n + BigInt(x), 0n), code = 'CS';
-  for (let i = 0; i < 44; i++, v /= 57n) code += ALPHABET[Number(v % 57n)];
-  return code;
+// bytes 1.. as a code: checksum over the bytes before `summed`, then base 57, least significant digit first
+const digits = (tail, size, count, summed = size) => {
+  const bytes = [0, ...tail, ...Array(size - 1 - tail.length).fill(0)];
+  bytes[0] = bytes.slice(0, summed).reduce((a, x) => a + x, 0) % 256;
+  let v = bytes.reduce((a, x) => a * 256n + BigInt(x), 0n), out = '';
+  for (let i = 0; i < count; i++, v /= 57n) out += ALPHABET[Number(v % 57n)];
+  return out;
 };
+const encode = (tail) => `CS${digits(tail, 32, 44)}`;
+// codes whose fields are all at their maximum
 const extremes = [[255, 127], [255, 128], [1, 0]].map((gap) => withMatch(rec('donk'),
   encode([1, 100, 0, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, ...gap, 255, 255, 255, 255, 255, 255, 255])));
 check('extreme codes come out as match crosshairs within CS2\'s ranges', [extremes.map((x) => x.kind), extremes.flatMap((x) => x.commands).filter((c) => {
@@ -193,6 +197,57 @@ check('extreme codes come out as match crosshairs within CS2\'s ranges', [extrem
 })], [['match', 'match', 'match'], []]);
 check('...clamped, not dropped', ['cl_crosshairstyle', 'cl_crosshair_thickness', 'cl_crosshair_gap', 'cl_crosshair_screen_height', 'cl_ironsight_dot_scale']
   .map((k) => extremes[0].cv[k]), ['9', '32', '3840', '240', '2']);
+
+// ---- interim codes: "CSGO-" version 3 and 4 (Sept 23-29, 2026), already the pixel system ----
+const i4 = withMatch(rec('donk'), INTERIM);
+check('an interim match code beats an old settings.gg crosshair', [i4.kind, i4.heightSource, i4.listedNew, i4.warnings], ['match', 'code', false, []]);
+check('...with every setting its code holds, and CS2\'s defaults for the iron-sight dot it lacks', i4.commands, [
+  'cl_crosshairstyle 4', 'cl_crosshair_length 2', 'cl_crosshair_thickness 2', 'cl_crosshair_gap 0',
+  'cl_crosshairdot 0', 'cl_crosshair_t 0', 'cl_crosshair_drawoutline 0', 'cl_crosshair_recoil 0',
+  'cl_crosshaircolor_r 0', 'cl_crosshaircolor_g 255', 'cl_crosshaircolor_b 0', 'cl_crosshaircolor_a 255',
+  'cl_crosshair_dynamic_splitdist 2', 'cl_crosshair_dynamic_splitalpha_innermod 1', 'cl_crosshair_dynamic_splitalpha_outermod 0.3',
+  'cl_crosshair_dynamic_maxdist_splitratio 0', 'cl_crosshair_dynamic_spread_limit 227',
+  'cl_ironsight_usecrosshaircolor 0', 'cl_ironsight_dot_scale 1', 'cl_crosshair_screen_height 960']);
+check('...and beats a new-format settings.gg crosshair, taking nothing from it',
+  [withMatch(listed, INTERIM).listedNew, withMatch(listed, INTERIM).commands], [true, i4.commands]);
+// The game's own two example codes and pros' real ones (procrosshairs.com), as decoded by the reference:
+// cursed-crosshair-generator fa88525, public/js/sharecode.js decode(), values in this order
+const REF_ORDER = ['style', '_length', '_thickness', '_gap', 'dot', '_t', '_drawoutline', '_recoil', 'color_r', 'color_g', 'color_b', 'color_a',
+  'outline_r', 'outline_g', 'outline_b', 'outline_a', '_dynamic_splitdist', '_dynamic_splitalpha_innermod', '_dynamic_splitalpha_outermod',
+  '_dynamic_maxdist_splitratio', '_dynamic_spread_limit', '_screen_height'].map((k) => `cl_crosshair${k}`);
+const REFERENCE_DECODES = [
+  ['2000913 example', 'CSGO-frCAy-PRXin-PY8Kj-wDTUo-TWAwO', '4 255 31 0 0 0 1 0 4 8 2 0 0 0 0 0 127 0.45 0.3 1.12 0 1440'],
+  ['2000921 example', 'CSGO-y9Qw8-sCzPb-jORFu-ov6L8-GwMXL', '7 11 3 5 0 0 0 1 0 255 0 255 0 0 0 255 4 0 1 1 255 1440'],
+  ['jackz', 'CSGO-NNt8d-CZnXQ-rbGZC-hXT5N-n5oQD', '4 5 2 4 0 0 1 0 250 250 50 200 0 0 0 200 5 1 0.45 0.3 181 768'],
+  ['chr1zn', 'CSGO-5TQDq-XeDnx-jwTmq-zytG2-6JXzE', '3 5 1 3 1 0 0 0 0 255 255 255 0 0 0 255 3 0 1 1 255 1080'],
+  ['m0nesy', 'CSGO-nzyQO-UY2Ad-JqzL3-jathu-ScBbC', '8 2 2 0 1 0 0 0 0 255 246 246 0 0 0 246 3 0 1 1 227 960'],
+  ['bodyy', 'CSGO-Unu7H-YP6KP-TJ3qk-PiOkY-KbbQM', '7 3 2 2 0 0 2 0 0 255 49 255 0 0 0 255 3 0 1 1 8 1024'],
+  ['nicoodoz', 'CSGO-dZPpL-f5STu-Dh2BZ-AixNK-JVXGQ', '4 5 2 4 0 1 1 0 255 181 0 255 0 0 0 255 6 1 0.3 0.3 170 960'],
+  ['perfecto', 'CSGO-Uci9O-RAxC4-OLXNs-Oidi6-FBNoD', '6 2 2 1 0 0 1 0 0 255 49 255 0 0 0 255 3 0 1 1 227 960'],
+  ['styko', 'CSGO-iFbkf-cYhZC-a8Cc6-uDOOb-LvF7K', '5 2 2 0 1 0 1 0 0 255 186 255 0 0 0 255 7 1 0.4 0.3 255 1080'],
+];
+check('both of the game\'s version 3 examples are covered', Object.values(VERSION_3_EXAMPLES), REFERENCE_DECODES.slice(0, 2).map(([, code]) => code));
+for (const [who, code, values] of REFERENCE_DECODES) {
+  const { kind, cv } = withMatch(rec('donk'), code);
+  const want = Object.fromEntries(values.split(' ').map((v, i) => [REF_ORDER[i], v]));
+  if (Number(want.cl_crosshair_dynamic_maxdist_splitratio) > 1) want.cl_crosshair_dynamic_maxdist_splitratio = '1';  // CS2's maximum
+  if (want.cl_crosshair_drawoutline === '0') for (const c of 'rgba') delete want[`cl_crosshairoutline_${c}`];
+  check(`${who}: an interim code decodes as in the reference`, [kind, REF_ORDER.map((k) => cv[k])], ['match', REF_ORDER.map((k) => want[k])]);
+}
+const interim = (tail) => `CSGO-${digits(tail, 18, 25, 16).match(/.{5}/g).join('-')}`;
+const top = (version, ...height) => withMatch(rec('donk'), interim([version, ...Array(12).fill(255), ...height, 255, 255]));
+const cvOf = (x, ks) => ks.map((k) => x.cv[`cl_crosshair${k}`]);
+check('interim values outside CS2\'s ranges are clamped, and the last two bytes are not in the checksum',
+  cvOf(top(4, 0, 0), ['style', '_drawoutline', '_dynamic_splitalpha_innermod', '_dynamic_splitalpha_outermod', '_dynamic_maxdist_splitratio', '_screen_height']),
+  ['9', '2', '0.27', '1', '1', '240']);
+check('a higher version is read as version 4, as the game does', top(5, 100, 5).commands, top(4, 100, 5).commands);
+check('version 3 has an on/off outline', cvOf(top(3, 100, 5), ['_drawoutline', '_screen_height']), ['1', '1380']);
+logged.length = 0;
+const undecodable = [`${INTERIM.slice(0, -1)}N`, INTERIM.replace('b', 'l'), INTERIM.slice(0, -6), `CSGO${'-99999'.repeat(5)}`, interim([2])];
+check('interim codes that do not decode are ignored', undecodable.map((c) => withMatch(rec('donk'), c)), undecodable.map(() => donk));
+check('...each with a note in the log that says why', logged.map((l) => l.replace(/^donk: match crosshair CSGO-\S+ ignored: /, '')), [
+  'Share code checksum mismatch.', 'Invalid share-code character: l.', 'Expected CSGO- followed by five groups of five characters.',
+  'Share code overflows 18 bytes.', 'Share code version 2 is not supported.']);
 
 // ---- classic configs: settings CS:GO gained later are off, with the right reason ----
 const classicP = (date, convars = {}, extra = {}) => ({ id: 'x', config: { date, ...extra,

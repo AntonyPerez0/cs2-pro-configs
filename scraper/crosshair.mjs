@@ -36,6 +36,7 @@ const { parseLegacyTextWithNotes } = await lib('settings/import.js');
 const { infer } = await lib('solver/inference.js');
 const { exportQuantCFG, mergedExportOverrides } = await lib('solver/export.js');
 const { nativeOutlineExtent } = await lib('settings/native.js');
+const { ALPHABET } = await lib('settings/sharecode.js');
 const { decodeCS } = await lib('settings/sharecode-cs.js');
 const { defaultsWarning } = await lib('settings/outcomes.js');
 const { COMMUNITY_MODEL, COMMUNITY_REVISION } = await lib('geometry/community.js');
@@ -204,13 +205,49 @@ function passThrough(rec, height, source) {
   };
 }
 
-/** The newest match's crosshair as convars, or null when it has none of the new system: an old "CSGO-..." code,
- * or one that doesn't decode (logged; an older match is not tried instead). */
+/** An interim "CSGO-" code (version 3 or 4, Sept 23-29, 2026: already the pixel system) as convars, or null for an
+ * old code (version 1). Throws when it doesn't decode. Values can be outside CS2's ranges. Ported from decodePixel in
+ * patriQ's cursed-crosshair-generator (MIT, Copyright (c) 2026 patriQ, commit fa88525, public/js/sharecode.js; licence:
+ * vendor/small-indie-crosshair-company/licenses/cursed-crosshair-generator-MIT.txt), which documents what the game
+ * does when it imports one: outline black at the crosshair's opacity, versions above 3 read as 4. */
+function decodeInterim(code) {
+  if (!/^CSGO(-[A-Za-z0-9]{5}){5}$/.test(code)) throw new Error('Expected CSGO- followed by five groups of five characters.');
+  let n = 0n;
+  for (const ch of [...code.slice(5).replaceAll('-', '')].reverse()) {
+    if (!ALPHABET.includes(ch)) throw new Error(`Invalid share-code character: ${ch}.`);
+    n = n * BigInt(ALPHABET.length) + BigInt(ALPHABET.indexOf(ch));
+  }
+  if (n >> 144n) throw new Error('Share code overflows 18 bytes.');
+  const b = Array.from({ length: 18 }, (_, i) => Number((n >> BigInt(8 * (17 - i))) & 255n));
+  const version = b[1];
+  if (version === 1) return null;
+  if (version < 3) throw new Error(`Share code version ${version} is not supported.`);
+  if (b[0] !== b.slice(1, 16).reduce((a, x) => a + x, 0) % 256) throw new Error('Share code checksum mismatch.');
+  const bits = (b[10] | b[11] << 8 | b[12] << 16 | b[13] << 24) >>> 0;
+  return {
+    cl_crosshairstyle: b[2] & 15, cl_crosshair_length: b[8], cl_crosshair_thickness: (bits >>> 23) & 31, cl_crosshair_gap: b[7],
+    cl_crosshairdot: (b[2] >> 6) & 1, cl_crosshair_t: b[2] >> 7, cl_crosshair_recoil: (b[2] >> 4) & 1,
+    cl_crosshair_drawoutline: version === 3 ? (b[2] >> 5) & 1 : (bits >>> 28) & 3,
+    cl_crosshaircolor_r: b[3], cl_crosshaircolor_g: b[4], cl_crosshaircolor_b: b[5], cl_crosshaircolor_a: b[6],
+    cl_crosshairoutline_r: 0, cl_crosshairoutline_g: 0, cl_crosshairoutline_b: 0, cl_crosshairoutline_a: b[6],
+    cl_crosshair_dynamic_splitdist: bits & 127,
+    // steps of 0.05, which the game turns into steps of 0.01 in 7 bits
+    cl_crosshair_dynamic_splitalpha_innermod: ((((bits >>> 7) & 31) * 5) & 127) / 100,
+    cl_crosshair_dynamic_splitalpha_outermod: (((bits >>> 12) & 15) * 5 + 30) / 100,
+    cl_crosshair_dynamic_maxdist_splitratio: ((bits >>> 16) & 127) / 100,
+    cl_crosshair_dynamic_spread_limit: b[9],
+    cl_crosshair_screen_height: inRange('cl_crosshair_screen_height', b[14] | b[15] << 8),
+  };
+}
+
+/** The newest match's crosshair as convars, or null when it has none of the new system: an old "CSGO-..." code
+ * (version 1), or one that doesn't decode (logged; an older match is not tried instead). */
 function matchConvars(rec) {
   const code = rec.match_crosshair?.code;
-  if (!code || code.startsWith('CSGO-')) return null;
+  if (!code) return null;
   let s;
   try {
+    if (code.startsWith('CSGO-')) return decodeInterim(code);
     s = decodeCS(code);
   } catch (e) {
     console.error(`${rec.slug}: match crosshair ${code} ignored: ${e.message}`);

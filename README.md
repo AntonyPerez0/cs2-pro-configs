@@ -58,19 +58,24 @@ CS2's Sept 22, 2026 "Rush Hour" update replaced the crosshair system. Sizes are 
 pixels at the resolution they were authored at (`cl_crosshair_screen_height`), and
 the game rescales them to yours. The gap is measured from the centre. Later updates
 added half outlines and a Static Square style (Sept 23) and outline colours and a
-Static Quadrant style (Sept 30; dates UTC). Old share
-codes (`CSGO-…`) no longer import, and `cl_crosshairgap`, `cl_crosshaircolor`,
+Static Quadrant style (Sept 30; dates UTC). Share codes
+from before the update (`CSGO-…`, version 1) no longer import, and `cl_crosshairgap`, `cl_crosshaircolor`,
 `cl_crosshairusealpha`, `cl_crosshair_outlinethickness`,
 `cl_crosshairgap_useweaponvalue` and `cl_fixedcrosshairgap` were removed.
 
 Each page shows one crosshair and says where it comes from, in this order:
 
 1. **Used in a match on (date):** the share code of the pro's newest match on
-   [procrosshairs.com](https://procrosshairs.com), when it is a code of the new system
-   (`CS` and 44 characters). It is decoded, not converted. `scrape.py` stores the
+   [procrosshairs.com](https://procrosshairs.com), when it is a code of the new system:
+   `CS` and 44 characters, or an interim code of Sept 23-29, 2026 (`CSGO-…`, version 3
+   or 4). It is decoded, not converted. `scrape.py` stores the
    newest match's code, time (UTC) and match id as `match_crosshair` in
-   `data/players/<slug>.json`. An older code there (`CSGO-…`) changes nothing, and a
-   code that doesn't decode is ignored with a note in the log.
+   `data/players/<slug>.json`. A code from before the update (version 1) changes
+   nothing, and a code that doesn't decode is ignored with a note in the log.
+   Interim codes are read as
+   [cursed-crosshair-generator](https://github.com/patriqcs/cursed-crosshair-generator)
+   documents the game's import: the outline is black at the crosshair's opacity. They
+   don't hold the iron-sight dot, so that gets CS2's defaults.
 2. **Listed by settings.gg:** when settings.gg lists a crosshair in the new format, it
    is copied as-is, clamped to CS2's range.
 3. **Converted from the old crosshair:** settings.gg lists only the **pre-patch**
@@ -122,7 +127,7 @@ through 2000930), vendored under `scraper/vendor/`:
 A match crosshair is what the pro used in that match, as recorded by procrosshairs.com;
 they may have changed it since. The rest of this section is about converted crosshairs
 only, shown for pros whose newest match there has no code of the new system and for whom
-settings.gg lists only an old crosshair (359 of 620 on Dec 30, 2026).
+settings.gg lists only an old crosshair (239 of 620 on Dec 30, 2026).
 
 Valve published no conversion formula, so this is a community reconstruction. For
 Static Cross (style 4) at 1920x1080 and 1280x960, its sizes agree with the rule
@@ -314,7 +319,7 @@ To change an entry, edit `data/classic.json`, then run `node scraper/crosshair.m
 
 ## Data source & credits
 
-Settings are sourced from [settings.gg](https://settings.gg) (community-generated pro configs), and the crosshairs used in matches from [procrosshairs.com](https://procrosshairs.com). Classic section: rankings from [HLTV](https://www.hltv.org) and [Esports Earnings](https://www.esportsearnings.com), configs from the public archives linked on each page. Crosshair conversion: [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company) (MIT). This project is an unofficial, fan-made convenience tool and is **not** affiliated with settings.gg, procrosshairs.com, Valve, or any player. Data is updated weekly.
+Settings are sourced from [settings.gg](https://settings.gg) (community-generated pro configs), and the crosshairs used in matches from [procrosshairs.com](https://procrosshairs.com). Classic section: rankings from [HLTV](https://www.hltv.org) and [Esports Earnings](https://www.esportsearnings.com), configs from the public archives linked on each page. Crosshair conversion: [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company) (MIT). Interim share codes are decoded with code ported from patriQ's [cursed-crosshair-generator](https://github.com/patriqcs/cursed-crosshair-generator) (MIT, [license](scraper/vendor/small-indie-crosshair-company/licenses/cursed-crosshair-generator-MIT.txt)). This project is an unofficial, fan-made convenience tool and is **not** affiliated with settings.gg, procrosshairs.com, Valve, or any player. Data is updated weekly.
 
 ## Disclaimer
 
