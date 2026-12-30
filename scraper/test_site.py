@@ -24,7 +24,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from sitegen import (CS2_CONVARS, LINE_LIMIT, adaptation_notes, chunk, console_line, console_parts,  # noqa: E402
                      crosshair_section_html, full_commands, full_config_html, hltv_sections_html, json_script,
-                     category_sections_html, classic_page, launch_filter, launch_section_html, player_cfg, player_page, ranked_slug, res_key, safe_value, section_commands, with_photo, xhair_chunks)
+                     category_sections_html, classic_page, crosshair_sources, index_page, launch_filter, launch_section_html, player_cfg, player_page, ranked_slug, res_key, safe_value, section_commands, with_photo, xhair_chunks)
 import scrape  # noqa: E402
 from scrape import KEY_RE, demojibake, image_ext  # noqa: E402
 
@@ -640,6 +640,7 @@ def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_co
         if "exit" not in out.getvalue():
             index = json.loads((root / "data" / "index.json").read_text())
             check("scraper: the index and the count have the same players", index["meta"]["count"], len(index["players"]))
+            check("scraper: meta has the day it ran", index["meta"].get("date"), index["meta"]["generated"].split("T")[0])
             check("scraper: data/meta.json is the index's", json.loads((root / "data" / "meta.json").read_text()), index["meta"])
             written = {p["slug"]: written[p["slug"]] for p in index["players"]}  # in the index's order
     return written, out.getvalue(), asked, settings_asked
@@ -940,6 +941,54 @@ check("places 1-10 all in: the new top 10 by itself, under the id other pages li
 check("places 1-10 all in: nothing says more are to come",
       [w for w in ("to come", "countdown", "revealed", "Old list") if w in done], [])
 check("nothing announced yet: last year's list alone", shown(hltv_sections_html(last_year, made_up(), here)), list(range(1, 11)))
+
+# ---- the home page, footer and player pages state the data truthfully ----
+front = (ROOT / "index.html").read_text(encoding="utf-8")
+check("home: the full config's parts are not numbered", ("(in a few short parts)" in front, "2–3 parts" in front), (True, False))
+check("home: the default sort is called Featured", re.findall(r'<option value="recent">([^<]*)', front), ["Featured"])
+day = json.loads((ROOT / "data" / "meta.json").read_text())["date"]
+y, m, d = (int(x) for x in day.split("-"))
+month = ("January February March April May June July August September October November December").split()[m - 1]
+check("footer: the day the data was checked, from meta.json",
+      (re.findall(r"<p>(Checked [^·<]*) ·", front), "Data refreshed" in front), ([f"Checked {d} {month} {y}"], False))
+check("no page points at resolution launch options that may not be there",
+      [str(f.relative_to(ROOT)) for f in (ROOT / "p").glob("*/index.html")
+       if "resolution launch options" in f.read_text(encoding="utf-8")][:5], [])
+
+no_mode = []
+for slug, rec in records.items():
+    mode = rec.get("tables", {}).get("Video Settings", {}).get("Scaling mode")
+    if not mode:
+        continue
+    page = (ROOT / "p" / slug / "index.html").read_text(encoding="utf-8")
+    desc = re.search(r'<meta name="description" content="([^"]*)"', page).group(1)
+    res = rec["tables"]["Video Settings"].get("Resolution")
+    if f'<span class="chip">{html.escape(mode)}</span>' not in page or (res and f"{res} {mode}" not in desc):
+        no_mode.append(slug)
+check("scaling mode is in the chips and the description", no_mode[:5], [])
+for key in ("Scaling mode", "Scaling Mode"):
+    page = player_page({"slug": "made", "tables": {"Video Settings": {"Resolution": "1280x960", key: "Stretched"}}},
+                       {"kind": "blocked"}, xh["reference"])
+    check(f"the key {key!r} is read", ('<span class="chip">Stretched</span>' in page, "1280x960 Stretched," in page), (True, True))
+
+made = [{"slug": k, "nick": k} for k in ("match", "copied", "converted", "blocked")]
+made_xp = {k: {"kind": k} for k in ("match", "copied", "converted", "blocked")}
+check("crosshair sources are counted by kind",
+      crosshair_sources([*made, made[0]], made_xp)[1], "2 from matches; 1 listed; 1 converted; 1 unavailable")
+check("a source nobody has is left out", crosshair_sources(made[:1], made_xp),
+      ("1 used in a match, from procrosshairs.com", "1 from matches"))
+home = index_page([{"slug": s["slug"], "nick": s["slug"]} for s in made], None, "2031-01-05", made_xp)
+check("home: the date has no leading zero", "<p>Checked 5 January 2031 ·" in home, True)
+long, short = crosshair_sources(index["players"], P)
+heads = re.findall(r'name="(?:twitter:)?description" content="([^"]*)"|property="og:description" content="([^"]*)"', front)
+check("home: hero and every description say where the crosshairs come from",
+      (long in " ".join(front.partition('<div class="hero">')[2].partition('<div class="steps">')[0].split()),
+       [short in "".join(h) for h in heads], "new system)" in front, "with each crosshair" in front),
+      (True, [True] * 3, False, False))
+# the longest the description can get, with every source and far more players than now
+all_kinds = index_page([{"slug": k, "nick": k} for k in made_xp] * 999, None, day, made_xp)
+check("home: the description fits with every source",
+      len(re.search(r'<meta name="description" content="([^"]*)"', all_kinds).group(1)) <= 165, True)
 
 # ---- committed crosshair data matches the vendored converter ----
 if shutil.which("node"):

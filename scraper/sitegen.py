@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import re
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -498,7 +499,12 @@ def category_sections_html(rec) -> str:
     return "\n".join(parts)
 
 
-def video_tables_html(rec, launch_hint=True):
+def scaling_mode(video) -> str:
+    """settings.gg's key is "Scaling mode"; the classic configs' is "Scaling Mode"."""
+    return video.get("Scaling mode") or video.get("Scaling Mode") or ""
+
+
+def video_tables_html(rec):
     tables = rec.get("tables") or {}
     video = tables.get("Video Settings", {})
     adv = tables.get("Advanced Video", {})
@@ -514,7 +520,7 @@ def video_tables_html(rec, launch_hint=True):
     return f'''<section class="section">
   <div class="section-head"><h2>Video settings <span class="tag">manual</span></h2></div>
   <div class="cols">{inner}</div>
-  <p class="note">CS2 doesn't allow these via console commands — set them in Settings → Video. For <b>stretched</b> scaling also configure your GPU driver panel{" (or use the resolution launch options below)" if launch_hint else ""}.</p>
+  <p class="note">CS2 doesn't allow these via console commands — set them in Settings → Video. For <b>stretched</b> scaling also configure your GPU driver panel.</p>
 </section>'''
 
 
@@ -739,7 +745,7 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
     xh_phrase = {"converted": "converted crosshair", "copied": "crosshair", "match": "crosshair"}.get(kind)
     desc = (f"{nick}'s CS2 settings as console commands: " + (xh_phrase or "sensitivity")
             + (f", {dpi} DPI x {sens} sens ({edpi} eDPI)" if edpi else "")
-            + (f", {res}" + (f" {video['Scaling Mode']}" if video.get("Scaling Mode") else "") if res else "")
+            + (f", {res} {scaling_mode(video)}".rstrip() if res else "")
             + ", viewmodel, HUD and radar.")
 
     avatar_url = f"{BASE}/{versioned(rec['avatar'])}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
@@ -768,9 +774,9 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
         chips.append(f'<span class="chip"><b>{esc(dpi)}</b> DPI</span>')
     if mouse.get("Polling rate"):
         chips.append(f'<span class="chip">{esc(mouse["Polling rate"])}</span>')
-    for k in ("Resolution", "Aspect Ratio", "Scaling Mode"):
-        if video.get(k):
-            chips.append(f'<span class="chip">{esc(video[k])}</span>')
+    for v in (video.get("Resolution"), video.get("Aspect Ratio"), scaling_mode(video)):
+        if v:
+            chips.append(f'<span class="chip">{esc(v)}</span>')
 
     links = []
     if rec.get("steamid64"):
@@ -1195,9 +1201,9 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
         chips.append(f'<a class="chip" href="#sources" title="Where the photo comes from">photo {esc(p["photo"].get("date") or "undated")}</a>')
     if dpi:
         chips.append(f'<span class="chip"><b>{esc(dpi)}</b> DPI</span>')
-    for k in ("Resolution", "Aspect Ratio", "Scaling Mode"):
-        if video.get(k):
-            chips.append(f'<span class="chip">{esc(video[k])}</span>')
+    for v in (video.get("Resolution"), video.get("Aspect Ratio"), scaling_mode(video)):
+        if v:
+            chips.append(f'<span class="chip">{esc(v)}</span>')
     links = []
     if current:
         links.append(f'<a href="/p/{esc(current["slug"])}/">current settings</a>')
@@ -1334,7 +1340,7 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
     {full_config_html(parts, cfg_href, rec["slug"])}
     {category_sections_html(rec)}
     {adapted_section_html(rec)}
-    {video_tables_html(rec, launch_hint=False)}
+    {video_tables_html(rec)}
     {sources_html}
     {original_html}
     {classic_related_html(year_obj, p, players_by_slug, groups)}
@@ -1518,8 +1524,26 @@ def classic_teaser_html(classic) -> str:
 </section>'''
 
 
-def index_page(players, top10_data, generated, crosshairs, classic=None, top20_data=None) -> str:
+# crosshair kind -> where it comes from, in the hero and, shorter, in the descriptions
+CROSSHAIR_SOURCES = {
+    "match": ("used in a match, from procrosshairs.com", "from matches"),
+    "copied": ("copied as listed by settings.gg", "listed"),
+    "converted": ("converted to the new system from old ones listed by settings.gg", "converted"),
+    "blocked": ("that can't be converted", "unavailable"),
+}
+
+
+def crosshair_sources(players, crosshairs):
+    """(long, short) counts of the players' crosshairs by where they come from."""
+    counts = Counter(kind_of(crosshairs[p["slug"]]) for p in players)
+    return tuple("; ".join(f"{counts[kind]} {words[i]}" for kind, words in CROSSHAIR_SOURCES.items() if counts[kind])
+                 for i in (0, 1))
+
+
+def index_page(players, top10_data, checked, crosshairs, classic=None, top20_data=None) -> str:
     count = len(players)
+    sources, sources_short = crosshair_sources(players, crosshairs)
+    d = datetime.strptime(checked, "%Y-%m-%d")
 
     cards = []
     for p in players:
@@ -1563,18 +1587,18 @@ def index_page(players, top10_data, generated, crosshairs, classic=None, top20_d
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CS2 Pro Configs — {count} Pro Settings to Copy &amp; Paste</title>
-  <meta name="description" content="{count} CS2 pros' settings as ready-to-paste console commands: crosshair, sensitivity, viewmodel, HUD, radar and full configs, for any mouse DPI.">
+  <meta name="description" content="{count} CS2 pros' settings as console commands. Crosshairs: {sources_short}. Plus sensitivity, viewmodel, HUD and radar.">
   <link rel="canonical" href="{BASE}/">
   <meta name="theme-color" content="#0d1014">
   <meta property="og:site_name" content="CS2 Pro Configs">
   <meta property="og:title" content="CS2 Pro Configs — Pro Player Settings as Console Commands">
-  <meta property="og:description" content="Full CS2 settings from {count} pro players converted into ready-to-paste console commands. Pick a player, copy, paste into your console.">
+  <meta property="og:description" content="Full CS2 settings from {count} pro players as ready-to-paste console commands. Crosshairs: {sources_short}.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{BASE}/">
   <meta property="og:image" content="{BASE}/assets/og-default.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CS2 Pro Configs — Pro Player Settings as Console Commands">
-  <meta name="twitter:description" content="Copy any pro's CS2 config as console commands: crosshair (in the new system), sensitivity, viewmodel, HUD, radar.">
+  <meta name="twitter:description" content="Copy any pro's CS2 config as console commands. Crosshairs: {sources_short}. Plus sensitivity, viewmodel, HUD, radar.">
   <meta name="twitter:image" content="{BASE}/assets/og-default.png">
   <link rel="icon" href="{FAVICON}">
   <link rel="stylesheet" href="{asset_url('style.css')}">
@@ -1597,11 +1621,11 @@ def index_page(players, top10_data, generated, crosshairs, classic=None, top20_d
   <main class="wrap" id="main">
     <div class="hero">
       <h1>Play like a pro<span class="dot">.</span> Copy, paste, play.</h1>
-      <p>Full CS2 settings from {count} of the world's best players as ready-to-paste console commands, with each crosshair
-         in the new crosshair system from the Sept 22, 2026 update. Pick a player, copy, paste into your console.</p>
+      <p>Full CS2 settings from {count} of the world's best players as ready-to-paste console commands. Crosshairs:
+         {sources}. Pick a player, copy, paste into your console.</p>
       <div class="steps">
         <div class="step"><b><span class="num">1</span>Pick a pro</b>Search by nickname and open their profile.</div>
-        <div class="step"><b><span class="num">2</span>Copy the config</b>Grab the crosshair, a single section, or the full config (in 2–3 parts).</div>
+        <div class="step"><b><span class="num">2</span>Copy the config</b>Grab the crosshair, a single section, or the full config (in a few short parts).</div>
         <div class="step"><b><span class="num">3</span>Paste in CS2 console</b>The console is off by default: turn it on in Settings → Game → Enable Developer Console → Yes. Press <b>~</b> (the key below Esc), paste, Enter. Or download the .cfg and <code>exec</code> it.</div>
       </div>
     </div>
@@ -1612,7 +1636,7 @@ def index_page(players, top10_data, generated, crosshairs, classic=None, top20_d
     <div class="controls">
       <label for="sort">Sort</label>
       <select id="sort">
-        <option value="recent">Recently updated</option>
+        <option value="recent">Featured</option>
         <option value="edpi-desc">eDPI high → low</option>
         <option value="edpi-asc">eDPI low → high</option>
         <option value="sens-desc">Sens high → low</option>
@@ -1630,7 +1654,7 @@ def index_page(players, top10_data, generated, crosshairs, classic=None, top20_d
 
   <footer>
     <div class="wrap">
-      <p>Data refreshed {esc(generated)} · Data source: <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> (community-generated pro configs) and <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a> (crosshairs used in matches).</p>
+      <p>Checked {d.day} {d:%B %Y} · Data source: <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> (community-generated pro configs) and <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a> (crosshairs used in matches).</p>
       <p>Unofficial fan-made tool. Not affiliated with settings.gg, procrosshairs.com, Valve or any player. CS2, Counter-Strike and all related marks belong to Valve.</p>
     </div>
   </footer>
@@ -1781,7 +1805,7 @@ def main() -> None:
     index = json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))
     photos = load_photos()
     players = [with_photo(p, photos) for p in index["players"]]
-    generated = index["meta"]["generated"]
+    checked = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))["date"]
 
     try:
         top10_data = json.loads((ROOT / "data" / "top10.json").read_text(encoding="utf-8"))
@@ -1822,7 +1846,7 @@ def main() -> None:
             if p.get("config") and p.get("current_slug"):
                 classic_of.setdefault(p["current_slug"], []).append((gkey(y), p["id"], standing(y, p)))
 
-    emit(ROOT / "index.html", index_page(players, top10_data, generated, crosshair["players"], classic, top20_data), f"{BASE}/", "1.0")
+    emit(ROOT / "index.html", index_page(players, top10_data, checked, crosshair["players"], classic, top20_data), f"{BASE}/", "1.0")
     print("index.html")
 
     related = related_by_edpi(players)

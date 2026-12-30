@@ -501,7 +501,7 @@ def main():
                 print(f"      {done}/{len(players)} done ({len(failures)} failed)", flush=True)
 
     # source order (settings.gg lists most recently updated first) - this is
-    # the site's "Recently updated" sort; completion order is random
+    # the site's "Featured" sort; completion order is random
     fresh = set(results) - {slug for slug, _ in failures}
     results = [results[p["slug"]] for p in players if p["slug"] in results]
     if not args.limit and (lost := lost_fields(results)):
@@ -552,7 +552,7 @@ def main():
             (ROOT / "cfg" / "raw" / f"{slug}.cfg").write_text(rec["raw_cfg"], encoding="utf-8")
 
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    meta = {"generated": stamp, "source": "https://settings.gg/players", "count": len(results)}
+    meta = {"generated": stamp, "date": stamp[:10], "source": "https://settings.gg/players", "count": len(results)}
     (ROOT / "data" / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     (ROOT / "data" / "index.json").write_text(
         json.dumps({"meta": meta, "players": index}, ensure_ascii=False, indent=2),
