@@ -3,7 +3,7 @@
   "nick": "torzsi",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9MQzRJeUE5cEc1YmcyVmpHSkxSZXdvLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.N2K2GweEC7Ho5vFt_pZrpa2Pwv47S7pjrPnbyy6XOk0",
   "real_name": "Ádám Torzsás",
-  "crosshair_code": null,
+  "crosshair_code": "CSM9yeif5somwBWXz5xPknj5SjSSH6vKEODqo6d4eWmv9A",
   "steamid64": "76561198355739212",
   "launch_options": "-allow_third_party_software",
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/torzsi.webp"
+  "avatar": "data/avatars/torzsi.webp",
+  "match_crosshair": {
+    "code": "CSM9yeif5somwBWXz5xPknj5SjSSH6vKEODqo6d4eWmv9A",
+    "time": "2026-12-06T14:16:29Z",
+    "match_id": "2400788"
+  }
 }

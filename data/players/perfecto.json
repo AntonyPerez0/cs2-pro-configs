@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/perfecto.webp"
+  "avatar": "data/avatars/perfecto.webp",
+  "match_crosshair": {
+    "code": "CSGO-Uci9O-RAxC4-OLXNs-Oidi6-FBNoD",
+    "time": "2026-09-27T21:47:42Z",
+    "match_id": "faceit:132"
+  }
 }

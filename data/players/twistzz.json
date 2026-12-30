@@ -3,7 +3,7 @@
   "nick": "Twistzz",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9kamVJcHZtZGpTUV9jT0h6YW9td3hGLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.ZS96lv8AtTwaQ-b0ynodao2_5UoTMRGt9XNHgsBTG3M",
   "real_name": "Russel Van Dulken",
-  "crosshair_code": null,
+  "crosshair_code": "CSyAqUtN69wWNvDFi89hfa9qHCnj5JURoPsvD99oC8V6wL",
   "steamid64": "76561198016255205",
   "launch_options": "-novid -tickrate 128 -allow_third_party_software -noreflex",
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/twistzz.webp"
+  "avatar": "data/avatars/twistzz.webp",
+  "match_crosshair": {
+    "code": "CSFscmuTV5hDEztsry8cLXjfXSBRvkpYSpTFAnYxUrz4Qh",
+    "time": "2026-11-26T07:49:19Z",
+    "match_id": "2400574"
+  }
 }

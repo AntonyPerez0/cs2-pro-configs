@@ -3,7 +3,7 @@
   "nick": "nqz",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9yV1dIT0RpZkdxaWJ5OXVLdk44YUZ1LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.ecc-fLJk8qdRf71q51LFf574pAf_6TwHRRCKpjdXPAY",
   "real_name": "Lucas Soares",
-  "crosshair_code": null,
+  "crosshair_code": "CSb37keF2RKrNZjk7RZkHFooKbUzHxxOib29oFkcCqBvuT",
   "steamid64": "76561198350342505",
   "launch_options": "-freq 240 -novid +cl_interp_ratio 1 -tickrate 128",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/nqz.webp"
+  "avatar": "data/avatars/nqz.webp",
+  "match_crosshair": {
+    "code": "CSdGxSqoRFGzp4T5ESrXeqYNfUVFQf7hSJY8rTcXqyCjhj",
+    "time": "2026-12-01T07:03:19Z",
+    "match_id": "2400612"
+  }
 }

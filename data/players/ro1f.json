@@ -3,7 +3,7 @@
   "nick": "Ro1f",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9lYXRKaFJydTF4eHNQSHI1QXRtR084LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.iVaPKkIpMxcWbzwc4hJafWA55U4J_LxmY7LD4Z_DdgA",
   "real_name": "Kalle Johansson",
-  "crosshair_code": null,
+  "crosshair_code": "CSa36ErhSYfSvhUmRU6XrvLjiK462UHKeTubWVhumVdaiA",
   "steamid64": "76561198071096426",
   "launch_options": "-tickrate 128 -novid -refresh 240 -d3d9ex +mat_queue_mode 2 -high +cl_threaded_bone_setup 1",
   "tables": {
@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3"
   },
-  "avatar": "data/avatars/ro1f.webp"
+  "avatar": "data/avatars/ro1f.webp",
+  "match_crosshair": {
+    "code": "CSa36ErhSYfSvhUmRU6XrvLjiK462UHKeTubWVhumVdaiA",
+    "time": "2026-10-17T12:52:32Z",
+    "match_id": "2399659"
+  }
 }

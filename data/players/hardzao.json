@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/hardzao.webp"
+  "avatar": "data/avatars/hardzao.webp",
+  "match_crosshair": {
+    "code": "CSGO-6bRik-LSE3G-5sa7v-U72Qu-f86yD",
+    "time": "2026-04-01T23:55:48Z",
+    "match_id": "2392303"
+  }
 }

@@ -83,5 +83,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/vexite.webp"
+  "avatar": "data/avatars/vexite.webp",
+  "match_crosshair": {
+    "code": "CSG4PtNpj8jYVQfVHjjZQzEq5TMxJLGocfnPPt76AMAJ9i",
+    "time": "2026-12-20T07:58:21Z",
+    "match_id": "2401378"
+  }
 }

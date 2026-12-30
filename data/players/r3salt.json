@@ -3,7 +3,7 @@
   "nick": "r3salt",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9tSUpnMnUxdHlvNXBJd3JrU2txV0N2LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.bEod2i2FRCw5PHi_q1GIWWtQSmq8S3JZSGqvG8wafFg",
   "real_name": "Evgeny Frolov",
-  "crosshair_code": null,
+  "crosshair_code": "CSQqzCHBZQBdOWTsxcSfGWuUUm3kESFNwTHDvQiJ48C6Xm",
   "steamid64": "76561198350362302",
   "launch_options": "+exec autoexec.cfg -language english -allow_third_party_software",
   "tables": {
@@ -87,5 +87,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/r3salt.webp"
+  "avatar": "data/avatars/r3salt.webp",
+  "match_crosshair": {
+    "code": "CSQqzCHBZQBdOWTsxcSfGWuUUm3kESFNwTHDvQiJ48C6Xm",
+    "time": "2026-10-28T15:57:33Z",
+    "match_id": "2399710"
+  }
 }

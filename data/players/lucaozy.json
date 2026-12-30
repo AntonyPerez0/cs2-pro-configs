@@ -96,5 +96,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/lucaozy.webp"
+  "avatar": "data/avatars/lucaozy.webp",
+  "match_crosshair": {
+    "code": "CSGO-JZJWj-vvTZX-VaX33-qkCs9-YHSNN",
+    "time": "2026-09-24T22:58:49Z",
+    "match_id": "faceit:207"
+  }
 }

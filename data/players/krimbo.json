@@ -3,7 +3,7 @@
   "nick": "Krimbo",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy96REdMZFRCZ0lIYkIwUDJ1YjhrZ0ZGLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Qfdhcwx4W7MLnFeIWTngtKD5eCctavWMXu_cmo7b-yk",
   "real_name": "Karim Moussa",
-  "crosshair_code": null,
+  "crosshair_code": "CSAT9oHwRjwtRwnbXiF3wEVccNy3mPWPYC4rffcRxvzKQE",
   "steamid64": "76561198170631091",
   "launch_options": "-noforcemaccel -noforcemspd -noforcemparms -freq 360 -console -novid -tickrate 128 -language english",
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/krimbo.webp"
+  "avatar": "data/avatars/krimbo.webp",
+  "match_crosshair": {
+    "code": "CSsn2LzoonBqsG9aUXvSFu6Z7Hyo7ZVVcqOhpjiiJrZDzi",
+    "time": "2026-12-06T08:22:18Z",
+    "match_id": "2400786"
+  }
 }

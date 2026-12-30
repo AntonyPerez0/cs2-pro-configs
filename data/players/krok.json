@@ -77,5 +77,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/krok.webp"
+  "avatar": "data/avatars/krok.webp",
+  "match_crosshair": {
+    "code": "CSGO-AkTYm-syAcf-UKom7-tGKdM-mOJvM",
+    "time": "2025-09-12T17:59:45Z",
+    "match_id": "2385489"
+  }
 }

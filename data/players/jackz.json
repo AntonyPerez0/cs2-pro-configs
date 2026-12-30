@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/jackz.webp"
+  "avatar": "data/avatars/jackz.webp",
+  "match_crosshair": {
+    "code": "CSGO-NNt8d-CZnXQ-rbGZC-hXT5N-n5oQD",
+    "time": "2026-09-23T23:22:20Z",
+    "match_id": "faceit:219"
+  }
 }

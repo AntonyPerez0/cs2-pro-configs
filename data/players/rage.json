@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/rage.webp"
+  "avatar": "data/avatars/rage.webp",
+  "match_crosshair": {
+    "code": "CSGO-jTAVe-3EYQX-zvZ98-vBisR-6sWPA",
+    "time": "2026-05-26T13:52:11Z",
+    "match_id": "2394929"
+  }
 }

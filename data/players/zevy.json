@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/zevy.webp"
+  "avatar": "data/avatars/zevy.webp",
+  "match_crosshair": {
+    "code": "CSGO-x9GoL-DoDHY-Yaups-RYiYe-HAZ2Q",
+    "time": "2026-07-28T16:04:04Z",
+    "match_id": "2396225"
+  }
 }

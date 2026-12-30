@@ -3,7 +3,7 @@
   "nick": "fame",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9SeEdOdXZKVnBKX0dRYU5SRkhnWlVwLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.uJRDMzVoTipMYjua04Uo4EnZxPyHEJ7kHqoAsH1WNqU",
   "real_name": "Petr Bolyshev",
-  "crosshair_code": null,
+  "crosshair_code": "CSP3GsLLeDCK6a37Zcyctm3mnyzcRdPYDtuZbn6Q9K889e",
   "steamid64": "76561198080114546",
   "launch_options": "-freq 240 -console -novid -tickrate 128 +fps_max 400 +cl_interp_ratio 1 -allow_third_party_software -nojoy",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/fame.webp"
+  "avatar": "data/avatars/fame.webp",
+  "match_crosshair": {
+    "code": "CSr7iWfnsDYJpFY4i6MPUXnHnjLf59p2XYffChWhi5Gvre",
+    "time": "2026-12-13T08:35:36Z",
+    "match_id": "2400795"
+  }
 }

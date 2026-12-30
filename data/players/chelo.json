@@ -3,7 +3,7 @@
   "nick": "chelo",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9YOTczLVJiOVl0a2NpamRBMzEtdFZNLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.uW_HrrqFn3NZOTk67ypaReWPWShK_Fe8kkAkX7srR0c",
   "real_name": "Marcelo Cespedes",
-  "crosshair_code": null,
+  "crosshair_code": "CSwSh4vsb8WT5WH5EZi9LqetHSTJHLE44k9RVqoNj5tnmT",
   "steamid64": "76561198067763828",
   "launch_options": "-tickrate 128 -freq 240 -novid -high -console -nojoy",
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/chelo.webp"
+  "avatar": "data/avatars/chelo.webp",
+  "match_crosshair": {
+    "code": "CSOe3b99kdHzTfusQ35TR7vdXKoH6HUFuvWxYMZXshvmPG",
+    "time": "2026-11-29T12:25:02Z",
+    "match_id": "2400605"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "SHiPZ",
   "avatar_url": null,
   "real_name": "Georgi Grigorov",
-  "crosshair_code": null,
+  "crosshair_code": "CSkie8OKqzoHJ3Kp2dyBTqLJ3wSDrbhLQG3RGRvBosM8NN",
   "steamid64": "76561198215214621",
   "launch_options": null,
   "tables": {
@@ -87,5 +87,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0.3",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45"
+  },
+  "match_crosshair": {
+    "code": "CSkie8OKqzoHJ3Kp2dyBTqLJ3wSDrbhLQG3RGRvBosM8NN",
+    "time": "2026-11-10T18:40:00Z",
+    "match_id": "2400457"
   }
 }

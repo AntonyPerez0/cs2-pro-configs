@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/fostar.webp"
+  "avatar": "data/avatars/fostar.webp",
+  "match_crosshair": {
+    "code": "CSGO-bBD9e-TRz8C-5N9p4-LQnQ4-KS8SA",
+    "time": "2025-12-20T14:00:00Z",
+    "match_id": "2388702"
+  }
 }

@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/liazz.webp"
+  "avatar": "data/avatars/liazz.webp",
+  "match_crosshair": {
+    "code": "CSGO-fFQuB-XAQav-naWEV-KWmcf-OqB2P",
+    "time": "2026-09-27T09:50:56Z",
+    "match_id": "faceit:168"
+  }
 }

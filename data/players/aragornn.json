@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/aragornn.webp"
+  "avatar": "data/avatars/aragornn.webp",
+  "match_crosshair": {
+    "code": "CSGO-vjNBz-dfSQs-uK5EW-NqYCy-jn4xK",
+    "time": "2026-09-23T15:05:31Z",
+    "match_id": "faceit:228"
+  }
 }

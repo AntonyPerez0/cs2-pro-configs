@@ -3,7 +3,7 @@
   "nick": "Chr1zN",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9fMWNZVEo1RkljV0tmNnNwTGhkNzNmLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.WTeduHCm9sVKFJGPtVn_W0nVRrRX7DuGUw2-uxA_ux0",
   "real_name": "Christoffer Storgaard",
-  "crosshair_code": null,
+  "crosshair_code": "CSfbnhxt9fzTqqhRLCsziZEpJJLEUtzMrcfCHaSWSojiyE",
   "steamid64": "76561198292598811",
   "launch_options": "-d3d9ex -refresh 240 -tickrate 128 -novid -console",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.4",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/chr1zn.webp"
+  "avatar": "data/avatars/chr1zn.webp",
+  "match_crosshair": {
+    "code": "CS7CdGv4eTranhhMGjLdKCdxKJFHBN7WEPJFdZ25x79hkX",
+    "time": "2026-12-16T13:03:45Z",
+    "match_id": "2401168"
+  }
 }

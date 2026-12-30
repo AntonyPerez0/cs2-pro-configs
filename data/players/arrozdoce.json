@@ -96,5 +96,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/arrozdoce.webp"
+  "avatar": "data/avatars/arrozdoce.webp",
+  "match_crosshair": {
+    "code": "CSGO-39YYV-RFmuF-QpcOt-2zQFu-J9T8N",
+    "time": "2026-03-15T21:49:00Z",
+    "match_id": "2391613"
+  }
 }

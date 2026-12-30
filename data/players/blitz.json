@@ -3,7 +3,7 @@
   "nick": "bLitz",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9aTGx6YzZOME90d3RKczF4OE11VkhoLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.RD416P-o2mKpkJoAQV-xJ9iYblW0KWv0-NTNmcFy3cw",
   "real_name": "Garidmagnai Byambasuren",
-  "crosshair_code": null,
+  "crosshair_code": "CSKeQuQDkmnwWSyQxWKAc9OzrZEYd2azYsO3zBndWvtRvR",
   "steamid64": "76561198959824088",
   "launch_options": null,
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/blitz.webp"
+  "avatar": "data/avatars/blitz.webp",
+  "match_crosshair": {
+    "code": "CSBteVSVHmb2ARuMo6AqPGmQ3X35SmKjjDH6nczHpJyLnR",
+    "time": "2026-12-01T13:48:00Z",
+    "match_id": "2400614"
+  }
 }

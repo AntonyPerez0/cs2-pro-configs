@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/moriisko.webp"
+  "avatar": "data/avatars/moriisko.webp",
+  "match_crosshair": {
+    "code": "CSGO-33tjH-QWX3U-KcSnD-wu3wu-i2pxA",
+    "time": "2026-04-15T18:35:00Z",
+    "match_id": "2393297"
+  }
 }

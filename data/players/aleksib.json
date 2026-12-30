@@ -3,7 +3,7 @@
   "nick": "Aleksib",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy83LVR2aWFuVzc5eVdrMTNnZHctSmM1LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.AXQiirRCIi-HVSODccFsTgHabl4Rc1l0sZ4HsJEB0_U",
   "real_name": "Aleksi Virolainen",
-  "crosshair_code": null,
+  "crosshair_code": "CSDcomrJBKpqwRGP3676xoNKTGhHdCOaZ6xY5v5wUQHzyD",
   "steamid64": "76561198013243326",
   "launch_options": "-freq 360 -console -novid -tickrate 128",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/aleksib.webp"
+  "avatar": "data/avatars/aleksib.webp",
+  "match_crosshair": {
+    "code": "CSDcomrJBKpqwRGP3676xoNKTGhHdCOaZ6xY5v5wUQHzyD",
+    "time": "2026-12-13T13:49:07Z",
+    "match_id": "2400796"
+  }
 }

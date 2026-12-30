@@ -83,5 +83,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/drop.webp"
+  "avatar": "data/avatars/drop.webp",
+  "match_crosshair": {
+    "code": "CSGO-HypXi-WzhGm-9mFRp-PeVjp-J9T8N",
+    "time": "2026-04-15T14:49:06Z",
+    "match_id": "2393232"
+  }
 }

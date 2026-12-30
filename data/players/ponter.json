@@ -68,5 +68,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/ponter.webp"
+  "avatar": "data/avatars/ponter.webp",
+  "match_crosshair": {
+    "code": "CSGO-mzf8x-3RAFa-h9jPj-Busc2-kbhKP",
+    "time": "2026-09-24T13:53:13Z",
+    "match_id": "2398450"
+  }
 }

@@ -68,5 +68,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/hasteka.webp"
+  "avatar": "data/avatars/hasteka.webp",
+  "match_crosshair": {
+    "code": "CSGO-Q4Tck-ABUoU-RUnxt-wq4PF-htuWK",
+    "time": "2026-05-02T14:45:01Z",
+    "match_id": "2393596"
+  }
 }

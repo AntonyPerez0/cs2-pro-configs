@@ -3,7 +3,7 @@
   "nick": "TeSeS",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy84V1JxSHlqbXpKNkhxckc2WmtRMVZoLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Pbl0OgtRflBPIlCjX9Vm6CcXP-M-A1HvyV-mT853rrQ",
   "real_name": "René Madsen",
-  "crosshair_code": null,
+  "crosshair_code": "CSn7Vvb9oqvwrCvUrkCwcTcUC3TJiVnM9B36N3EiGUEbbX",
   "steamid64": "76561197996678278",
   "launch_options": null,
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/teses.webp"
+  "avatar": "data/avatars/teses.webp",
+  "match_crosshair": {
+    "code": "CS7OUHLFkK5XZqANxWHXh4tKymopbbFjjPwO2veyqEOPLX",
+    "time": "2026-12-05T13:26:52Z",
+    "match_id": "2400785"
+  }
 }

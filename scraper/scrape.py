@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Scrape CS2 pro settings from settings.gg into a static JSON/cfg dataset
-for the cs2-pro-configs website.
+Scrape CS2 pro settings from settings.gg, and the crosshair of each pro's newest
+match from procrosshairs.com, into a static JSON/cfg dataset for the
+cs2-pro-configs website.
 
 Outputs (repo root):
   data/index.json            - player list for the grid/search
   data/players/<slug>.json   - full record per player
   data/avatars/<slug>.<ext>  - player avatar (extension from the image bytes)
-  cfg/raw/<slug>.cfg         - full autoexec.cfg (verbatim from settings.gg, pre-patch format;
+  cfg/raw/<slug>.cfg         - full autoexec.cfg (verbatim from settings.gg, pre-patch or new format;
                                sitegen.py writes the converted cfg/<slug>.cfg)
 
 Usage:
@@ -17,19 +18,28 @@ Usage:
 import argparse
 import io
 import json
+import math
 import random
 import re
+import shutil
 import sys
 import threading
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
 
 BASE = "https://settings.gg"
+MATCHES = "https://procrosshairs.com"
+# Pros settings.gg has no profile for (curated by hand): only their match crosshair is known. The slug is
+# the one of their page here. Once settings.gg lists one of them, its profile is used instead, on that page.
+MATCH_ONLY = [
+    {"slug": "niko", "nick": "NiKo", "real_name": "Nikola Kovač", "steamid64": "76561198041683378"},
+]
 UA = (
     "cs2-pro-configs/1.0 (+https://github.com/AntonyPerez0/cs2-pro-configs; "
     "public settings aggregator, python-requests)"
@@ -69,12 +79,12 @@ class RateLimiter:
 limiter = RateLimiter(0.12)
 
 
-def fetch(url: str, tries: int = 4) -> requests.Response:
+def fetch(url: str, tries: int = 4, timeout: int = 30) -> requests.Response:
     last_exc = None
     for attempt in range(1, tries + 1):
         limiter.wait()
         try:
-            r = get_session().get(url, timeout=30)
+            r = get_session().get(url, timeout=timeout)
         except requests.RequestException as e:
             last_exc = e
             time.sleep(2 * attempt)
@@ -141,7 +151,8 @@ def demojibake(s):
         return s
 
 
-CROSSHAIR_RE = re.compile(r"(CSGO-[A-Za-z0-9]{5}(?:-[A-Za-z0-9]{5}){4})")
+# a share code of the crosshair system since Sept 22, 2026; the older "CSGO-" ones no longer import
+CROSSHAIR_RE = re.compile(r"(?<![A-Za-z0-9_-])CS[A-Za-z0-9]{44}(?![A-Za-z0-9_-])")
 STEAMID_RE = re.compile(r"procrosshairs\.com/player/(\d+)/")
 CONVAR_LINE_RE = re.compile(r'^"([^"]+)"\s*"([^"]*)"\s*$')
 # convar keys only: "say hi;bind mouse1 quit" "1" parses but is not a convar -
@@ -164,7 +175,7 @@ def parse_profile(html: str, slug: str) -> dict:
             rec["real_name"] = demojibake(d.get_text(strip=True))
 
     m = CROSSHAIR_RE.search(html)
-    rec["crosshair_code"] = m.group(1) if m else None
+    rec["crosshair_code"] = m.group(0) if m else None
 
     m = STEAMID_RE.search(html)
     rec["steamid64"] = m.group(1) if m else None
@@ -240,23 +251,10 @@ def scrape_player(entry: dict) -> dict:
         convars, raw_cfg = parse_config_zip(cr.content)
     except Exception as e:
         raise RuntimeError(f"config unreadable: {e}") from e
+    if not convars:
+        raise RuntimeError("config has no convars")
     rec["convars"] = convars
     rec["raw_cfg"] = raw_cfg
-
-    # avatar (downloaded once; kept on later runs)
-    existing = avatar_file(slug)
-    if existing:
-        rec["avatar"] = existing.relative_to(ROOT).as_posix()
-    elif entry.get("avatar_url"):
-        try:
-            ar = fetch(entry["avatar_url"])
-            ext = image_ext(ar.content) if ar.status_code == 200 else None
-            if ext:
-                path = ROOT / "data" / "avatars" / f"{slug}.{ext}"
-                path.write_bytes(ar.content)
-                rec["avatar"] = path.relative_to(ROOT).as_posix()
-        except Exception:
-            pass
 
     return rec
 
@@ -284,6 +282,30 @@ def avatar_file(slug: str):
     return None
 
 
+def update_avatar(rec: dict):
+    """Download the player's avatar when there is none yet or settings.gg's URL for it changed. A
+    failed download keeps the old file and URL, so the next run tries again."""
+    slug, url = rec["slug"], rec.get("avatar_url")
+    old_url = (previous_record(slug) or {}).get("avatar_url")
+    existing = avatar_file(slug)
+    if url and (not existing or url != old_url):
+        try:
+            ar = fetch(url)
+            ext = image_ext(ar.content) if ar.status_code == 200 else None
+            if not ext:
+                raise ValueError("not an image")
+            path = ROOT / "data" / "avatars" / f"{slug}.{ext}"
+            path.write_bytes(ar.content)
+            if existing and existing != path:
+                existing.unlink()
+            existing = path
+        except Exception:
+            if existing:
+                rec["avatar_url"] = old_url
+    if existing:
+        rec["avatar"] = existing.relative_to(ROOT).as_posix()
+
+
 def previous_record(slug: str):
     """Last committed record for a player, used when this run's scrape of
     them fails, so a transient error doesn't drop them from the site."""
@@ -293,12 +315,129 @@ def previous_record(slug: str):
         return None
 
 
+# --------------------------------------------------------------------------
+# what a full run checks and cleans up
+# --------------------------------------------------------------------------
+
+FIELDS = {
+    "DPI": lambda r: r.get("tables", {}).get("Mouse", {}).get("DPI"),
+    "sensitivity": lambda r: r.get("tables", {}).get("Mouse", {}).get("Mouse Sensitivity"),
+    "resolution": lambda r: r.get("tables", {}).get("Video Settings", {}).get("Resolution"),
+    "steamid64": lambda r: r.get("steamid64"),
+    "crosshair convars": lambda r: any(k.startswith("cl_crosshair") for k in r.get("convars", {})),
+}
+
+
+def lost_fields(records: list) -> list:
+    """The FIELDS that over 10% fewer players have than last run: settings.gg renamed or dropped
+    something. Match-only players never had them."""
+    before = [previous_record(f.stem) for f in (ROOT / "data" / "players").glob("*.json")]
+    lost = []
+    for name, has in FIELDS.items():
+        was, now = (sum(bool(has(r)) for r in group if r and not r.get("match_only")) for group in (before, records))
+        if now < was * 0.9:
+            lost.append(f"{name}: {now} players, {was} last run")
+    return lost
+
+
+def remove_departed(keep: set):
+    """Delete the page and files of every player whose slug isn't in `keep`."""
+    patterns = ["p/*", "cfg/*.cfg", "cfg/raw/*.cfg", "data/players/*.json"]
+    patterns += [f"data/avatars/*.{ext}" for ext in AVATAR_EXTS]
+    gone = set()
+    for path in [path for pattern in patterns for path in ROOT.glob(pattern)]:
+        if path.stem not in keep:
+            gone.add(path.stem)
+            shutil.rmtree(path) if path.is_dir() else path.unlink()
+    if gone:
+        print(f"      removed players no longer listed: {', '.join(sorted(gone))}")
+
+
+# --------------------------------------------------------------------------
+# newest match crosshair (procrosshairs.com)
+# --------------------------------------------------------------------------
+
+# Seconds in which match pages are requested. A normal run needs about 75 (one request per 0.12 s).
+# A page asked for last can take 26 more (two tries of 10 s, pauses of 2 and 4 s): 2 minutes in all.
+MATCH_BUDGET = 94
+MATCH_CODE_RE = re.compile(r"CS[A-Za-z0-9-]+")
+
+
+def astro_value(v):
+    """Astro's serialized props: every value is [type, value], type 1 an array; [type] alone is undefined."""
+    if len(v) == 1:
+        return None
+    kind, x = v
+    if kind == 1:
+        return [astro_value(i) for i in x]
+    return {k: astro_value(i) for k, i in x.items()} if isinstance(x, dict) else x
+
+
+def match_records(html: str) -> list:
+    """The per-match crosshair records on a procrosshairs.com player page."""
+    el = BeautifulSoup(html, "lxml").find(attrs={"component-export": "PlayerCrosshairs"})
+    if el is None:
+        raise ValueError("no PlayerCrosshairs element on the page")
+    props = astro_value([0, json.loads(el["props"])])
+    return [r for q in props["dehydratedState"]["queries"]
+            for page in (q["state"]["data"] or {}).get("pages", []) for r in page["data"]]
+
+
+def newest_match(records: list) -> dict:
+    """The newest record as stored in data/players/<slug>.json. Raises when it isn't as expected."""
+    if not records:
+        raise ValueError("no match crosshairs listed")
+    r = max(records, key=lambda r: int(r["created_at"]))
+    if not MATCH_CODE_RE.fullmatch(r["crosshair_code"]):
+        raise ValueError(f"not a crosshair code: {r['crosshair_code']!r}")
+    when = datetime.fromtimestamp(int(r["created_at"]) / 1000, timezone.utc)
+    return {
+        "code": r["crosshair_code"],
+        "time": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # a FACEIT match has no HLTV-style match id, only its own
+        "match_id": r["match_id"] or f"faceit:{r['faceit_match_id']}",
+    }
+
+
+def add_match_crosshairs(results: list, workers: int):
+    """Set match_crosshair on every record. A page that fails, changed or isn't reached in time
+    keeps the last known one and is logged; it never fails the player."""
+    deadline = time.monotonic() + MATCH_BUDGET
+
+    def update(rec):
+        try:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("out of time")
+            r = fetch(f"{MATCHES}/player/{rec['steamid64']}/{rec['slug']}", tries=2, timeout=10)
+            if r.status_code != 200:
+                raise RuntimeError(f"HTTP {r.status_code}")
+            rec["match_crosshair"] = newest_match(match_records(r.text))
+        except Exception as e:
+            last = (previous_record(rec["slug"]) or {}).get("match_crosshair")
+            if last:
+                rec["match_crosshair"] = last
+            return f"{rec['slug']}: {type(e).__name__}: {e} ({'kept the last known' if last else 'none known'})"
+
+    # random order, so when time runs out it isn't the same players every week
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        errors = [e for e in ex.map(update, random.sample(results, len(results))) if e]
+    print(f"      match crosshairs: {len(results) - len(errors)} read, {len(errors)} failed")
+    for e in errors[:20]:
+        print(f"        {e}")
+
+
+def round_edpi(dpi, sens) -> int:
+    """DPI x sensitivity, rounded as app.js's Math.round does. Cutting it off instead shows
+    400 x 2.3 (919.999... as a float) as 919."""
+    return math.floor(float(dpi) * float(sens) + 0.5)
+
+
 def edpi(rec: dict):
     mouse = rec.get("tables", {}).get("Mouse", {})
     dpi = mouse.get("DPI")
     sens = mouse.get("Mouse Sensitivity")
     try:
-        return int(float(dpi) * float(sens))
+        return round_edpi(dpi, sens)
     except (TypeError, ValueError):
         return None
 
@@ -332,11 +471,12 @@ def main():
     else:
         # a markup change on settings.gg can silently return a fraction of
         # the list; refuse to overwrite the dataset with it
+        # (MATCH_ONLY players are in the last count but never in the list)
         try:
-            prev_count = json.loads((ROOT / "data" / "index.json").read_text())["meta"]["count"]
+            prev_count = json.loads((ROOT / "data" / "index.json").read_text())["meta"]["count"] - len(MATCH_ONLY)
         except (OSError, ValueError, KeyError):
             prev_count = 0
-        if len(players) < prev_count * 0.8:
+        if len(players) < prev_count * 0.9:
             print(f"      only {len(players)} players vs {prev_count} last run - aborting", flush=True)
             sys.exit(1)
 
@@ -351,7 +491,9 @@ def main():
                 results[slug] = fut.result()
             except Exception as e:
                 failures.append((slug, str(e)))
-                prev = previous_record(slug)
+                # a curated player's profile is stored under their slug here, not settings.gg's
+                prev = previous_record(slug) or next(
+                    (r for m in MATCH_ONLY if (r := previous_record(m["slug"])) and r.get("source_slug") == slug), None)
                 if prev:
                     results[slug] = prev  # its cfg/raw/<slug>.cfg is left as-is
             done += 1
@@ -359,11 +501,31 @@ def main():
                 print(f"      {done}/{len(players)} done ({len(failures)} failed)", flush=True)
 
     # source order (settings.gg lists most recently updated first) - this is
-    # the site's "Recently updated" sort; completion order is random
+    # the site's "Featured" sort; completion order is random
+    fresh = set(results) - {slug for slug, _ in failures}
     results = [results[p["slug"]] for p in players if p["slug"] in results]
+    if not args.limit and (lost := lost_fields(results)):
+        print(f"      fields went missing - aborting: {'; '.join(lost)}")
+        sys.exit(1)
+
+    slugs = {p["slug"] for p in players}
+    updated = [r for r in results if r["slug"] in fresh]
+    # a curated player settings.gg lists under another slug keeps the page they have here
+    for m in MATCH_ONLY:
+        for rec in results:
+            if rec.get("steamid64") == m["steamid64"] and rec["slug"] != m["slug"] and m["slug"] not in slugs:
+                rec.update(slug=m["slug"], source_slug=rec["slug"])
+    listed = slugs | {r.get("steamid64") for r in results}
+    results += [{**p, "match_only": True} for p in MATCH_ONLY if not {p["slug"], p["steamid64"]} & listed]
+    add_match_crosshairs(results, args.workers)
+    # without a match crosshair there is nothing to show for a match-only player
+    results = [r for r in results if r.get("match_crosshair") or not r.get("match_only")]
 
     (ROOT / "data" / "players").mkdir(parents=True, exist_ok=True)
     (ROOT / "cfg" / "raw").mkdir(parents=True, exist_ok=True)
+    (ROOT / "data" / "avatars").mkdir(exist_ok=True)
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        list(ex.map(update_avatar, updated))
 
     index = []
     for rec in results:
@@ -390,7 +552,7 @@ def main():
             (ROOT / "cfg" / "raw" / f"{slug}.cfg").write_text(rec["raw_cfg"], encoding="utf-8")
 
     stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    meta = {"generated": stamp, "source": "https://settings.gg/players", "count": len(results)}
+    meta = {"generated": stamp, "date": stamp[:10], "source": "https://settings.gg/players", "count": len(results)}
     (ROOT / "data" / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     (ROOT / "data" / "index.json").write_text(
         json.dumps({"meta": meta, "players": index}, ensure_ascii=False, indent=2),
@@ -398,6 +560,9 @@ def main():
     )
 
     print(f"[3/3] wrote {len(results)} players -> data/, cfg/raw/", flush=True)
+    # by the fetched list, not the results: a failed profile deletes nobody
+    if not args.limit:
+        remove_departed({p["slug"] for p in players} | {m["slug"] for m in MATCH_ONLY})
     if failures:
         print(f"      failures ({len(failures)}):", flush=True)
         for slug, err in failures[:20]:

@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/travis.webp"
+  "avatar": "data/avatars/travis.webp",
+  "match_crosshair": {
+    "code": "CSGO-HT68d-badNS-qzufP-vbfqR-6skLJ",
+    "time": "2026-09-27T21:52:23Z",
+    "match_id": "faceit:25"
+  }
 }

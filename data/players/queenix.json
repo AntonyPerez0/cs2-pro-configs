@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.9",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/queenix.webp"
+  "avatar": "data/avatars/queenix.webp",
+  "match_crosshair": {
+    "code": "CSGO-P5RoL-wNcHn-aWyzv-abtvH-cwsRP",
+    "time": "2026-09-26T09:45:11Z",
+    "match_id": "faceit:190"
+  }
 }

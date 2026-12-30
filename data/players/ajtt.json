@@ -63,5 +63,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0.3",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
+  },
+  "match_crosshair": {
+    "code": "CSGO-WStUq-RCW7t-dmoQN-upvCt-R23JE",
+    "time": "2024-05-02T12:15:05Z",
+    "match_id": "2371740"
   }
 }

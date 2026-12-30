@@ -3,7 +3,7 @@
   "nick": "MistR",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy90Rm1GMWMzLXc2NDlkSTJiRk9OYmNlLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.LzKMhnneuUTE0OV6VNOq1QMSCu_NShDosYA7gLqNBqM",
   "real_name": "Mikkel Thomsen",
-  "crosshair_code": null,
+  "crosshair_code": "CShUb3YpSGK9A7s2HWHdUJZx7cZiHZvecbt7CYdtd5KXtY",
   "steamid64": "76561198188347379",
   "launch_options": "-maxdownloadsizemb 300 +fps_max 0 -freq 240 -console -novid -tickrate 128 +mat_queue_mode 2 -d3d9ex -nod3d9ex1 -allow_third_party_software cl_updaterate \"128\" cl_cmdrate \"128\"",
   "tables": {
@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/mistr.webp"
+  "avatar": "data/avatars/mistr.webp",
+  "match_crosshair": {
+    "code": "CScGcX8DuhPM7OZtqCiXSGkrYM45uNxbqUvMCveVNe69bV",
+    "time": "2026-12-18T21:28:08Z",
+    "match_id": "2401197"
+  }
 }

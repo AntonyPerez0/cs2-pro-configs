@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/stanislaw.webp"
+  "avatar": "data/avatars/stanislaw.webp",
+  "match_crosshair": {
+    "code": "CSAqD5fd7XySTtv3MuS3OXovsTZiEpGJaMiOCzB7Ykp2EN",
+    "time": "2026-12-16T14:57:30Z",
+    "match_id": "2401319"
+  }
 }

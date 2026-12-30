@@ -73,5 +73,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/moonwalk.webp"
+  "avatar": "data/avatars/moonwalk.webp",
+  "match_crosshair": {
+    "code": "CSGO-k73qn-2CNQG-qo5nv-rN6ZW-sRowG",
+    "time": "2026-09-28T15:22:30Z",
+    "match_id": "faceit:97"
+  }
 }

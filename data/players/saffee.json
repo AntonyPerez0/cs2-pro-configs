@@ -96,5 +96,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/saffee.webp"
+  "avatar": "data/avatars/saffee.webp",
+  "match_crosshair": {
+    "code": "CSGO-6dYfw-fnzGw-MvOFc-RoBBx-FcFmQ",
+    "time": "2026-09-27T18:55:37Z",
+    "match_id": "2398459"
+  }
 }

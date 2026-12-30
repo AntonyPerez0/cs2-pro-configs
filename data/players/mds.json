@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/mds.webp"
+  "avatar": "data/avatars/mds.webp",
+  "match_crosshair": {
+    "code": "CSGO-QFGo3-MAjuj-DddM3-qfahb-5bq3B",
+    "time": "2026-01-10T02:47:39Z",
+    "match_id": "2388987"
+  }
 }

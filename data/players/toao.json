@@ -80,5 +80,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/toao.webp"
+  "avatar": "data/avatars/toao.webp",
+  "match_crosshair": {
+    "code": "CSGO-vq3pv-3aLeH-SjB3f-qoD2m-NWeuB",
+    "time": "2025-09-27T07:45:00Z",
+    "match_id": "2386057"
+  }
 }

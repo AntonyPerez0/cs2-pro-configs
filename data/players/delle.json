@@ -69,5 +69,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/delle.webp"
+  "avatar": "data/avatars/delle.webp",
+  "match_crosshair": {
+    "code": "CSGO-ubchk-GarKK-Ur7km-HoeJu-uoKjC",
+    "time": "2025-09-25T14:49:14Z",
+    "match_id": "2386014"
+  }
 }

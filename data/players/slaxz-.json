@@ -3,7 +3,7 @@
   "nick": "slaxz-",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy95X0l4eFR4RXJVWXZSYWdfX19wNTRfLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.nAhRtxWOoOQm9s16krpddvakFaNG3Wyd-8-JCxLedDo",
   "real_name": "Fritz Dietrich",
-  "crosshair_code": null,
+  "crosshair_code": "CSe9XmNySuTLJzB6QMkq9TSkSvpHhybV29ttmPBQwNehoM",
   "steamid64": "76561198064353169",
   "launch_options": "-console",
   "tables": {
@@ -91,5 +91,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/slaxz-.webp"
+  "avatar": "data/avatars/slaxz-.webp",
+  "match_crosshair": {
+    "code": "CSBRBXz4CzBM6Q8raiHdeqU3scdGS8H54F4mxdVcYoekMS",
+    "time": "2026-11-26T07:44:20Z",
+    "match_id": "2400573"
+  }
 }

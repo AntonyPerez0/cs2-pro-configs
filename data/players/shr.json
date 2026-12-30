@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
+  },
+  "match_crosshair": {
+    "code": "CSGO-QAmya-GL39z-JEFmo-RqMiu-y8SZQ",
+    "time": "2026-09-23T18:55:14Z",
+    "match_id": "faceit:222"
   }
 }

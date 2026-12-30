@@ -77,5 +77,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/pr1metapz.webp"
+  "avatar": "data/avatars/pr1metapz.webp",
+  "match_crosshair": {
+    "code": "CSGO-EvvTA-D6U88-mXTHk-acm3G-bkMHA",
+    "time": "2026-07-23T20:20:20Z",
+    "match_id": "2396006"
+  }
 }

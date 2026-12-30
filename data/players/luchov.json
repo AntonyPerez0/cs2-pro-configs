@@ -3,7 +3,7 @@
   "nick": "luchov",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy93d2hHTndibXJhSmN6d1MwbUdFSHYtLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.LX7olwlcPIyn0utRyf2hMZBcR2JasDUBMZG-t9k8zak",
   "real_name": "Luciano Herrera",
-  "crosshair_code": null,
+  "crosshair_code": "CSb7uHXB989YebCcoiuafDiUKZntFPoXCVySN5sMcwOAYF",
   "steamid64": "76561198067722198",
   "launch_options": "-console -high -language english -rate 1000000",
   "tables": {
@@ -87,5 +87,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/luchov.webp"
+  "avatar": "data/avatars/luchov.webp",
+  "match_crosshair": {
+    "code": "CSDounmcVbi4TbMrjYTHCetjBDe5hDGTdaRBdvTMfePunP",
+    "time": "2026-12-21T00:45:38Z",
+    "match_id": "2401385"
+  }
 }

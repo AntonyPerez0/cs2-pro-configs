@@ -96,5 +96,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/cadian.webp"
+  "avatar": "data/avatars/cadian.webp",
+  "match_crosshair": {
+    "code": "CSGO-YyzT5-snAiO-8ZHLk-PVnQZ-C2zkG",
+    "time": "2026-07-23T20:20:20Z",
+    "match_id": "2396006"
+  }
 }

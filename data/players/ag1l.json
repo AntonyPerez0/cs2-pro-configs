@@ -3,7 +3,7 @@
   "nick": "Ag1l",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9RUWdGbm9IY0R5NFZVc0VYWFFXMklzLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Esgx1Q13hwLiOgHyX08gLJNvRiXSNH1IpUQlqN7ir3w",
   "real_name": "André Gil",
-  "crosshair_code": null,
+  "crosshair_code": "CSP3GsLLeDCK6a37Zcyctm3mnyzcRdPYDtuZbn6Q9K889e",
   "steamid64": "76561198186878873",
   "launch_options": "-noaafonts +cl_forcepreload 1 -tickrate 128 +fps_max 0 -novid -nojoy -fullscreen -limitvsconst -forcenovsync -softparticlesdefaultoff +r_dynamic 0 -freq 240 -r_emulate_gl -novid -lv 1",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/ag1l.webp"
+  "avatar": "data/avatars/ag1l.webp",
+  "match_crosshair": {
+    "code": "CS6FKoxAumjNn9JAeEGENwoV5jSfvjsS6AMRmdVNPyBHmV",
+    "time": "2026-12-01T16:02:34Z",
+    "match_id": "2400708"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "VINI",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy84ZUNFNkxybGIta1g4OUpvM2YyQm94LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19._8BD_NWTR4N4_NpD4jiQ_RIHj9H55_Ncz6-D5kXPGhk",
   "real_name": "Vinicius Figueiredo",
-  "crosshair_code": null,
+  "crosshair_code": "CSYkvC3pEORGpGkxWGzidqh62RNvofiQ47NAY5hjrJhOAe",
   "steamid64": "76561197996370184",
   "launch_options": "-tickrate 128",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/vini.webp"
+  "avatar": "data/avatars/vini.webp",
+  "match_crosshair": {
+    "code": "CSoks4hhDW6rqd7en38BhZwAYt7Gj453P5oSPQTOyHeTHD",
+    "time": "2026-11-29T12:25:02Z",
+    "match_id": "2400605"
+  }
 }

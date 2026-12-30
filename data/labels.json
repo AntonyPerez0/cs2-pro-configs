@@ -1,0 +1,9 @@
+{
+ "about": "Kept by hand; the scraper never writes this file. Players whose nick is easily taken for someone else's: `nick` is shown instead of the scraped one, and their page says who they are not, with a link to that player's page.",
+ "players": {
+  "niko-danish": {
+   "nick": "niko (Danish)",
+   "not": {"slug": "niko", "name": "NiKo (Nikola Kovač)"}
+  }
+ }
+}

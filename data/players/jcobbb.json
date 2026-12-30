@@ -3,7 +3,7 @@
   "nick": "jcobbb",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9FRW5RUjdKUDQ1RUNEV1B4ZnQyekhGLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.UcwE10acmSjqo9ghynepLhlJODjkjnDNg9cTeMGW5x0",
   "real_name": "Jakub Pietruszewski",
-  "crosshair_code": null,
+  "crosshair_code": "CSQSzavZ2TamUKz6ht34UjqkByqG2YpvRuFYCD3QYXoq2b",
   "steamid64": "76561198178737429",
   "launch_options": null,
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/jcobbb.webp"
+  "avatar": "data/avatars/jcobbb.webp",
+  "match_crosshair": {
+    "code": "CSC6ezAOXQSejRKRHpBwPtDSFY7ot9AtVCkK2xH6xw4pzA",
+    "time": "2026-11-26T07:49:19Z",
+    "match_id": "2400574"
+  }
 }

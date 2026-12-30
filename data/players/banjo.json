@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/banjo.webp"
+  "avatar": "data/avatars/banjo.webp",
+  "match_crosshair": {
+    "code": "CSGO-vvQ4j-GMcjR-K4ub9-QqT8L-aAweM",
+    "time": "2026-09-21T14:24:05Z",
+    "match_id": "2398056"
+  }
 }

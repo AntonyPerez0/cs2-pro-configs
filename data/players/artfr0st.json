@@ -3,7 +3,7 @@
   "nick": "ArtFr0st",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9TQzNsVl9sMFpBRlNIQ19CMEJ5X0VVLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.KuRjNx1ltMvjNP3dkJ2Ho34n0d8aa9nSMpbHueij5OI",
   "real_name": "Artem Kharitonov",
-  "crosshair_code": null,
+  "crosshair_code": "CSQsua3X8wimfafGCr53SVHXuh24XRs6cOG43uppfa6uxH",
   "steamid64": "76561198156778414",
   "launch_options": "-freq 360 +fps_max 0 +exec autoexec.cfg -allow_third_party_software",
   "tables": {
@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/artfr0st.webp"
+  "avatar": "data/avatars/artfr0st.webp",
+  "match_crosshair": {
+    "code": "CSfDpqj5JymFfjtW94a9rVKj6AhAh5cQ5fRVWATf2brZFL",
+    "time": "2026-12-13T08:35:36Z",
+    "match_id": "2400795"
+  }
 }

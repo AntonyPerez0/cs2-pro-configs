@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/patsi.webp"
+  "avatar": "data/avatars/patsi.webp",
+  "match_crosshair": {
+    "code": "CSGO-5aU5Y-bW6DS-ibY6Y-qLwiE-FksRP",
+    "time": "2026-09-26T22:48:34Z",
+    "match_id": "faceit:43"
+  }
 }

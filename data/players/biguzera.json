@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.9",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/biguzera.webp"
+  "avatar": "data/avatars/biguzera.webp",
+  "match_crosshair": {
+    "code": "CSGO-YHOTu-f4iA4-a3YDq-EaK4C-eamjD",
+    "time": "2026-09-27T18:55:37Z",
+    "match_id": "2398459"
+  }
 }

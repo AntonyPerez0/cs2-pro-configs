@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/hadji.webp"
+  "avatar": "data/avatars/hadji.webp",
+  "match_crosshair": {
+    "code": "CSGO-dDcmD-ju2Ye-eSqc8-AVdff-m4urD",
+    "time": "2026-02-24T15:48:21Z",
+    "match_id": "2390731"
+  }
 }

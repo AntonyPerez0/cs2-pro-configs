@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kauez.webp"
+  "avatar": "data/avatars/kauez.webp",
+  "match_crosshair": {
+    "code": "CSGO-Mj6Ez-JyK7C-p3jRG-VLEKB-yQLoD",
+    "time": "2026-04-15T14:49:06Z",
+    "match_id": "2393232"
+  }
 }

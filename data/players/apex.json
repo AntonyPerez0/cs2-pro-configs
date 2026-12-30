@@ -3,7 +3,7 @@
   "nick": "apEX",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy8zTTloMDhxdmwzWU9zYVJjQXZLaHM0LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.ex-RHHYKwkvNRWZXXbzd9UWpx20kwUpKa_-sFi3qrBs",
   "real_name": "Dan Madesclaire",
-  "crosshair_code": null,
+  "crosshair_code": "CSLC2GGwsjZOZFWe6UGbx6PDQpACsuk2bpErqvvF7eQNjc",
   "steamid64": "76561197989744167",
   "launch_options": "-console -refresh 360",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/apex.webp"
+  "avatar": "data/avatars/apex.webp",
+  "match_crosshair": {
+    "code": "CSssh7Eq7kTu7WGZrLuXeiHKnYBeYVafwmHrO5YROAh3HB",
+    "time": "2026-12-03T12:00:58Z",
+    "match_id": "2400769"
+  }
 }

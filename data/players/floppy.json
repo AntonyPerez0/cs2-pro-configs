@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
+  },
+  "match_crosshair": {
+    "code": "CSGO-e3OD6-HvJdM-r57xw-64ycw-RVYwP",
+    "time": "2024-12-03T04:46:55Z",
+    "match_id": "2377693"
   }
 }

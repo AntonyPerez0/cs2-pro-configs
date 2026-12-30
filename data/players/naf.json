@@ -3,7 +3,7 @@
   "nick": "NAF",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9Jc1dUSUgwWjhWRkgyN3hFTEc4WC1GLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.O5CQW0H6K7l3tpb1qKFrP4ElEeWlMpii6FLJVIe_a5s",
   "real_name": "Keith Markovic",
-  "crosshair_code": null,
+  "crosshair_code": "CSThwkEFs63W3UmOzk7raBHcXq8kx9NN25qGS3kH5yY7tW",
   "steamid64": "76561198001151695",
   "launch_options": null,
   "tables": {
@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/naf.webp"
+  "avatar": "data/avatars/naf.webp",
+  "match_crosshair": {
+    "code": "CSThwkEFs63W3UmOzk7raBHcXq8kx9NN25qGS3kH5yY7tW",
+    "time": "2026-11-30T06:57:49Z",
+    "match_id": "2400607"
+  }
 }

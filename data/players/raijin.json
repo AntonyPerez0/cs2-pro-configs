@@ -64,5 +64,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/raijin.webp"
+  "avatar": "data/avatars/raijin.webp",
+  "match_crosshair": {
+    "code": "CSrbsrXONBtB6pwJKFHRzaxfyvYzDwZzKE6wOJfFoPXFZB",
+    "time": "2026-11-15T19:26:32Z",
+    "match_id": "2400416"
+  }
 }

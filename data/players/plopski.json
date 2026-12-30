@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/plopski.webp"
+  "avatar": "data/avatars/plopski.webp",
+  "match_crosshair": {
+    "code": "CSwnT3MNducDkL2tDGqKTXTEYpK5ZCnYJPWixS9pSS6Y8F",
+    "time": "2026-12-16T14:57:30Z",
+    "match_id": "2401319"
+  }
 }

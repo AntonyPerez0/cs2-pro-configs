@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0.1",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/xotic.webp"
+  "avatar": "data/avatars/xotic.webp",
+  "match_crosshair": {
+    "code": "CSGO-xBJKX-vPsAm-tT25d-GiaAN-SEnfO",
+    "time": "2025-11-26T18:07:07Z",
+    "match_id": "2388052"
+  }
 }

@@ -2,19 +2,76 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found — CS2 Pro Configs</title>
   <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ff8a3c'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' font-family='monospace' font-weight='bold' fill='%231a0e02'%3ECS%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/assets/style.css?v=470bc98662">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181b21" media="(prefers-color-scheme: dark)">
+  
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>(function(d){d.className='js';try{var t=localStorage.getItem('copyprosta:theme');if(t==='dark'||t==='light')d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+  <link rel="stylesheet" href="/assets/style.css?v=a3beb6e805">
+  
 </head>
-<body data-page="plain">
-  <main class="wrap" style="min-height:70vh;display:flex;align-items:center;justify-content:center">
-    <div class="error-box">
-      <h1 style="margin-top:0">404 — page not found</h1>
-      <p>That player page doesn't exist.</p>
-      <p><a class="btn" href="/">Browse all pro configs</a></p>
+<body data-page="plain" data-names="/assets/names.json?v=962790329f">
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15A1.5 1.5 0 0 1 4 13.5V6a2 2 0 0 1 2-2h7.5A1.5 1.5 0 0 1 15 5.500"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.200-4.200"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.500" fill="currentColor"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.200A8 8 0 0 1 9.800 4a8 8 0 1 0 10.200 10.200Z"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14"/></symbol></svg>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="top" id="top">
+    <div class="wrap top-in">
+      <a class="logo" href="/"><svg class="mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8"/><path d="M14 6h4v7h-4zM14 19h4v7h-4zM6 14h7v4H6zM19 14h7v4h-7z"/></svg><span>copyprosta</span></a>
+      <button type="button" class="icon-btn find-btn needs-js" id="find" aria-expanded="false" aria-controls="find-form"><span class="sr-only">Search</span><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <form class="find needs-js" id="find-form" role="search" action="/" aria-label="All pages">
+        <label class="sr-only" for="find-q">Go to a player</label>
+        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="find-q" name="q" type="search" placeholder="Go to a player" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="find-list">
+        <ul class="find-list" id="find-list" role="listbox" aria-label="Players" hidden></ul>
+      </form>
+      <button type="button" class="icon-btn menu-btn needs-js" id="menu" aria-expanded="false" aria-controls="menu-panel"><span class="sr-only">Menu</span><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div class="menu" id="menu-panel">
+        <nav class="nav" id="nav" aria-label="Main">
+          <ul>
+            <li><a href="/#players">Players</a></li>
+            <li><a href="/#top10">Top 10</a></li>
+            <li><a href="/classic/">Classic</a></li>
+            <li><a href="/#how">How to paste</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="theme needs-js" id="theme" role="switch" aria-checked="false"><span class="theme-label">Dark mode</span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <div class="page-head missing">
+      <h1>Page not found</h1>
+      <p class="lead">There is no page at this address. The player may have been renamed or removed.</p>
+      <p class="actions"><a class="btn" href="/#players">See all players</a><a class="btn btn-2" href="/classic/">Classic configs</a></p>
     </div>
   </main>
+
+  <footer class="foot" id="foot">
+    <div class="wrap">
+      
+      <div class="foot-cols">
+        <div class="foot-about">
+          <a class="logo" href="/"><svg class="mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8"/><path d="M14 6h4v7h-4zM14 19h4v7h-4zM6 14h7v4H6zM19 14h7v4h-7z"/></svg><span>copyprosta</span></a>
+          <p>CS2 pros' settings as console commands you can copy and paste. An unofficial fan-made tool, not affiliated with Valve, HLTV, settings.gg, procrosshairs.com or any player. CS2 and Counter-Strike are trademarks of Valve.</p>
+        </div>
+        <nav aria-labelledby="foot-site"><h2 id="foot-site">Site</h2>
+          <ul><li><a href="/#players">All players</a></li><li><a href="/#top10">HLTV Top 10</a></li><li><a href="/classic/">Classic configs</a></li><li><a href="/#how">How to paste</a></li></ul></nav>
+        <nav aria-labelledby="foot-data"><h2 id="foot-data">Data and code</h2>
+          <ul><li><a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a></li><li><a href="https://procrosshairs.com" target="_blank" rel="noopener">procrosshairs.com</a></li><li><a href="https://github.com/AntonyPerez0/cs2-pro-configs" target="_blank" rel="noopener">Source on GitHub</a></li></ul></nav>
+      </div>
+      <div class="foot-end">
+        <label class="check needs-js"><input type="checkbox" id="slash" checked> Keyboard shortcut: <kbd>/</kbd> to search</label>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/assets/app.js?v=536f2b76b1"></script>
 </body>
 </html>

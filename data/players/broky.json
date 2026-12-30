@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/broky.webp"
+  "avatar": "data/avatars/broky.webp",
+  "match_crosshair": {
+    "code": "CSGO-vBPqC-DXDO5-LxjkU-WBSvZ-9mUCP",
+    "time": "2026-05-30T13:58:51Z",
+    "match_id": "2394321"
+  }
 }

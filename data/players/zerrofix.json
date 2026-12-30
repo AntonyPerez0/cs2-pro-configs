@@ -3,7 +3,7 @@
   "nick": "zeRRoFIX",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9aeFAzdWNBTXl6Xy1rWjd6eTF0M2E3LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.GdGS0iPcHX1cHX_hcVyS1R1R4CW5U22Q9HBKBm2ay1w",
   "real_name": "Eduard Petrovskyi",
-  "crosshair_code": null,
+  "crosshair_code": "CSqvLJtn4UrvzStpGJP9PjwVCYhsA44tkbwDWbeiLZKGhF",
   "steamid64": "76561199121088563",
   "launch_options": "-novid -freq 240 +mat_queue_mode 2 +cl_cmdrate 128 +cl_updaterate 128 +rate 786432 +fps_max 0 -noforcemparms -noforcemaccel -nojoy -high -console -threads 6 -d3d9ex -refresh 240 -tickrate 128 -language english",
   "tables": {
@@ -88,5 +88,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/zerrofix.webp"
+  "avatar": "data/avatars/zerrofix.webp",
+  "match_crosshair": {
+    "code": "CSRDMxFHyPuVy9rtXHUKsNLNowxZ7KZp2ojcwY2E8WnO6O",
+    "time": "2026-12-20T15:57:36Z",
+    "match_id": "2401203"
+  }
 }

@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/austin.webp"
+  "avatar": "data/avatars/austin.webp",
+  "match_crosshair": {
+    "code": "CSGO-fkWWk-898XV-GPF8k-3mdAi-vA57M",
+    "time": "2025-11-08T17:25:49Z",
+    "match_id": "2387967"
+  }
 }

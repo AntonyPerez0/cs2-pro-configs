@@ -68,5 +68,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/alpha.webp"
+  "avatar": "data/avatars/alpha.webp",
+  "match_crosshair": {
+    "code": "CSGO-rsrd8-jd9BM-aHn6M-fWJ3Y-WjPkO",
+    "time": "2026-09-24T15:55:27Z",
+    "match_id": "faceit:62"
+  }
 }

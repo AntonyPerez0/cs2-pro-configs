@@ -3,7 +3,7 @@
   "nick": "Grim",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9HMVA4TkJYQUpfa3dyLVNBRDEtcC1ZLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.6mhjTrAYJQYxWRkKprgR_qYd-AXUm-nDvkmHf6pt5Sw",
   "real_name": "Michael Wince",
-  "crosshair_code": null,
+  "crosshair_code": "CSe5YXervA7zRM3stGAYQ7JMXA2r6ThmcvmEWPjdnTrEPJ",
   "steamid64": "76561198191236195",
   "launch_options": "-freq 240 -d3d9ex -novid +mat_queue_mode 2 +fps_max 400 +cl_interp_ratio 1 -tickrate 128 +cl_cmdrate 128 +cl_updaterate 128 +cl_forcepreload 1",
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/grim.webp"
+  "avatar": "data/avatars/grim.webp",
+  "match_crosshair": {
+    "code": "CSe5YXervA7zRM3stGAYQ7JMXA2r6ThmcvmEWPjdnTrEPJ",
+    "time": "2026-10-11T18:19:35Z",
+    "match_id": "2399405"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "cptkurtka023",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9FcV9FWUVTb3hGSWZ6dGMwZ3VGTlBILnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.DJ3tsfuAwyg1UedhJCIPlIX-3bjCVVuZw0ZatvT6eR0",
   "real_name": "Arseniy Derevinskiy",
-  "crosshair_code": null,
+  "crosshair_code": "CSWP2PBwOoFExCviG8ddQum4RSQG6zjZyUOQ7idmH36xVO",
   "steamid64": "76561198136488014",
   "launch_options": "-novid -console -tickrate 128 + rate 786432 -cl_cmdrate 128 -cl_updaterate 128 +mat_queue_mode -1 -freq 240 -refresh 240 +cl_interp_ratio 1 -allow_third_party_software",
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/cptkurtka023.webp"
+  "avatar": "data/avatars/cptkurtka023.webp",
+  "match_crosshair": {
+    "code": "CSWP2PBwOoFExCviG8ddQum4RSQG6zjZyUOQ7idmH36xVO",
+    "time": "2026-12-20T15:57:36Z",
+    "match_id": "2401203"
+  }
 }

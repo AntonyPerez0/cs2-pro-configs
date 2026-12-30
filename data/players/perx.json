@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "1",
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
+  },
+  "match_crosshair": {
+    "code": "CSGO-8ay3p-vt27Y-XE32n-KA4Mp-fFuCQ",
+    "time": "2024-11-02T18:57:00Z",
+    "match_id": "2377277"
   }
 }

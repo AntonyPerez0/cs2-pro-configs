@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kei.webp"
+  "avatar": "data/avatars/kei.webp",
+  "match_crosshair": {
+    "code": "CSGO-8YJOC-wWqO3-fQAvK-6zzub-8VrJN",
+    "time": "2026-09-27T17:57:41Z",
+    "match_id": "faceit:151"
+  }
 }

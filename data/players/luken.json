@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/luken.webp"
+  "avatar": "data/avatars/luken.webp",
+  "match_crosshair": {
+    "code": "CSGO-2R3RD-dBh8Z-mBZZU-yA5mE-bkMHA",
+    "time": "2026-06-03T17:54:21Z",
+    "match_id": "2394855"
+  }
 }

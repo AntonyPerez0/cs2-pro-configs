@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/mlhzin.webp"
+  "avatar": "data/avatars/mlhzin.webp",
+  "match_crosshair": {
+    "code": "CSGO-vE82k-vrRPs-TOCY4-yfaJc-OKAfD",
+    "time": "2026-03-30T12:21:15Z",
+    "match_id": "2392536"
+  }
 }

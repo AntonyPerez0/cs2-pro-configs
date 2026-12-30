@@ -77,5 +77,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/bart4k.webp"
+  "avatar": "data/avatars/bart4k.webp",
+  "match_crosshair": {
+    "code": "CSGO-CmDiG-sCBHw-iiCH9-OadMa-Q3BfD",
+    "time": "2026-09-28T14:33:14Z",
+    "match_id": "faceit:100"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "naz",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy94NlpBVFo5UWNyYlZnRXBBZGZqSXhWLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.2Q_DjpXMziiZHyjSXjyebN30ndSYsIo5D9YBPUGbZHg",
   "real_name": "Nazareno Romero",
-  "crosshair_code": null,
+  "crosshair_code": "CSQzr8Fszf5zoevoF8equwbHFLBKBdEtLpYDQonBB6zeGG",
   "steamid64": "76561198077857805",
   "launch_options": null,
   "tables": {
@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0.1",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/naz.webp"
+  "avatar": "data/avatars/naz.webp",
+  "match_crosshair": {
+    "code": "CSJwqGGYJaaehNZHQ9ox9Yc3d8OPDcYHvEwNZK4T7cGsKZ",
+    "time": "2026-12-21T00:45:38Z",
+    "match_id": "2401385"
+  }
 }

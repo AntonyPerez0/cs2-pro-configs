@@ -3,7 +3,7 @@
   "nick": "XANTARES",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9aejRZRUI1WWRKNWZyWFJ6MUlGYklRLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.s_PdXYRd01gasv_7BKk3fuvURMwHYRzMeZEP9it4KyY",
   "real_name": "Ismailcan Dörtkardeş",
-  "crosshair_code": null,
+  "crosshair_code": "CSbTEaGDR5GhNAifhXfx8dnavVdRCvsLSCeTDvSS8ndJQE",
   "steamid64": "76561198044118796",
   "launch_options": "-noforcemaccel -noforcemspd -noforcemparms -freq 360 -novid -console -tickrate 128 -d3d9ex",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/xantares.webp"
+  "avatar": "data/avatars/xantares.webp",
+  "match_crosshair": {
+    "code": "CSbTEaGDR5GhNAifhXfx8dnavVdRCvsLSCeTDvSS8ndJQE",
+    "time": "2026-12-06T10:59:51Z",
+    "match_id": "2400787"
+  }
 }

@@ -76,5 +76,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/kwezz.webp"
+  "avatar": "data/avatars/kwezz.webp",
+  "match_crosshair": {
+    "code": "CSOmNsLuWbSVzB7WH8Epw8qCTsdzZAiZQuhbmzzhxtqpzA",
+    "time": "2026-12-18T16:31:37Z",
+    "match_id": "2401196"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "sirah",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9BMUNTUk90Q3JhdFJyTWk0YkpwajY2LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.kFZ9Izxn1PqB8M6TlRp7DfG_cRTRKoMxubTISiuKv10",
   "real_name": "William Kjærsgaard",
-  "crosshair_code": null,
+  "crosshair_code": "CSWPGeYajpojH3bbuBd4qQzymN44JiquDNSTUZNxVvGZ2c",
   "steamid64": "76561198308941038",
   "launch_options": "-freq 240 -console -novid -tickrate 128 -d3d9ex +cl_interp_ratio 1 -nojoy",
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/sirah.webp"
+  "avatar": "data/avatars/sirah.webp",
+  "match_crosshair": {
+    "code": "CSqvLJtn4UrvzStpGJP9PjwVCYhsA44tkbwDWbeiLZKGhF",
+    "time": "2026-12-03T05:55:56Z",
+    "match_id": "2400765"
+  }
 }

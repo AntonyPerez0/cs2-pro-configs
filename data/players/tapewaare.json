@@ -80,5 +80,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/tapewaare.webp"
+  "avatar": "data/avatars/tapewaare.webp",
+  "match_crosshair": {
+    "code": "CSGO-FVPNw-hV4s4-kpZ9A-a4OXx-MAbYO",
+    "time": "2026-04-02T09:36:41Z",
+    "match_id": "2392664"
+  }
 }

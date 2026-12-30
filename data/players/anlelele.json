@@ -3,7 +3,7 @@
   "nick": "Anlelele",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9DSzFJR2p3SzhTSm1IM0xLcU83VVRtLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.CXbOJn8jN9Z68cAR_kdUPNe2UyAWuTvt15rZK5SV9UA",
   "real_name": "Anton Huynh",
-  "crosshair_code": null,
+  "crosshair_code": "CSba3CG8dkFiWnUJoXsyqubrHwasZb5KFkNzRwXvA8ABfK",
   "steamid64": "76561198129799489",
   "launch_options": null,
   "tables": {
@@ -88,5 +88,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/anlelele.webp"
+  "avatar": "data/avatars/anlelele.webp",
+  "match_crosshair": {
+    "code": "CSEdromTGM7ij4BWeDiWRhvP5pGSYTZoO3TFLyE2uKT4PF",
+    "time": "2026-12-03T12:00:58Z",
+    "match_id": "2400769"
+  }
 }

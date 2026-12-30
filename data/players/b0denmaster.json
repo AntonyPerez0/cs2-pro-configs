@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/b0denmaster.webp"
+  "avatar": "data/avatars/b0denmaster.webp",
+  "match_crosshair": {
+    "code": "CSGO-9nTMc-O9ZJp-L6VJz-WirH7-eWfOQ",
+    "time": "2025-11-07T12:40:00Z",
+    "match_id": "2387871"
+  }
 }

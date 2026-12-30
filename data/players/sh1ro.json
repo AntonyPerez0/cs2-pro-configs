@@ -3,7 +3,7 @@
   "nick": "sh1ro",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9GelN4S2wxTllnZ2FFUk11QUkyR1hOLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.n5YyrdVkzFAWZzOFj28MxN_pItPjUBO63PsEzJOumQg",
   "real_name": "Dmitry Sokolov",
-  "crosshair_code": null,
+  "crosshair_code": "CSF68EZcNUK2tnJpxOs4a6YRNmBNMJMBaH5AjAS63CFNqF",
   "steamid64": "76561198081484775",
   "launch_options": "-console +exec autoexec.cfg",
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/sh1ro.webp"
+  "avatar": "data/avatars/sh1ro.webp",
+  "match_crosshair": {
+    "code": "CSBxKrcaLUVjhUmOKLuKNiNL9ZnKVo475iaKFOGKEDDO3Z",
+    "time": "2026-12-11T15:04:04Z",
+    "match_id": "2400792"
+  }
 }

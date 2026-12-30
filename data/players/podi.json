@@ -76,5 +76,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/podi.webp"
+  "avatar": "data/avatars/podi.webp",
+  "match_crosshair": {
+    "code": "CSGO-C9XmB-NBqKB-vTAkr-9PMLn-HAZ2Q",
+    "time": "2026-09-21T14:24:05Z",
+    "match_id": "2398056"
+  }
 }

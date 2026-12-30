@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kyuubii.webp"
+  "avatar": "data/avatars/kyuubii.webp",
+  "match_crosshair": {
+    "code": "CSGO-dtB2W-VhhLo-FavdL-BMxOi-ZetOH",
+    "time": "2026-09-18T18:15:00Z",
+    "match_id": "2397913"
+  }
 }

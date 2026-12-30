@@ -3,7 +3,7 @@
   "nick": "karrigan",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy80bm0tdjFhYXd4eTVTVXJ2ODFIOUpaLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Em36glKkDdIfF-OhNH5sLlh-OgR0B8zBWD3ZWVvNijs",
   "real_name": "Finn Andersen",
-  "crosshair_code": null,
+  "crosshair_code": "CSF5QOXSt8HsLzNDdXwUUWkR6JsQokQ6KmJxfNzrPurHwO",
   "steamid64": "76561197989430253",
   "launch_options": null,
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/karrigan.webp"
+  "avatar": "data/avatars/karrigan.webp",
+  "match_crosshair": {
+    "code": "CSeCp9XMQKXwce9Qh7kx6qMFeihKGPL5Qi6saXsfxtqpzA",
+    "time": "2026-12-05T13:26:52Z",
+    "match_id": "2400785"
+  }
 }

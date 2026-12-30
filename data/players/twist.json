@@ -3,7 +3,7 @@
   "nick": "twist",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9YU21rRUdvc1kwTVdCZHRrRVg0YUVFLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.OFnUIFDAL6hl3415ZP1omKx_XHRxmRtB5XPJXCZtEgM",
   "real_name": "Simon Eliasson",
-  "crosshair_code": null,
+  "crosshair_code": "CSOrscXLqUUwGpNt8p2NpxC2CoNqWXcRQwB8vhESkpATyF",
   "steamid64": "76561197980244859",
   "launch_options": null,
   "tables": {
@@ -92,5 +92,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/twist.webp"
+  "avatar": "data/avatars/twist.webp",
+  "match_crosshair": {
+    "code": "CSCDyLF3eaVYQZF8PrnjSorJuA8eRbZj4jJnfNzrPurHwO",
+    "time": "2026-11-30T16:30:40Z",
+    "match_id": "2400703"
+  }
 }

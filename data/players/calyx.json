@@ -96,5 +96,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/calyx.webp"
+  "avatar": "data/avatars/calyx.webp",
+  "match_crosshair": {
+    "code": "CSGO-o68UD-CboHL-XqYct-VRuTG-oZWWJ",
+    "time": "2026-09-28T22:10:31Z",
+    "match_id": "faceit:79"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "kensizor",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9nZ3dKQkdxUlNQdDhpcnRsTkVJbzJSLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.E6NZT3dnsi34uiKjMyuR-yg2RoLCoEswQOFSdWlF8N8",
   "real_name": "Artem Kapran",
-  "crosshair_code": null,
+  "crosshair_code": "CSOrscXLqUUwGpNt8p2NpxC2CoNqWXcRQwB8vhESkpATyF",
   "steamid64": "76561198382173659",
   "launch_options": null,
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kensizor.webp"
+  "avatar": "data/avatars/kensizor.webp",
+  "match_crosshair": {
+    "code": "CSBmvBPOVdAuArKb5apV3eszKeMrdQTDv8J3i3ftDeOSrB",
+    "time": "2026-12-20T18:51:51Z",
+    "match_id": "2401204"
+  }
 }

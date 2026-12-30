@@ -68,5 +68,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/thomas.webp"
+  "avatar": "data/avatars/thomas.webp",
+  "match_crosshair": {
+    "code": "CSGO-yVSuz-MysDX-z9ykC-38RDE-LSJvM",
+    "time": "2024-07-30T14:03:32Z",
+    "match_id": "2373780"
+  }
 }

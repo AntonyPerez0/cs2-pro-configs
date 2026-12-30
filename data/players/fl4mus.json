@@ -3,7 +3,7 @@
   "nick": "FL4MUS",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9pdDBpU2swMUlpQkZTYm51QVE4S2NxLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.xjWlXvdz1W3KYf7NzRaewLw1Tn-Z6qYfUONhiFCQMrw",
   "real_name": "Timur Marev",
-  "crosshair_code": null,
+  "crosshair_code": "CSwuiURW8hakMsqzsVO6AG55UXab5iEWQU2Ef3ftDeOSrB",
   "steamid64": "76561198014259134",
   "launch_options": null,
   "tables": {
@@ -105,5 +105,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/fl4mus.webp"
+  "avatar": "data/avatars/fl4mus.webp",
+  "match_crosshair": {
+    "code": "CSwuiURW8hakMsqzsVO6AG55UXab5iEWQU2Ef3ftDeOSrB",
+    "time": "2026-12-03T15:43:48Z",
+    "match_id": "2400718"
+  }
 }

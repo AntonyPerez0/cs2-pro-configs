@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/valde.webp"
+  "avatar": "data/avatars/valde.webp",
+  "match_crosshair": {
+    "code": "CSGO-ZAjPo-KArxU-u9XpQ-JpVfs-8HSuK",
+    "time": "2024-11-21T13:25:00Z",
+    "match_id": "2377034"
+  }
 }

@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/cool4st.webp"
+  "avatar": "data/avatars/cool4st.webp",
+  "match_crosshair": {
+    "code": "CSGGLCSkjiKKEC2i2fumKY3reTBXBR8F2Ru9DQiozddwYC",
+    "time": "2026-12-18T11:02:33Z",
+    "match_id": "2401375"
+  }
 }

@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/draken.webp"
+  "avatar": "data/avatars/draken.webp",
+  "match_crosshair": {
+    "code": "CSGO-J29Jc-WDCwx-VdLUG-szY5O-33LsE",
+    "time": "2025-11-07T16:45:00Z",
+    "match_id": "2387910"
+  }
 }

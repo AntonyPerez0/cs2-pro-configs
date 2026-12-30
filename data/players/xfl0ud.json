@@ -3,7 +3,7 @@
   "nick": "xfl0ud",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy95VHlLdDVRVHREaHRUT1RJVXVSdE9kLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.FkBLlM9IhmvaVoyPrhJsnqqIozU-Cd7mNdrcXqTEf20",
   "real_name": "Yasin Koç",
-  "crosshair_code": null,
+  "crosshair_code": "CSDZen2cmLswNvyEycFeFFLjqSFMqj8UfaKxSnCKdQt6tW",
   "steamid64": "76561198178209109",
   "launch_options": "-freq 240 -console -novid -tickrate 128",
   "tables": {
@@ -105,5 +105,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/xfl0ud.webp"
+  "avatar": "data/avatars/xfl0ud.webp",
+  "match_crosshair": {
+    "code": "CSyBbMwPtGp6CrttxFRZMTABu5qG653UOuWuB66rvF5c3Y",
+    "time": "2026-12-03T07:21:24Z",
+    "match_id": "2400766"
+  }
 }

@@ -96,5 +96,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/isak.webp"
+  "avatar": "data/avatars/isak.webp",
+  "match_crosshair": {
+    "code": "CSGO-U4zSG-6mGF7-V8pyQ-CL3Pj-KPBUM",
+    "time": "2026-03-23T15:37:07Z",
+    "match_id": "2391943"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "fear",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9WLWtGS0cyNkFKem9aSFAtNFdEMGt0LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Pyd8BY0wTulkAb6mWsqEoL2muTCAqEyiys6_TxJevD0",
   "real_name": "Rodion Smyk",
-  "crosshair_code": null,
+  "crosshair_code": "CSw8tqHyP8nNNd5BrkQncC9JGbsLaAokVbcY6pTwVZHHtZ",
   "steamid64": "76561198132026180",
   "launch_options": "-freq 240 -novid -console -tickrate 128",
   "tables": {
@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/fear.webp"
+  "avatar": "data/avatars/fear.webp",
+  "match_crosshair": {
+    "code": "CSvszdeSNmDdLWUZE9URJaeo88HA6e3HyYdLQqYLFQYhVP",
+    "time": "2026-12-18T21:27:06Z",
+    "match_id": "2401328"
+  }
 }

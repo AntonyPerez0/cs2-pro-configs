@@ -3,7 +3,7 @@
   "nick": "910",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9ZVXFOUGpTaXlmODBqU3BUSER6b29JLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.YTdr-ln2yI5D3Artjsh_Ymb2fFOkUvVKhBV2uU5ThkM",
   "real_name": "Usukhbayar Banzragch",
-  "crosshair_code": null,
+  "crosshair_code": "CSEdromTGM7ij4BWeDiWRhvP5pGSYTZoO3TFLyE2uKT4PF",
   "steamid64": "76561199203563345",
   "launch_options": null,
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/910.webp"
+  "avatar": "data/avatars/910.webp",
+  "match_crosshair": {
+    "code": "CSEdromTGM7ij4BWeDiWRhvP5pGSYTZoO3TFLyE2uKT4PF",
+    "time": "2026-12-01T13:48:00Z",
+    "match_id": "2400614"
+  }
 }

@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.9"
   },
-  "avatar": "data/avatars/tatazin.webp"
+  "avatar": "data/avatars/tatazin.webp",
+  "match_crosshair": {
+    "code": "CSGO-pQjSv-YQJzW-Dzen8-uGPjT-YcOUD",
+    "time": "2024-07-31T02:00:00Z",
+    "match_id": "2374152"
+  }
 }

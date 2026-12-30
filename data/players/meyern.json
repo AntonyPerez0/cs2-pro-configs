@@ -3,7 +3,7 @@
   "nick": "meyern",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9JQ2hvdHpQNW1WU3JxVnk0UFRIWXpLLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.M9DXt_7xj4_cYJIIBrhp69xr7r_w23XWgToZoPD9sWo",
   "real_name": "Ignacio Meyer",
-  "crosshair_code": null,
+  "crosshair_code": "CSCNx67BqpBPFCxHawHL6uuWnA4mrb9DjsauA6c6zTVK9i",
   "steamid64": "76561198195642865",
   "launch_options": "-console -high -freq 240 -tickrate 128",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/meyern.webp"
+  "avatar": "data/avatars/meyern.webp",
+  "match_crosshair": {
+    "code": "CSCNx67BqpBPFCxHawHL6uuWnA4mrb9DjsauA6c6zTVK9i",
+    "time": "2026-11-02T08:58:08Z",
+    "match_id": "2399860"
+  }
 }

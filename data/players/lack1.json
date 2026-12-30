@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/lack1.webp"
+  "avatar": "data/avatars/lack1.webp",
+  "match_crosshair": {
+    "code": "CSGO-7NEJS-qKWx2-GLurb-hKSW6-dv6KQ",
+    "time": "2026-03-02T10:54:10Z",
+    "match_id": "2390277"
+  }
 }

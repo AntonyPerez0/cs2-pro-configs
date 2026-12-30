@@ -3,7 +3,7 @@
   "nick": "noway",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9fV3FjZndsX3BlWXFPMncxX2tHRGpMLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.eekZ6oALyPZRhh8HhTNnDhP9Q4PNabZe0KSnZRKHvKo",
   "real_name": "Kaiky Santos",
-  "crosshair_code": null,
+  "crosshair_code": "CSKrpL6PaVwjkcNroTXaotar2GwGrTpY6OCGG3ZaoJMTsc",
   "steamid64": "76561198800209567",
   "launch_options": null,
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/noway.webp"
+  "avatar": "data/avatars/noway.webp",
+  "match_crosshair": {
+    "code": "CSAf7KCq9x968nYcMiERmpOnJC668LxnLL8cT3kH5yY7tW",
+    "time": "2026-11-29T12:25:02Z",
+    "match_id": "2400605"
+  }
 }

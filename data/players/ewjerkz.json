@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/ewjerkz.webp"
+  "avatar": "data/avatars/ewjerkz.webp",
+  "match_crosshair": {
+    "code": "CSJV8Ep64zTnpbhNiNaBTLFYGPq6hwFn6eGvj2fL4A6rQC",
+    "time": "2026-12-05T14:43:01Z",
+    "match_id": "2400726"
+  }
 }

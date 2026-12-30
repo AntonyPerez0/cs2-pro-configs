@@ -3,7 +3,7 @@
   "nick": "Cxzi",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9laFVFTG5JQzAwcDVwQTI4LUNPZ3JVLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.zBiO2JOAikogqtSzQBZkgJ5BKwO07jbm1VeurLHfhD8",
   "real_name": "Danny Strzelczyk",
-  "crosshair_code": null,
+  "crosshair_code": "CSEdromTGM7ij4BWeDiWRhvP5pGSYTZoO3TFLyE2uKT4PF",
   "steamid64": "76561198171719689",
   "launch_options": null,
   "tables": {
@@ -85,5 +85,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/cxzi.webp"
+  "avatar": "data/avatars/cxzi.webp",
+  "match_crosshair": {
+    "code": "CSEdromTGM7ij4BWeDiWRhvP5pGSYTZoO3TFLyE2uKT4PF",
+    "time": "2026-11-24T11:55:00Z",
+    "match_id": "2400563"
+  }
 }

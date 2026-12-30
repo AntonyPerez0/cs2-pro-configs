@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/l00m1.webp"
+  "avatar": "data/avatars/l00m1.webp",
+  "match_crosshair": {
+    "code": "CSGO-UMQdM-VRZLm-pdTKi-PdEq7-h7E3J",
+    "time": "2026-09-28T13:29:30Z",
+    "match_id": "faceit:4"
+  }
 }

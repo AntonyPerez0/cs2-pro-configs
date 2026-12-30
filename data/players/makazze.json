@@ -3,7 +3,7 @@
   "nick": "makazze",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9VNkttSUtIY3FnMk9wTXJObi1BcWs2LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Ewn3vSoThHKiyRn7xsSSaRJKv5mgTkhE5r7tWWPnJRY",
   "real_name": "Drin Shaqiri",
-  "crosshair_code": null,
+  "crosshair_code": "CSLvncEXwSxjR7DGJWthLJUfVKyy3z2kV8xk3Xn5eWmv9A",
   "steamid64": "76561199076189612",
   "launch_options": "-novid -tickrate 128 cl_updaterate 128 -refresh 240 -console – high -cl_interp_ratio 2 +cl_forcepreload 1",
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/makazze.webp"
+  "avatar": "data/avatars/makazze.webp",
+  "match_crosshair": {
+    "code": "CSvtbXDE8Mp5Ek6ByGKZEQXn9e6KTinTnqCKOiMztS724T",
+    "time": "2026-12-13T13:49:07Z",
+    "match_id": "2400796"
+  }
 }

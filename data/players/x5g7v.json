@@ -3,7 +3,7 @@
   "nick": "X5G7V",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9YTXlBanJlYjdKTXR3Y19BWmQ5SDAtLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.aHsNhhwSV7729pW0zuTQHyYoA_MngZywGU6IJINaugI",
   "real_name": "Daniil Maryshev",
-  "crosshair_code": null,
+  "crosshair_code": "CS6X7OvtzymyRxuxewXcLmrGQtcrAt3MVi3yYQXGV5bq8E",
   "steamid64": "76561198197951546",
   "launch_options": "-novid -tickrate 128 +rate 786432 -freq 144 +cl_updaterate 128 +cl_cmdrate 128 +cl_interp_ratio 1 +clientport 27017 +fps_max 300 -allow_third_party_software",
   "tables": {
@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/x5g7v.webp"
+  "avatar": "data/avatars/x5g7v.webp",
+  "match_crosshair": {
+    "code": "CS6X7OvtzymyRxuxewXcLmrGQtcrAt3MVi3yYQXGV5bq8E",
+    "time": "2026-10-28T13:12:24Z",
+    "match_id": "2399872"
+  }
 }

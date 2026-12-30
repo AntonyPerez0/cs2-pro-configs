@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/nekiz.webp"
+  "avatar": "data/avatars/nekiz.webp",
+  "match_crosshair": {
+    "code": "CSGO-uXom2-YNiKE-BdQVU-nsUSu-pevvE",
+    "time": "2026-06-03T17:54:21Z",
+    "match_id": "2394855"
+  }
 }

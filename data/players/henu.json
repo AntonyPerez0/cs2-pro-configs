@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/henu.webp"
+  "avatar": "data/avatars/henu.webp",
+  "match_crosshair": {
+    "code": "CSGO-MUooF-sMYmT-c9oox-ztm8A-mjyHL",
+    "time": "2024-10-18T14:21:47Z",
+    "match_id": "2376738"
+  }
 }

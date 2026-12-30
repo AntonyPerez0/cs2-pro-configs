@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/maden.webp"
+  "avatar": "data/avatars/maden.webp",
+  "match_crosshair": {
+    "code": "CSGO-nKoCU-DAEdM-3fHxq-atRMn-WphrM",
+    "time": "2026-02-27T17:09:30Z",
+    "match_id": "2390820"
+  }
 }

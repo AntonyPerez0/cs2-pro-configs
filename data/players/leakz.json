@@ -3,7 +3,7 @@
   "nick": "leakz",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9KZ0s4VHdIUmhOS3FMNFpudXpsbTVILnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Gf5bTGik00wEuC0X46CS0iaGaz7AUzpPZA9vKJhVwd8",
   "real_name": "Jamie Bugge West Jensen",
-  "crosshair_code": null,
+  "crosshair_code": "CSOzwu3rQ8oWJEBaUhs2CbRvPKawJGM7ArCrvvDn6mb9QB",
   "steamid64": "76561198304064574",
   "launch_options": "+exec autoexec -tickrate 128 -cl_cmdrate 128 -cl_updaterate 128 +fps_max 450 -novid -freq 240 -allow_third_party_software",
   "tables": {
@@ -86,5 +86,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45"
   },
-  "avatar": "data/avatars/leakz.webp"
+  "avatar": "data/avatars/leakz.webp",
+  "match_crosshair": {
+    "code": "CSOzwu3rQ8oWJEBaUhs2CbRvPKawJGM7ArCrvvDn6mb9QB",
+    "time": "2026-12-18T21:28:08Z",
+    "match_id": "2401197"
+  }
 }

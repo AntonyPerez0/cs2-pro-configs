@@ -3,7 +3,7 @@
   "nick": "b1t",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9DZ08zdmVpeFNZSDVPTUllUHR3cDF1LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.4bE9G_P_ymPjqiDnjGebJTRsCuPYLdDAc2AMWww8zo4",
   "real_name": "Valeriy Vakhovskiy",
-  "crosshair_code": null,
+  "crosshair_code": "CSiuObDzWBiXvWXr8UJU5TLsmhBNMJMBaH5AjAS63CFNqF",
   "steamid64": "76561198246607476",
   "launch_options": "+fps_max 500 -freq 360 -console -tickrate 128 -novid -rate 786432",
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/b1t.webp"
+  "avatar": "data/avatars/b1t.webp",
+  "match_crosshair": {
+    "code": "CSqvLJtn4UrvzStpGJP9PjwVCYhsA44tkbwDWbeiLZKGhF",
+    "time": "2026-12-13T13:49:07Z",
+    "match_id": "2400796"
+  }
 }

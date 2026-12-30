@@ -77,5 +77,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/pepo.webp"
+  "avatar": "data/avatars/pepo.webp",
+  "match_crosshair": {
+    "code": "CSGO-SSLrk-S5jKU-HJsD4-yk58a-9ApEM",
+    "time": "2025-10-12T17:51:15Z",
+    "match_id": "2386431"
+  }
 }

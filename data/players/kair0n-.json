@@ -3,7 +3,7 @@
   "nick": "KaiR0N-",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9vOE1hM3ExUmNqUG9fU0FkR3YwVWhsLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.fG4nv8puJZPz99ryHmo5RltQUak28C_cuEJXuAN2Cq4",
   "real_name": "Aleksandr Anashkin",
-  "crosshair_code": null,
+  "crosshair_code": "CS8jZZdWiBtTRpTuaFr5r5WHNPfyxjSvYLifWAoKcGtozA",
   "steamid64": "76561198157151718",
   "launch_options": "-tickrate 128 -freq 240 +rate 786432 -novid -high -cl_updaterate 128 -cl_cmdrate 128 +cl_interp_ratio 1 +cl_interp 1 +fps_max 320 -language german +mat_queue_mode 2",
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kair0n-.webp"
+  "avatar": "data/avatars/kair0n-.webp",
+  "match_crosshair": {
+    "code": "CS8jZZdWiBtTRpTuaFr5r5WHNPfyxjSvYLifWAoKcGtozA",
+    "time": "2026-12-04T05:55:50Z",
+    "match_id": "2400772"
+  }
 }

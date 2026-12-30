@@ -78,5 +78,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3"
   },
-  "avatar": "data/avatars/b1elany.webp"
+  "avatar": "data/avatars/b1elany.webp",
+  "match_crosshair": {
+    "code": "CSYmShw6mKYJdW6ZRbRaT3mDOEn66iyPt9Ww6LFLbZKGih",
+    "time": "2026-12-16T12:50:55Z",
+    "match_id": "2401169"
+  }
 }

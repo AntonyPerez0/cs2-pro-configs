@@ -64,5 +64,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/dennyslaw.webp"
+  "avatar": "data/avatars/dennyslaw.webp",
+  "match_crosshair": {
+    "code": "CSGO-4avXG-ooPae-JtQhL-jcY4v-LiyHL",
+    "time": "2025-02-09T09:51:46Z",
+    "match_id": "2379176"
+  }
 }

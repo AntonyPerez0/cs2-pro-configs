@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/fruitcupx.webp"
+  "avatar": "data/avatars/fruitcupx.webp",
+  "match_crosshair": {
+    "code": "CSGO-qKcSJ-3Sfox-kbv4M-jTUFc-NCmDA",
+    "time": "2026-02-06T23:26:27Z",
+    "match_id": "2389914"
+  }
 }

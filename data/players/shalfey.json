@@ -3,7 +3,7 @@
   "nick": "shalfey",
   "avatar_url": null,
   "real_name": "Aleksandr Marenov",
-  "crosshair_code": null,
+  "crosshair_code": "CSoYiFaZCTEUGi8PDYTC4aOpeTG5AnStbOf5knp8ZGpaGn",
   "steamid64": "76561198365697700",
   "launch_options": null,
   "tables": {
@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
+  },
+  "match_crosshair": {
+    "code": "CSAuRUbta6HMBWDjyePs8mmcdxqpcCdSMquk9uGeYVdMbY",
+    "time": "2026-12-03T15:43:48Z",
+    "match_id": "2400718"
   }
 }

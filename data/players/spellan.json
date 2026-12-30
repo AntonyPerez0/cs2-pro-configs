@@ -3,7 +3,7 @@
   "nick": "SPELLAN",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9TcVlubXF3X1FPREtOMGJWcmVHZ05GLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.iz6Li9RArdyJiyM97tERii_Gk-t3GQo-OSdeCU4q7iw",
   "real_name": "Teodor Nikolov",
-  "crosshair_code": null,
+  "crosshair_code": "CSXSHy84fFnhAFXNROS5Z5f2EEWoddFD6tkVtFCVi9JDAA",
   "steamid64": "76561198156369374",
   "launch_options": null,
   "tables": {
@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/spellan.webp"
+  "avatar": "data/avatars/spellan.webp",
+  "match_crosshair": {
+    "code": "CSXSHy84fFnhAFXNROS5Z5f2EEWoddFD6tkVtFCVi9JDAA",
+    "time": "2026-11-10T18:40:00Z",
+    "match_id": "2400457"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "siuhy",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9iSFFLeEQ1ak5aMm4xWXBlWWVlVEE2LnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.oEVPP23KJGGTWI23M7SqtXgam6jStarPN0tHHqRLgtM",
   "real_name": "Kamil Szkaradek",
-  "crosshair_code": null,
+  "crosshair_code": "CSUxjvBKxbaTKG5sfdufqzDvzeAiaTuveQmT6XFOvWmvAc",
   "steamid64": "76561198150673360",
   "launch_options": "-freq 360 -novid -console -tickrate 128 -allow_third_party_software",
   "tables": {
@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/siuhy.webp"
+  "avatar": "data/avatars/siuhy.webp",
+  "match_crosshair": {
+    "code": "CSM56sJA5mZNZc3F7KZcUYtK2ywjxKf9B2pmG2oOjHJ75P",
+    "time": "2026-12-03T12:00:58Z",
+    "match_id": "2400769"
+  }
 }

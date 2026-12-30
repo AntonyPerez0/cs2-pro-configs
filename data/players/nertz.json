@@ -3,7 +3,7 @@
   "nick": "NertZ",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9mVmIta2l4cUUxZWtreGRXUUlNbjhWLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Pqo2ZbbIWWtYlTu4BJvLrEyXK2I6WvvNCC_pHuD3uaA",
   "real_name": "Guy Iluz",
-  "crosshair_code": null,
+  "crosshair_code": "CSepLVoksm3C6LSyXD889ffQ6rawDimQ7fqJkkaAaJhO9C",
   "steamid64": "76561198053126645",
   "launch_options": "-novid -tickrate 128",
   "tables": {
@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3"
   },
-  "avatar": "data/avatars/nertz.webp"
+  "avatar": "data/avatars/nertz.webp",
+  "match_crosshair": {
+    "code": "CSnCWacMELAywHFtWjRCPC6H3UQsA44tkbwDWbeiLZKGhF",
+    "time": "2026-12-05T12:38:52Z",
+    "match_id": "2400784"
+  }
 }

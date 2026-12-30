@@ -3,7 +3,7 @@
   "nick": "S1ren",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy96dTM3ZVJyREdMd2hmNTFGYWhtVDRVLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.UWnWwemOtUxaOQZUehXCyWsSsMeuJ8djugDhQ9IuAqA",
   "real_name": "Pavel Ogloblin",
-  "crosshair_code": null,
+  "crosshair_code": "CShmMTPaXXdWoe8HBSP73RGf2VNoKbvTaveDvb8dwLVDPJ",
   "steamid64": "76561198167785069",
   "launch_options": null,
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/s1ren.webp"
+  "avatar": "data/avatars/s1ren.webp",
+  "match_crosshair": {
+    "code": "CSuXqDO4h2ztDCOuJVj7rsOdEsajPaMVUj7qeaWdASM5pG",
+    "time": "2026-12-03T09:20:40Z",
+    "match_id": "2400767"
+  }
 }

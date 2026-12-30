@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/issaa.webp"
+  "avatar": "data/avatars/issaa.webp",
+  "match_crosshair": {
+    "code": "CSGO-MMQuh-Hs3Sj-Qv9zd-VaCmc-3QqNO",
+    "time": "2025-09-22T08:00:00Z",
+    "match_id": "2385823"
+  }
 }

@@ -3,7 +3,7 @@
   "nick": "jackasmo",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy91SWJKazBwa2pnd3pFWnMyUTlhZWNkLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.aCCxPKAD3_e0DFHLoZbe--Y7h0sj3CTFH7aEl1_STwQ",
   "real_name": "Nikita Skyba",
-  "crosshair_code": null,
+  "crosshair_code": "CSb7uHXB989YebCcoiuafDiUKZntFPoXCVySN5sMcwOAYF",
   "steamid64": "76561198446445284",
   "launch_options": "-allow_third_party_software",
   "tables": {
@@ -89,5 +89,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/jackasmo.webp"
+  "avatar": "data/avatars/jackasmo.webp",
+  "match_crosshair": {
+    "code": "CSn4cOruMyodMmoZwhfh47OdPusAWyNivUeO4OMo6mb9QB",
+    "time": "2026-12-18T21:27:06Z",
+    "match_id": "2401328"
+  }
 }

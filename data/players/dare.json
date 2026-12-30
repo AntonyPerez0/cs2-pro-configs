@@ -73,5 +73,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0.5",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
+  },
+  "match_crosshair": {
+    "code": "CSGO-fcmA8-E68oK-H4SMG-BS5YA-ARrhH",
+    "time": "2026-09-23T18:53:03Z",
+    "match_id": "faceit:223"
   }
 }

@@ -3,7 +3,7 @@
   "nick": "ksloks",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9XazNWcHFmYzMtaGptWlVlNjBZMk1NLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.XRfgqLGUBu4k-83F2hzyxXZ7uL52kUCr0_3_aJG5n_s",
   "real_name": "Italo Meinberg",
-  "crosshair_code": null,
+  "crosshair_code": "CS8yB8KxRQvjTFaWErZqF9THnnbvfpzvQBjipPY89W9JNQ",
   "steamid64": "76561198257770857",
   "launch_options": null,
   "tables": {
@@ -89,5 +89,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/ksloks.webp"
+  "avatar": "data/avatars/ksloks.webp",
+  "match_crosshair": {
+    "code": "CSTqLGOBsJ9WTp2LUQ2uNHoVucw2rpXYJKajSEXrMf9dDS",
+    "time": "2026-12-06T08:22:18Z",
+    "match_id": "2400786"
+  }
 }

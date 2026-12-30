@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/woro2k.webp"
+  "avatar": "data/avatars/woro2k.webp",
+  "match_crosshair": {
+    "code": "CSGO-VK5tn-Aeijo-Cswma-iqUQi-R26mA",
+    "time": "2026-09-24T18:38:06Z",
+    "match_id": "faceit:213"
+  }
 }

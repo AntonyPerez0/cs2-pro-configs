@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/marix.webp"
+  "avatar": "data/avatars/marix.webp",
+  "match_crosshair": {
+    "code": "CSGO-Ayhnm-cSPne-wMqnS-r8YVa-42FyB",
+    "time": "2026-09-06T14:00:00Z",
+    "match_id": "2397630"
+  }
 }

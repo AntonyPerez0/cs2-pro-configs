@@ -3,7 +3,7 @@
   "nick": "Spinx",
   "avatar_url": "https://d2u7lpenthl7es.cloudfront.net/eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ3aWR0aCI6MjAwLCJoZWlnaHQiOjIwMCwia2V5IjoiYXZhdGFycy9KQWt1UnFmc00yUUgtM2pNOU14eURjLnBuZyIsImlhdCI6MSwicmVjdCI6eyJsZWZ0Ijo4MCwidG9wIjowLCJ3aWR0aCI6MjQwLCJoZWlnaHQiOjI0MH19.Tj9AXvVB16UcKIVYFae5ZJDWA5Nmy4de5o9Jr6M0gLs",
   "real_name": "Lotan Giladi",
-  "crosshair_code": null,
+  "crosshair_code": "CSM9yeif5somwBWXz5xPknj5SjSSH6vKEODqo6d4eWmv9A",
   "steamid64": "76561198063336407",
   "launch_options": null,
   "tables": {
@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/spinx.webp"
+  "avatar": "data/avatars/spinx.webp",
+  "match_crosshair": {
+    "code": "CSqvLJtn4UrvzStpGJP9PjwVCYhsA44tkbwDWbeiLZKGhF",
+    "time": "2026-12-06T14:16:29Z",
+    "match_id": "2400788"
+  }
 }

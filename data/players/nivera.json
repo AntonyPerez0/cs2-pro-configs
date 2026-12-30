@@ -75,5 +75,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/nivera.webp"
+  "avatar": "data/avatars/nivera.webp",
+  "match_crosshair": {
+    "code": "CSGO-AGEmB-W2XE2-zY3kY-fjkVv-4jTiA",
+    "time": "2024-08-29T11:18:02Z",
+    "match_id": "2375109"
+  }
 }

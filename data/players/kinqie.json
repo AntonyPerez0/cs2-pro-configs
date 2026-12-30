@@ -67,5 +67,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/kinqie.webp"
+  "avatar": "data/avatars/kinqie.webp",
+  "match_crosshair": {
+    "code": "CSGO-aBuBQ-4zusO-vByXH-QqLbQ-DwxsP",
+    "time": "2026-01-27T19:07:28Z",
+    "match_id": "2389135"
+  }
 }

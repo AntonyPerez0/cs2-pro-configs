@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/nealan.webp"
+  "avatar": "data/avatars/nealan.webp",
+  "match_crosshair": {
+    "code": "CSGuzAH7Zboq97MXrTWGU6oJQOWnLDKVCyVK7GhL4A6rQC",
+    "time": "2026-12-19T05:30:00Z",
+    "match_id": "2401370"
+  }
 }
