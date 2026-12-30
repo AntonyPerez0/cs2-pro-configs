@@ -30,7 +30,8 @@ https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 1. Open a player page from the list on the site.
 2. Hit **Copy crosshair**, a single section, or the **full config**, which may come in
    several parts.
-3. In CS2, open the console (`~` or `` ` `` key), paste, press Enter. For the full
+3. The CS2 console is off by default: turn it on in Settings → Game → Enable Developer
+   Console → Yes. Open it with `~` (the key below Esc), paste, press Enter. For the full
    config, paste and Enter each part in turn.
 
 Where the site has the share code of the crosshair a page shows, **Copy share code**

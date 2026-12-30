@@ -885,6 +885,7 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
       {download}
       {full_link}
     </div>
+    {CONSOLE_HINT}
     {crosshair_section_html(rec, xp, reference)}
 
     {full_config}
@@ -969,6 +970,11 @@ def related_players_html(rec, related) -> str:
       <ul class="related-list">{items}</ul>
       <p class="note">{"Closest to " + esc(nick) + "'s eDPI (DPI × sensitivity). " if by_edpi else ""}Or browse {", ".join(more[:-1])} and {more[-1]}.</p>
     </section>'''
+
+
+# under the head buttons of every player and classic page, so it is read before the first paste
+CONSOLE_HINT = ('<p class="note">The CS2 console is off by default: turn it on in <b>Settings → Game → Enable Developer '
+                'Console → Yes</b>. <b>~</b> is the key below Esc.</p>')
 
 
 def full_config_html(parts, cfg_href: str, cfg_name: str) -> str:
@@ -1323,6 +1329,7 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
       <a class="btn ghost" href="{cfg_href}" download="{esc(rec["slug"])}.cfg">Download .cfg</a>
       {'<a class="btn ghost" href="#full-config">Full config ↓</a>' if parts else ""}
     </div>
+    {CONSOLE_HINT}
     {crosshair_section_html(rec, xp, reference, source_note=source_note)}
     {full_config_html(parts, cfg_href, rec["slug"])}
     {category_sections_html(rec)}
@@ -1595,7 +1602,7 @@ def index_page(players, top10_data, generated, crosshairs, classic=None, top20_d
       <div class="steps">
         <div class="step"><b><span class="num">1</span>Pick a pro</b>Search by nickname and open their profile.</div>
         <div class="step"><b><span class="num">2</span>Copy the config</b>Grab the crosshair, a single section, or the full config (in 2–3 parts).</div>
-        <div class="step"><b><span class="num">3</span>Paste in CS2 console</b>Press <b>~</b> in CS2, paste, Enter. Or download the .cfg and <code>exec</code> it.</div>
+        <div class="step"><b><span class="num">3</span>Paste in CS2 console</b>The console is off by default: turn it on in Settings → Game → Enable Developer Console → Yes. Press <b>~</b> (the key below Esc), paste, Enter. Or download the .cfg and <code>exec</code> it.</div>
       </div>
     </div>
 

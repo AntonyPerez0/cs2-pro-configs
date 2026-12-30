@@ -420,6 +420,31 @@ check("the DPI matcher is told the pro's m_yaw",
       [json.loads(re.search(r'id="player-data">(.*?)</script>', pages[k], re.S).group(1))["m_yaw"]
        for k in ("player page", "classic page")], ["0.0165"] * 2)
 
+# ---- visitors are told how to turn on the console: once, before anything they can paste ----
+def console_hints(text):
+    """How often the text names the setting, and whether it gives the whole path and the key."""
+    plain = " ".join(html.unescape(re.sub(r"<[^>]+>", "", text)).split())
+    return (plain.count("Developer Console"),
+            "off by default: turn it on in Settings → Game → Enable Developer Console → Yes" in plain,
+            "key below Esc" in plain)
+
+
+no_hint = []
+for f in [*(ROOT / "p").glob("*/index.html"), *(ROOT / "classic").glob("*/*/index.html")]:
+    page = f.read_text(encoding="utf-8")
+    # between the head buttons and the first section, where the first copy button is or comes next
+    top = page.partition('<div class="head-actions">')[2].partition("<section")[0]
+    if console_hints(page) != (1, True, True) or console_hints(top) != (1, True, True):
+        no_hint.append(str(f.parent.relative_to(ROOT)))
+check("every player and classic page says how to turn on the console, once, by the first copy button",
+      sorted(no_hint)[:5], [])
+home_page = (ROOT / "index.html").read_text(encoding="utf-8")
+home_steps = home_page.partition('<div class="steps">')[2].partition("<section")[0]
+check("home steps say how to turn on the console, once", (console_hints(home_page), console_hints(home_steps)),
+      ((1, True, True),) * 2)
+check("README says how to turn on the console, once",
+      console_hints((ROOT / "README.md").read_text(encoding="utf-8")), (1, True, True))
+
 # ---- every page loads the current app.js / style.css (hash-versioned URLs, so no cached old copy) ----
 want = {n: hashlib.sha256((ROOT / "assets" / n).read_bytes()).hexdigest()[:10] for n in ("app.js", "style.css")}
 stale = []
