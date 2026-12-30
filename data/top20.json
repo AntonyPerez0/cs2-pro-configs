@@ -1,0 +1,15 @@
+{
+  "year": 2026,
+  "sourceUrl": "https://www.hltv.org/news/46291/top-20-players-of-2026-introduction",
+  "note": "Places are revealed one a day until 4th place on 8 January, and the top 3 at the HLTV Awards on 9 January 2027. Only places HLTV has announced are shown.",
+  "players": [
+    { "rank": 13, "nick": "makazze", "team": "Natus Vincere", "hltv": "https://www.hltv.org/news/46332/top-20-players-of-2026-makazze-13", "asOf": "2026-12-30" },
+    { "rank": 14, "nick": "HeavyGod", "team": "G2", "hltv": "https://www.hltv.org/news/46328/top-20-players-of-2026-heavygod-14", "asOf": "2026-12-30" },
+    { "rank": 15, "nick": "NiKo", "team": "Falcons", "hltv": "https://www.hltv.org/news/46326/top-20-players-of-2026-niko-15", "asOf": "2026-12-30" },
+    { "rank": 16, "nick": "Wicadia", "team": "Aurora", "hltv": "https://www.hltv.org/news/46318/top-20-players-of-2026-wicadia-16", "asOf": "2026-12-30" },
+    { "rank": 17, "nick": "latto", "team": "Legacy", "hltv": "https://www.hltv.org/news/46315/top-20-players-of-2026-latto-17", "asOf": "2026-12-30" },
+    { "rank": 18, "nick": "xertioN", "team": "MOUZ", "hltv": "https://www.hltv.org/news/46313/top-20-players-of-2026-xertion-18", "asOf": "2026-12-30" },
+    { "rank": 19, "nick": "YEKINDAR", "team": "FURIA", "hltv": "https://www.hltv.org/news/46306/top-20-players-of-2026-yekindar-19", "asOf": "2026-12-30" },
+    { "rank": 20, "nick": "dem0n", "team": "FUT", "hltv": "https://www.hltv.org/news/46300/top-20-players-of-2026-dem0n-20", "asOf": "2026-12-30" }
+  ]
+}

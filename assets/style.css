@@ -89,15 +89,15 @@ a:hover { text-decoration: underline; }
   display: grid; gap: 10px;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
-.top10-card a {
+.top10-card > a {
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
   background: var(--panel); border: 1px solid var(--line);
   border-radius: 14px; padding: 16px 10px 12px; text-align: center;
   color: var(--text); transition: border-color 0.15s, transform 0.15s;
 }
-.top10-card a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
-.top10-card[data-rank="1"] a { border-color: rgba(255, 190, 70, 0.55); }
+.top10-card > a:hover { text-decoration: none; border-color: var(--accent); transform: translateY(-2px); }
+.top10-card[data-rank="1"] > a { border-color: rgba(255, 190, 70, 0.55); }
 .top10-rank {
   position: absolute; top: 8px; left: 8px;
   font-family: var(--mono); font-size: 11px; font-weight: 700;
@@ -108,6 +108,7 @@ a:hover { text-decoration: underline; }
 .top10-nick { font-weight: 700; font-size: 14px; margin-top: 2px; }
 .top10-team { color: var(--muted); font-size: 11.5px; min-height: 16px; }
 .top10-note { color: var(--faint); font-size: 12px; margin: 10px 0 0; }
+.top10-card .top10-note { text-align: center; margin-top: 4px; }
 
 /* ---------- accessibility ---------- */
 .sr-only {
@@ -125,7 +126,7 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .toast, .card, .top10-card a, .btn { transition: none; }
+  .toast, .card, .top10-card > a, .btn { transition: none; }
 }
 
 /* ---------- search ---------- */

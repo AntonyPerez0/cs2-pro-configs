@@ -23,8 +23,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from sitegen import (CS2_CONVARS, LINE_LIMIT, adaptation_notes, chunk, console_line, console_parts,  # noqa: E402
-                     crosshair_section_html, full_commands, full_config_html, json_script, launch_filter,
-                     launch_section_html, player_cfg, res_key, safe_value, section_commands, xhair_chunks)
+                     crosshair_section_html, full_commands, full_config_html, hltv_sections_html, json_script,
+                     launch_filter, launch_section_html, player_cfg, ranked_slug, res_key, safe_value, section_commands, xhair_chunks)
 import scrape  # noqa: E402
 from scrape import KEY_RE, demojibake, image_ext  # noqa: E402
 
@@ -638,6 +638,67 @@ check("avatar type sniffing",
 check("resolution options sort by width then height",
       sorted(["1920x1080", "1280x960", "1280x720", "1280x1024", "800x600"], key=res_key),
       ["800x600", "1280x720", "1280x960", "1280x1024", "1920x1080"])
+
+# ---- HLTV rankings: official lists kept by hand ----
+top10 = json.loads((ROOT / "data" / "top10.json").read_text())
+top20 = json.loads((ROOT / "data" / "top20.json").read_text())
+front = (ROOT / "index.html").read_text(encoding="utf-8")
+for data, last in ((top10, 10), (top20, 20)):
+    year, ranks = data["year"], [t["rank"] for t in data["players"]]
+    check(f"HLTV {year}: places are unique and within 1-{last}",
+          (len(set(ranks)) == len(ranks), [r for r in ranks if r not in range(1, last + 1)]), (True, []))
+    check(f"HLTV {year}: every entry has a nick, a team and an HLTV link",
+          [t["rank"] for t in data["players"]
+           if not (t.get("nick") and t.get("team") and str(t.get("hltv")).startswith("https://www.hltv.org/"))], [])
+    check(f"HLTV {year}: nobody is niko-danish, another player than NiKo",
+          [t["rank"] for t in data["players"] if ranked_slug(t) == "niko-danish"], [])
+    for t in data["players"]:
+        if ranked_slug(t) not in records:  # they left settings.gg: not a reason to block the refresh
+            print(f"note: HLTV #{t['rank']} of {year}, {t['nick']}, has no page here; the card links to HLTV")
+places = {}
+for data in (top20, top10):
+    for t in data["players"]:
+        places.setdefault(ranked_slug(t), []).append(f"HLTV #{t['rank']} of {data['year']}")
+check("player pages carry each HLTV place with its year, and no other",
+      [s for s in records if re.findall(r"HLTV #\d+[^<]*", (ROOT / "p" / s / "index.html").read_text(encoding="utf-8"))
+       != places.get(s, [])][:5], [])
+check("the front page has a top 10 for the /#top10-title links", front.count('id="top10-title"'), 1)
+check("the weekly job does not write the ranking",
+      ((HERE / "top10.py").exists(),
+       "top10.py" in (ROOT / ".github" / "workflows" / "update-data.yml").read_text()), (False, False))
+
+
+def made_up(*ranks):
+    return {"year": 2031, "sourceUrl": "https://www.hltv.org/news/1/intro", "note": "More places are to come.",
+            "players": [{"rank": r, "nick": f"Made{r}", "team": f"Team{r}", "asOf": f"2031-12-{31 - r:02d}",
+                         "hltv": f"https://www.hltv.org/news/{r}/made-{r}"} for r in ranks]}
+
+
+last_year = {**made_up(*range(1, 11)), "year": 2030, "listName": "List of 2030", "asOf": "2031-01-10", "note": "Old list."}
+here = [{"slug": "made12"}]
+
+
+def shown(section):
+    return [int(r) for r in re.findall(r'data-rank="(\d+)"', section)]
+
+
+# part way: every place but 1st is in, so 2nd to 10th alone don't make a top 10
+part = hltv_sections_html(last_year, made_up(12, *range(2, 11)), here)
+countdown, _, previous = part.partition("</section>")
+check("countdown above last year's complete top 10", (re.findall(r"<h2 id=\"([\w-]+)\">([^<]+)", part), shown(countdown), shown(previous)),
+      ([("top20-title", "HLTV Top 20 of 2031"), ("top10-title", "HLTV Top 10 of 2030")], [*range(2, 11), 12], list(range(1, 11))))
+check("countdown: the newest as-of date, the note, team and article of each place",
+      [x in countdown for x in ("as of 2031-12-29", "More places are to come.", ">Team12<",
+                                'href="https://www.hltv.org/news/12/made-12" target="_blank"')], [True] * 4)
+check("countdown: a player with a page links to it, one without to the article",
+      ('<a href="/p/made12/"' in countdown, '<a href="https://www.hltv.org/news/2/made-2" title' in countdown,
+       '<a href="https://www.hltv.org/news/2/made-2">' in countdown, "/p/made2/" in countdown), (True, False, True, False))
+done = hltv_sections_html(last_year, made_up(12, *range(1, 11)), here)
+check("places 1-10 all in: the new top 10 by itself, under the id other pages link to",
+      (re.findall(r"<h2 id=\"([\w-]+)\">([^<]+)", done), shown(done)), ([("top10-title", "HLTV Top 10 of 2031")], list(range(1, 11))))
+check("places 1-10 all in: nothing says more are to come",
+      [w for w in ("to come", "countdown", "revealed", "Old list") if w in done], [])
+check("nothing announced yet: last year's list alone", shown(hltv_sections_html(last_year, made_up(), here)), list(range(1, 11)))
 
 # ---- committed crosshair data matches the vendored converter ----
 if shutil.which("node"):

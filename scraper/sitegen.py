@@ -4,13 +4,13 @@ Static site generator for cs2-pro-configs.
 
 Prerenders the whole site to plain HTML so search engines (and users
 without JS) see full content:
-  index.html          - hero, HLTV top 10, prerendered player grid
+  index.html          - hero, HLTV rankings, prerendered player grid
   p/<slug>/index.html - one static page per player (clean URLs)
   cfg/<slug>.cfg      - the converted config as an exec-able file
   player.html         - redirect stub for legacy ?p= links
   sitemap.xml, robots.txt, 404.html
 
-Run AFTER scrape.py, top10.py and crosshair.mjs (reads data/*.json, cfg/raw/*.cfg).
+Run AFTER scrape.py and crosshair.mjs (reads data/*.json, cfg/raw/*.cfg).
 Canonical origin: https://copyprosta.com
 """
 
@@ -712,7 +712,7 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
     </section>'''
 
 
-def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_entries=(), related=()) -> str:
+def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_entries=(), related=()) -> str:
     slug = rec["slug"]
     nick = rec.get("nick") or slug
     real = rec.get("real_name") or ""
@@ -758,8 +758,8 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
         raw_cfg = raw_path.read_text(encoding="utf-8", errors="replace")
 
     chips = []
-    if top10_rank:
-        chips.append(f'<span class="chip"><b>HLTV #{top10_rank}</b></span>')
+    for year, rank in hltv_places:
+        chips.append(f'<span class="chip"><b>HLTV #{rank} of {year}</b></span>')
     if dpi:
         chips.append(f'<span class="chip"><b>{esc(dpi)}</b> DPI</span>')
     if mouse.get("Polling rate"):
@@ -1506,7 +1506,7 @@ def classic_teaser_html(classic) -> str:
 </section>'''
 
 
-def index_page(players, top10_data, generated, crosshairs, classic=None) -> str:
+def index_page(players, top10_data, generated, crosshairs, classic=None, top20_data=None) -> str:
     count = len(players)
 
     cards = []
@@ -1594,7 +1594,7 @@ def index_page(players, top10_data, generated, crosshairs, classic=None) -> str:
       </div>
     </div>
 
-    {top10_section_html(top10_data, players)}
+    {hltv_sections_html(top10_data, top20_data, players)}
     {classic_teaser_html(classic)}
 
     <div class="controls">
@@ -1630,30 +1630,62 @@ def index_page(players, top10_data, generated, crosshairs, classic=None) -> str:
 '''
 
 
-def top10_section_html(top10_data, players) -> str:
-    if not top10_data:
-        return ""
+def ranked_slug(t) -> str:
+    """The page slug of a ranked player: the lower-cased nick unless the entry names another."""
+    return t.get("slug") or t["nick"].lower()
+
+
+def ranking_section_html(title_id, title, subtitle, source_url, entries, note, players, articles=False) -> str:
+    """One grid of ranked players. articles: each entry's "hltv" is its article, linked under the card."""
     by_slug = {p["slug"]: p for p in players}
     cards = []
-    for t in top10_data["players"]:
-        slug = t.get("slug") or ""
+    for t in entries:
+        slug = ranked_slug(t)
         p = by_slug.get(slug)
-        href = f"/p/{esc(slug)}/" if p else (t.get("hltv") or "#")
+        href = f"/p/{esc(slug)}/" if p else esc(t["hltv"])
+        hint = f' title="{esc(t["nick"])} — open config"' if p else ""
         med = " medal" if t["rank"] <= 3 else ""
         avatar = avatar_img(p["avatar"], 72) if p and p.get("avatar") else letter_div(t["nick"])
-        cards.append(f'<li class="top10-card" data-rank="{t["rank"]}"><a href="{href}" title="{esc(t["nick"])} — open config">'
+        article = (f'<p class="top10-note"><a href="{esc(t["hltv"])}" target="_blank" rel="noopener">HLTV article ↗</a></p>'
+                   if articles else "")
+        cards.append(f'<li class="top10-card" data-rank="{t["rank"]}"><a href="{href}"{hint}>'
                      f'<span class="top10-rank{med}">#{t["rank"]}</span>{avatar}'
                      f'<span class="top10-nick">{esc(t["nick"])}</span>'
-                     f'<span class="top10-team">{esc(t.get("team") or "")}</span></a></li>')
-    return f'''<section class="top10" aria-labelledby="top10-title">
+                     f'<span class="top10-team">{esc(t.get("team") or "")}</span></a>{article}</li>')
+    return f'''<section class="top10" aria-labelledby="{title_id}">
   <div class="top10-head">
-    <h2 id="top10-title">{esc(top10_data["title"])}</h2>
-    <span class="top10-list">{esc(top10_data["listName"])} · as of {esc(top10_data["asOf"])}</span>
-    <a class="top10-src" href="{esc(top10_data["sourceUrl"])}" target="_blank" rel="noopener">source: HLTV ↗</a>
+    <h2 id="{title_id}">{esc(title)}</h2>
+    <span class="top10-list">{esc(subtitle)}</span>
+    <a class="top10-src" href="{esc(source_url)}" target="_blank" rel="noopener">source: HLTV ↗</a>
   </div>
   <ol class="top10-grid">{''.join(cards)}</ol>
-  <p class="top10-note">{esc(top10_data["note"])}</p>
+  <p class="top10-note">{esc(note)}</p>
 </section>'''
+
+
+def hltv_sections_html(top10_data, top20_data, players) -> str:
+    """The countdown of the year being revealed above last year's top 10. Once places 1-10 of
+    the new year are all in, its top 10 alone. #top10-title is always on a complete top 10."""
+    new = sorted(top20_data["players"], key=lambda t: t["rank"]) if top20_data else []
+    as_of = max((t["asOf"] for t in new), default="")
+    first10 = [t for t in new if t["rank"] <= 10]
+    if len(first10) == 10:
+        year = top20_data["year"]
+        return ranking_section_html(
+            "top10-title", f"HLTV Top 10 of {year}", f"HLTV Top 20 Players of {year} · as of {as_of}",
+            top20_data["sourceUrl"], first10,
+            f"HLTV's official player ranking for {year}: the first 10 of its year-end Top 20.", players, articles=True)
+    sections = []
+    if new:
+        sections.append(ranking_section_html(
+            "top20-title", f"HLTV Top 20 of {top20_data['year']}", f"countdown · as of {as_of}",
+            top20_data["sourceUrl"], new, top20_data["note"], players, articles=True))
+    if top10_data:
+        sections.append(ranking_section_html(
+            "top10-title", f"HLTV Top 10 of {top10_data['year']}",
+            f"{top10_data['listName']} · as of {top10_data['asOf']}",
+            top10_data["sourceUrl"], top10_data["players"], top10_data["note"], players))
+    return "\n    ".join(sections)
 
 
 def not_found_page() -> str:
@@ -1743,9 +1775,11 @@ def main() -> None:
         top10_data = json.loads((ROOT / "data" / "top10.json").read_text(encoding="utf-8"))
     except Exception:
         top10_data = None
-    top10_rank = {}
-    if top10_data:
-        top10_rank = {t["slug"]: t["rank"] for t in top10_data.get("players", []) if t.get("slug")}
+    top20_data = json.loads((ROOT / "data" / "top20.json").read_text(encoding="utf-8"))
+    hltv_places = {}  # slug -> [(year, rank)], newest first
+    for data in (top20_data, top10_data):
+        for t in (data or {}).get("players", []):
+            hltv_places.setdefault(ranked_slug(t), []).append((data["year"], t["rank"]))
 
     # converted crosshairs, written by `node scraper/crosshair.mjs` after scrape.py
     crosshair = json.loads((ROOT / "data" / "crosshair.json").read_text(encoding="utf-8"))
@@ -1776,7 +1810,7 @@ def main() -> None:
             if p.get("config") and p.get("current_slug"):
                 classic_of.setdefault(p["current_slug"], []).append((gkey(y), p["id"], standing(y, p)))
 
-    emit(ROOT / "index.html", index_page(players, top10_data, generated, crosshair["players"], classic), f"{BASE}/", "1.0")
+    emit(ROOT / "index.html", index_page(players, top10_data, generated, crosshair["players"], classic, top20_data), f"{BASE}/", "1.0")
     print("index.html")
 
     related = related_by_edpi(players)
@@ -1790,7 +1824,7 @@ def main() -> None:
         xp = crosshair["players"][slug]
         d = ROOT / "p" / slug
         d.mkdir(parents=True, exist_ok=True)
-        emit(d / "index.html", player_page(rec, xp, crosshair["reference"], top10_rank.get(slug), classic_of.get(slug, ()),
+        emit(d / "index.html", player_page(rec, xp, crosshair["reference"], hltv_places.get(slug, ()), classic_of.get(slug, ()),
                          related.get(slug, ())),
              f"{BASE}/p/{slug}/", "0.8")
         write_if_changed(ROOT / "cfg" / f"{slug}.cfg", player_cfg(rec, xp))

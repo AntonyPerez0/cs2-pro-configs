@@ -55,6 +55,8 @@ const eachOf = (items, f) => Promise.all(items.map(f));
 async function home() {
   const page = await open('/');
   check('home lists every player', (await visibleSlugs(page)).length, index.length);
+  check('a link under a ranking card is a line of text, not a second card',
+    await page.$$eval('.top10-card .top10-note a', (as) => as.filter((a) => a.getBoundingClientRect().height > 30).length), 0);
   await page.keyboard.press('/');
   await page.keyboard.type('donk');
   const hits = await visibleSlugs(page);
