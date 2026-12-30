@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/reck.webp"
+  "avatar": "data/avatars/reck.webp",
+  "match_crosshair": {
+    "code": "CSH9vNGmptGZRzVVfiUcji9uHD3sa28RtpDy8P2Cjzwv3X",
+    "time": "2026-11-24T11:55:00Z",
+    "match_id": "2400563"
+  }
 }

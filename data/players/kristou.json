@@ -80,5 +80,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0.1",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
+  },
+  "match_crosshair": {
+    "code": "CSGO-pdqxY-c4A95-kKLLB-bG5tt-PmRqJ",
+    "time": "2025-08-27T17:15:06Z",
+    "match_id": "2384809"
   }
 }

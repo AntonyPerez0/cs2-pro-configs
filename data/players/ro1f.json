@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3"
   },
-  "avatar": "data/avatars/ro1f.webp"
+  "avatar": "data/avatars/ro1f.webp",
+  "match_crosshair": {
+    "code": "CSa36ErhSYfSvhUmRU6XrvLjiK462UHKeTubWVhumVdaiA",
+    "time": "2026-10-17T12:52:32Z",
+    "match_id": "2399659"
+  }
 }

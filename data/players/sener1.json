@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/sener1.webp"
+  "avatar": "data/avatars/sener1.webp",
+  "match_crosshair": {
+    "code": "CSGO-S4WmG-Cjfej-SU839-ksW6j-mU5cQ",
+    "time": "2026-09-28T22:07:49Z",
+    "match_id": "faceit:80"
+  }
 }

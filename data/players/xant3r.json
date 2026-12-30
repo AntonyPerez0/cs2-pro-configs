@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/xant3r.webp"
+  "avatar": "data/avatars/xant3r.webp",
+  "match_crosshair": {
+    "code": "CSDmsWQWjTvcc3G3n7xKJ48VTL3V9vcNnOsYa7TvZLrsXG",
+    "time": "2026-12-04T05:55:50Z",
+    "match_id": "2400772"
+  }
 }

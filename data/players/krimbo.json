@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/krimbo.webp"
+  "avatar": "data/avatars/krimbo.webp",
+  "match_crosshair": {
+    "code": "CSsn2LzoonBqsG9aUXvSFu6Z7Hyo7ZVVcqOhpjiiJrZDzi",
+    "time": "2026-12-06T08:22:18Z",
+    "match_id": "2400786"
+  }
 }

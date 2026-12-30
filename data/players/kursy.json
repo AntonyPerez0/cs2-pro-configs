@@ -104,5 +104,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kursy.webp"
+  "avatar": "data/avatars/kursy.webp",
+  "match_crosshair": {
+    "code": "CSEdromTGM7ij4BWeDiWRhvP5pGSYTZoO3TFLyE2uKT4PF",
+    "time": "2026-10-28T20:52:11Z",
+    "match_id": "2399875"
+  }
 }

@@ -89,5 +89,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45"
   },
-  "avatar": "data/avatars/azuwu.webp"
+  "avatar": "data/avatars/azuwu.webp",
+  "match_crosshair": {
+    "code": "CS96AtvY6dDLJnQneK6jpjsAd97qdmRSpd3B3cXtyfBZ5R",
+    "time": "2026-12-18T13:08:45Z",
+    "match_id": "2401191"
+  }
 }

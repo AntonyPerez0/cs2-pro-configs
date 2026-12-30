@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/majky.webp"
+  "avatar": "data/avatars/majky.webp",
+  "match_crosshair": {
+    "code": "CSGO-pJH4V-E9DhH-sv2C6-XqL7H-cPm5P",
+    "time": "2026-09-28T16:38:40Z",
+    "match_id": "faceit:95"
+  }
 }

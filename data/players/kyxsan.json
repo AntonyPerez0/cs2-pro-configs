@@ -109,5 +109,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kyxsan.webp"
+  "avatar": "data/avatars/kyxsan.webp",
+  "match_crosshair": {
+    "code": "CSkQa6Us6vXOiEEdBnUqVqBFYxQ9nphqEsdyiLbroGCySZ",
+    "time": "2026-12-06T10:59:51Z",
+    "match_id": "2400787"
+  }
 }

@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3"
   },
-  "avatar": "data/avatars/nertz.webp"
+  "avatar": "data/avatars/nertz.webp",
+  "match_crosshair": {
+    "code": "CSnCWacMELAywHFtWjRCPC6H3UQsA44tkbwDWbeiLZKGhF",
+    "time": "2026-12-05T12:38:52Z",
+    "match_id": "2400784"
+  }
 }

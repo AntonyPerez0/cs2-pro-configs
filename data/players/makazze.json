@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/makazze.webp"
+  "avatar": "data/avatars/makazze.webp",
+  "match_crosshair": {
+    "code": "CSvtbXDE8Mp5Ek6ByGKZEQXn9e6KTinTnqCKOiMztS724T",
+    "time": "2026-12-13T13:49:07Z",
+    "match_id": "2400796"
+  }
 }

@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45"
   },
-  "avatar": "data/avatars/rainwaker.webp"
+  "avatar": "data/avatars/rainwaker.webp",
+  "match_crosshair": {
+    "code": "CSmBENHmfsUZKskf5ESN2Lx88trSnPnbd2238ZovA8ABfK",
+    "time": "2026-12-18T13:08:45Z",
+    "match_id": "2401191"
+  }
 }

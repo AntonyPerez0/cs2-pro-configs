@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/fear.webp"
+  "avatar": "data/avatars/fear.webp",
+  "match_crosshair": {
+    "code": "CSvszdeSNmDdLWUZE9URJaeo88HA6e3HyYdLQqYLFQYhVP",
+    "time": "2026-12-18T21:27:06Z",
+    "match_id": "2401328"
+  }
 }

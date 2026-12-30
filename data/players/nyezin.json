@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/nyezin.webp"
+  "avatar": "data/avatars/nyezin.webp",
+  "match_crosshair": {
+    "code": "CSGO-7FCzz-23mha-EVKzz-7AsXo-Pp67M",
+    "time": "2026-09-25T21:50:22Z",
+    "match_id": "faceit:193"
+  }
 }

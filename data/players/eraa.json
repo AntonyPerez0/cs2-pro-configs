@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/eraa.webp"
+  "avatar": "data/avatars/eraa.webp",
+  "match_crosshair": {
+    "code": "CSNcfj6EZuWUnXwmQk3dXP4TUuZetYyNVEeUhYaRikR89e",
+    "time": "2026-11-30T16:30:40Z",
+    "match_id": "2400703"
+  }
 }

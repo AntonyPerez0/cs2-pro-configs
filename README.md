@@ -4,7 +4,7 @@
 
 # CS2 Pro Configs
 
-**Browse CS2 pro players' full settings and copy ready-to-paste console commands to apply any pro's crosshair (converted to the new CS2 crosshair system), sensitivity, viewmodel, HUD and radar.**
+**Browse CS2 pro players' full settings and copy ready-to-paste console commands to apply any pro's crosshair (in the new CS2 crosshair system), sensitivity, viewmodel, HUD and radar.**
 
 [![Live site](https://img.shields.io/badge/live-copyprosta.com-ff8a3c?style=for-the-badge)](https://copyprosta.com)
 [![Pro configs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FAntonyPerez0%2Fcs2-pro-configs%2Fmain%2Fdata%2Fmeta.json&query=%24.count&label=pro%20configs&color=3ddc84&style=for-the-badge)](https://copyprosta.com)
@@ -45,7 +45,7 @@ https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 - **HLTV Top 10 section** on the front page (latest official HLTV player ranking, links straight to each pro's config)
 - **Classic configs** (`/classic/`): the top 10 players of each year from 2011 to 2015, plus Cloud9 and iBUYPOWER as they were in January 2015, with their dated CS:GO settings converted for CS2 and period photos (see below)
 - **Your-DPI sensitivity matcher**: enter your mouse DPI once, get the in-game sensitivity that matches each pro's speed (eDPI match), or copy the config part with the sensitivity rewritten for your DPI
-- Crosshair converted to the current CS2 crosshair system, with a pixel preview (inline SVG, works without JavaScript)
+- The crosshair from each pro's newest match where it has a code of the current CS2 crosshair system, with its date; otherwise the one settings.gg lists, converted when it is from before the update. With a pixel preview (inline SVG, works without JavaScript)
 - Per-category copy blocks (crosshair, sensitivity, viewmodel, radar, HUD, other)
 - Launch options for forcing resolution
 - Downloadable, converted per-player `.cfg` file
@@ -63,8 +63,23 @@ codes (`CSGO-…`) no longer import, and `cl_crosshairgap`, `cl_crosshaircolor`,
 `cl_crosshairusealpha`, `cl_crosshair_outlinethickness`,
 `cl_crosshairgap_useweaponvalue` and `cl_fixedcrosshairgap` were removed.
 
-settings.gg still lists the pros' **pre-patch** settings, so the site converts each
-one. It uses a pinned copy of the community converter
+Each page shows one crosshair and says where it comes from, in this order:
+
+1. **Used in a match on (date):** the share code of the pro's newest match on
+   [procrosshairs.com](https://procrosshairs.com), when it is a code of the new system
+   (`CS` and 44 characters). It is decoded, not converted. `scrape.py` stores the
+   newest match's code, time (UTC) and match id as `match_crosshair` in
+   `data/players/<slug>.json`. An older code there (`CSGO-…`) changes nothing, and a
+   code that doesn't decode is ignored with a note in the log.
+2. **Listed by settings.gg:** when settings.gg lists a crosshair in the new format, it
+   is copied as-is, clamped to CS2's range.
+3. **Converted from the old crosshair:** settings.gg lists only the **pre-patch**
+   crosshair, so the site converts it.
+
+If a procrosshairs.com page fails or its format changes, the last known match crosshair
+stays and the log says so. The weekly run spends about 2 minutes at most on these pages.
+
+The conversion uses a pinned copy of the community converter
 [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company)
 (v0.19.1, model `community-static-v11`, CS2 build 2000922, crosshair cvars unchanged
 through 2000930), vendored under `scraper/vendor/`:
@@ -86,15 +101,13 @@ through 2000930), vendored under `scraper/vendor/`:
   becomes green with a note.
 - **Warnings:** dot-only, crossed-arm, weapon-gap and unusual-colour cases get a
   note on the player page.
-- **Already new format:** if settings.gg ever lists a crosshair in the new format,
-  it is copied as-is.
 - **Complete pastes:** like a crosshair share paste (e.g. csstats.gg's), a paste
   sets every setting that shapes that crosshair, so nothing from the visitor's own
   crosshair carries over: colour, opacity, outline (and its colour when on), recoil,
   the iron-sight dot (`cl_ironsight_*`), and the settings CS2's crosshair menu
   shows for that style: the split cvars for style 2, the quadrant size
   (`cl_crosshair_dynamic_maxdist_splitratio`) for styles 2 and 9, and the spread
-  limit for styles 0, 1 and 7. Values come from the pro's config, clamped to
+  limit for styles 0, 1 and 7. Values come from the match code or the pro's config, clamped to
   CS2's range, or else CS2's defaults (also for any core setting a new-format
   listing leaves out). Settings the menu hides for a style can't change it and
   are left out, which keeps most pastes to one console line (the console rejects
@@ -105,6 +118,11 @@ through 2000930), vendored under `scraper/vendor/`:
 <summary><b>Accuracy: how the conversion was checked, and where a pro's current crosshair may differ</b></summary>
 
 <br>
+
+A match crosshair is what the pro used in that match, as recorded by procrosshairs.com;
+they may have changed it since. The rest of this section is about converted crosshairs
+only, shown for pros whose newest match there has no code of the new system and for whom
+settings.gg lists only an old crosshair (359 of 620 on Dec 30, 2026).
 
 Valve published no conversion formula, so this is a community reconstruction. For
 Static Cross (style 4) at 1920x1080 and 1280x960, its sizes agree with the rule
@@ -120,11 +138,12 @@ in `scraper/test_crosshair.mjs`. Not every pro matches. yuurih had the same old
 settings as donk on settings.gg but used 2/2/0, and FL1T used 2/1/1 at 800p, where
 the site converts his settings.gg values to 3/1/2 at 960p (2/1/2 at 800p). Others
 (KSCERATO, who moved to Static Quadrant, Jame and molodoy) built a different
-crosshair after the update. settings.gg's resolution can also be out of date: for
+crosshair after the update. Pros with such a match code now get that code instead of a
+conversion. settings.gg's resolution can also be out of date: for
 about a third of pros with post-update codes (113 of 345, Oct 2026), the code
 records a different height than settings.gg lists. So a conversion of a pro's old
-crosshair may differ from what they use now. Each player page says so and links
-their crosshair history.
+crosshair may differ from what they use now. Each page with a converted crosshair says
+so and links their crosshair history.
 
 Other converters were compared on every pro and classic entry (Oct 2026). Where
 they differ from this one, the cause is known: some leave out the half-thickness
@@ -163,9 +182,9 @@ outline is handled.
 ```bash
 pip install -r scraper/requirements.txt
 node scraper/test_crosshair.mjs         # conversion checks
-python3 scraper/scrape.py               # refresh data/ and cfg/raw/ from settings.gg
+python3 scraper/scrape.py               # refresh data/ and cfg/raw/ from settings.gg and procrosshairs.com
 python3 scraper/top10.py                # optional, usually blocked by HLTV
-node scraper/crosshair.mjs              # convert crosshairs -> data/crosshair.json
+node scraper/crosshair.mjs              # pick and convert crosshairs -> data/crosshair.json
 python3 scraper/sitegen.py              # rebuild the HTML pages, cfg files and sitemap
 python3 scraper/test_site.py            # check the result
 ```
@@ -193,9 +212,9 @@ links): `python3 -m http.server` and open http://localhost:8000.
 │   ├── index.json        # Catalog of all players
 │   ├── meta.json         # Dataset timestamp
 │   ├── top10.json        # HLTV Top 10 list
-│   ├── crosshair.json    # Converted crosshairs (generated by crosshair.mjs)
+│   ├── crosshair.json    # The crosshair each page shows (generated by crosshair.mjs)
 │   ├── classic.json      # Classic top 10s of 2011-2015 with dated, sourced configs (curated)
-│   ├── players/<slug>.json  # Full per-player settings
+│   ├── players/<slug>.json  # Full per-player settings and newest match crosshair
 │   ├── avatars/<slug>.webp  # Player avatars (settings.gg)
 │   ├── avatars/free/<slug>.webp  # Free photos for pros settings.gg has none for (credits: photos.json)
 │   └── avatars/72/, avatars/144/  # 1x/2x copies for the 72 px avatars (generated by sitegen.py, sized.json)
@@ -204,9 +223,9 @@ links): `python3 -m http.server` and open http://localhost:8000.
 │   ├── classic/<id>-<year>.cfg  # Converted classic configs (generated)
 │   └── raw/<slug>.cfg    # settings.gg's original autoexec.cfg (pre-patch format)
 └── scraper/
-    ├── scrape.py         # Scraper for settings.gg -> data/, cfg/raw/
+    ├── scrape.py         # Scraper for settings.gg and procrosshairs.com -> data/, cfg/raw/
     ├── top10.py          # Best-effort HLTV Top 10 refresh
-    ├── crosshair.mjs     # Converts every crosshair -> data/crosshair.json (Node 22)
+    ├── crosshair.mjs     # Picks and converts every crosshair -> data/crosshair.json (Node 22)
     ├── vendor/small-indie-crosshair-company/  # Pinned converter (MIT), see VENDORED.md
     ├── sitegen.py        # Builds every HTML page, cfg file, sitemap and robots.txt
     ├── cs2_convars.json  # CS2's player-settable convars with their ranges
@@ -295,16 +314,16 @@ To change an entry, edit `data/classic.json`, then run `node scraper/crosshair.m
 
 ## Data source & credits
 
-All settings data is sourced from [settings.gg](https://settings.gg) (community-generated pro configs). Classic section: rankings from [HLTV](https://www.hltv.org) and [Esports Earnings](https://www.esportsearnings.com), configs from the public archives linked on each page. Crosshair conversion: [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company) (MIT). This project is an unofficial, fan-made convenience tool and is **not** affiliated with settings.gg, Valve, or any player. Data is updated weekly.
+Settings are sourced from [settings.gg](https://settings.gg) (community-generated pro configs), and the crosshairs used in matches from [procrosshairs.com](https://procrosshairs.com). Classic section: rankings from [HLTV](https://www.hltv.org) and [Esports Earnings](https://www.esportsearnings.com), configs from the public archives linked on each page. Crosshair conversion: [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company) (MIT). This project is an unofficial, fan-made convenience tool and is **not** affiliated with settings.gg, procrosshairs.com, Valve, or any player. Data is updated weekly.
 
 ## Disclaimer
 
-This project is for personal use only. Settings accuracy depends on contributions to settings.gg.
+This project is for personal use only. Settings accuracy depends on contributions to settings.gg and the match records of procrosshairs.com.
 
 <div align="center">
 
 <br>
 
-**[copyprosta.com](https://copyprosta.com)** · MIT licensed · Not affiliated with Valve or settings.gg
+**[copyprosta.com](https://copyprosta.com)** · MIT licensed · Not affiliated with Valve, settings.gg or procrosshairs.com
 
 </div>

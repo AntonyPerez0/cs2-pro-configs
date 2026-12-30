@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/saadzin.webp"
+  "avatar": "data/avatars/saadzin.webp",
+  "match_crosshair": {
+    "code": "CS3r5wO7L7veZc2z4TO2bJASxFEe8NqxywEkKtB6YXRivQ",
+    "time": "2026-11-29T12:25:02Z",
+    "match_id": "2400605"
+  }
 }

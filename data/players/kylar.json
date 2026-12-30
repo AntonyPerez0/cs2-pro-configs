@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kylar.webp"
+  "avatar": "data/avatars/kylar.webp",
+  "match_crosshair": {
+    "code": "CSGO-wn5H3-zUs33-in9eP-4q4Zm-ZzqYF",
+    "time": "2026-09-27T17:57:41Z",
+    "match_id": "faceit:151"
+  }
 }

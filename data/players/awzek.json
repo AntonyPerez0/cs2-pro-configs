@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0.3",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
+  },
+  "match_crosshair": {
+    "code": "CSGO-HZHK7-RRz6E-hDa3E-buseN-V8Y2Q",
+    "time": "2024-11-02T18:57:00Z",
+    "match_id": "2377277"
   }
 }

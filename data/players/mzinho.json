@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.35",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/mzinho.webp"
+  "avatar": "data/avatars/mzinho.webp",
+  "match_crosshair": {
+    "code": "CSbbVsjeG4tTm3hvPpDzdtGoVqMre4kCP8WUCDhoOAbbjb",
+    "time": "2026-12-20T10:34:34Z",
+    "match_id": "2401379"
+  }
 }

@@ -67,5 +67,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/facecrack.webp"
+  "avatar": "data/avatars/facecrack.webp",
+  "match_crosshair": {
+    "code": "CSGO-wPKpm-7oOxB-2xQ5o-NJX5O-ey3JE",
+    "time": "2026-04-10T11:06:03Z",
+    "match_id": "2392413"
+  }
 }

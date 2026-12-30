@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kensizor.webp"
+  "avatar": "data/avatars/kensizor.webp",
+  "match_crosshair": {
+    "code": "CSBmvBPOVdAuArKb5apV3eszKeMrdQTDv8J3i3ftDeOSrB",
+    "time": "2026-12-20T18:51:51Z",
+    "match_id": "2401204"
+  }
 }

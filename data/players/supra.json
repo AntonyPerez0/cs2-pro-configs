@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/supra.webp"
+  "avatar": "data/avatars/supra.webp",
+  "match_crosshair": {
+    "code": "CSGO-KTaY3-rXci2-9DTXB-aPuKV-MDr7C",
+    "time": "2026-01-31T08:20:26Z",
+    "match_id": "2389703"
+  }
 }

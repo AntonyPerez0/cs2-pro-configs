@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/wolfy.webp"
+  "avatar": "data/avatars/wolfy.webp",
+  "match_crosshair": {
+    "code": "CSGO-P5frs-RU4OY-jtO7Y-COmcH-YONMB",
+    "time": "2026-03-27T02:16:24Z",
+    "match_id": "2392162"
+  }
 }

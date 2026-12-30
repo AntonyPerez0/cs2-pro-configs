@@ -89,5 +89,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/poiii.webp"
+  "avatar": "data/avatars/poiii.webp",
+  "match_crosshair": {
+    "code": "CSqvLJtn4UrvzStpGJP9PjwVCYhsA44tkbwDWbeiLZKGhF",
+    "time": "2026-12-03T05:55:56Z",
+    "match_id": "2400765"
+  }
 }

@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/sstinix.webp"
+  "avatar": "data/avatars/sstinix.webp",
+  "match_crosshair": {
+    "code": "CSGO-kYYdG-p2F2Q-OV9pr-XMbHA-kJCEB",
+    "time": "2024-10-10T18:33:25Z",
+    "match_id": "2376573"
+  }
 }

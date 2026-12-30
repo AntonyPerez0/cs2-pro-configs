@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/kaze.webp"
+  "avatar": "data/avatars/kaze.webp",
+  "match_crosshair": {
+    "code": "CSGO-8nfCT-rqBAv-WWKbN-m6Bj6-r8KvM",
+    "time": "2026-09-27T13:28:20Z",
+    "match_id": "faceit:164"
+  }
 }

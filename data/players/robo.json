@@ -88,5 +88,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/robo.webp"
+  "avatar": "data/avatars/robo.webp",
+  "match_crosshair": {
+    "code": "CSLki7PSOTDGnUsVE3aqSjwKsh4KcPrJdV5aTpFw625Vab",
+    "time": "2026-12-04T05:55:50Z",
+    "match_id": "2400772"
+  }
 }

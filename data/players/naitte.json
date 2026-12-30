@@ -76,5 +76,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/naitte.webp"
+  "avatar": "data/avatars/naitte.webp",
+  "match_crosshair": {
+    "code": "CSGO-36SS6-VfjwR-cbpA5-fUQoc-TNtVQ",
+    "time": "2026-09-28T21:58:58Z",
+    "match_id": "faceit:81"
+  }
 }

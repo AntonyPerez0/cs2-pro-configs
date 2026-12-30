@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/walco.webp"
+  "avatar": "data/avatars/walco.webp",
+  "match_crosshair": {
+    "code": "CSGO-b3aCE-sRFzu-wpWXQ-5vKsU-vAtdA",
+    "time": "2026-02-21T04:09:19Z",
+    "match_id": "2390590"
+  }
 }

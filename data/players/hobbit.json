@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/hobbit.webp"
+  "avatar": "data/avatars/hobbit.webp",
+  "match_crosshair": {
+    "code": "CSzHcyfGcCx2WPTNPiOEf2sPBu2wXfxEUvM3r6d4eWmv9A",
+    "time": "2026-11-30T13:08:45Z",
+    "match_id": "2400611"
+  }
 }

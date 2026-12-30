@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/dexter.webp"
+  "avatar": "data/avatars/dexter.webp",
+  "match_crosshair": {
+    "code": "CSGO-ZT3wb-pkSLU-jhsTN-WGJeK-CFQAK",
+    "time": "2026-09-27T09:50:56Z",
+    "match_id": "faceit:168"
+  }
 }

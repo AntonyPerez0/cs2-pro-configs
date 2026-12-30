@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/veccil.webp"
+  "avatar": "data/avatars/veccil.webp",
+  "match_crosshair": {
+    "code": "CSGO-CMGBn-pQxfO-kpa72-HNGuF-94GSQ",
+    "time": "2025-03-21T11:03:49Z",
+    "match_id": "2380112"
+  }
 }

@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/nemanha.webp"
+  "avatar": "data/avatars/nemanha.webp",
+  "match_crosshair": {
+    "code": "CSSHMNpjNHFT3KzDJkrUeALHw9j4awqhcc48v2Q3U7mLXJ",
+    "time": "2026-11-24T11:55:00Z",
+    "match_id": "2400563"
+  }
 }

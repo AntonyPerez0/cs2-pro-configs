@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/xantares.webp"
+  "avatar": "data/avatars/xantares.webp",
+  "match_crosshair": {
+    "code": "CSbTEaGDR5GhNAifhXfx8dnavVdRCvsLSCeTDvSS8ndJQE",
+    "time": "2026-12-06T10:59:51Z",
+    "match_id": "2400787"
+  }
 }

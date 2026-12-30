@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/zyphon.webp"
+  "avatar": "data/avatars/zyphon.webp",
+  "match_crosshair": {
+    "code": "CSdpH9aUv4mNAWc2hfAOdTrJ8J6H6HUFuvWxYMZXshvmPG",
+    "time": "2026-12-16T12:50:55Z",
+    "match_id": "2401169"
+  }
 }

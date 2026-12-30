@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kair0n-.webp"
+  "avatar": "data/avatars/kair0n-.webp",
+  "match_crosshair": {
+    "code": "CS8jZZdWiBtTRpTuaFr5r5WHNPfyxjSvYLifWAoKcGtozA",
+    "time": "2026-12-04T05:55:50Z",
+    "match_id": "2400772"
+  }
 }

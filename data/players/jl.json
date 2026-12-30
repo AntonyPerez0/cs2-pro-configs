@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
+  },
+  "match_crosshair": {
+    "code": "CSrSUSeb4VSYxmNKG64hKYC2nXKyi8mreHXdMYwcyiL5TV",
+    "time": "2026-10-30T12:59:09Z",
+    "match_id": "2399756"
   }
 }

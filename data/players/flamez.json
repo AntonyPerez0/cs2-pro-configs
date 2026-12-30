@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/flamez.webp"
+  "avatar": "data/avatars/flamez.webp",
+  "match_crosshair": {
+    "code": "CSCTWJSVydL9ecJ292AFNuNd7tj4qfJTDzV34iQqryCjhj",
+    "time": "2026-12-03T12:00:58Z",
+    "match_id": "2400769"
+  }
 }

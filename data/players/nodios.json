@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/nodios.webp"
+  "avatar": "data/avatars/nodios.webp",
+  "match_crosshair": {
+    "code": "CSGO-hSp7M-nbzs8-PJktz-p8ARF-ZVkoE",
+    "time": "2025-09-12T17:59:45Z",
+    "match_id": "2385489"
+  }
 }

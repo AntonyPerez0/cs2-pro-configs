@@ -83,5 +83,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/honda.webp"
+  "avatar": "data/avatars/honda.webp",
+  "match_crosshair": {
+    "code": "CSGO-bzvOA-OFTOZ-tNjPm-LFohT-KxFdH",
+    "time": "2024-07-19T16:00:00Z",
+    "match_id": "2373328"
+  }
 }

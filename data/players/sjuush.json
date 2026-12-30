@@ -105,5 +105,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/sjuush.webp"
+  "avatar": "data/avatars/sjuush.webp",
+  "match_crosshair": {
+    "code": "CSC5EzTFDAPWp8x5BQ3NqEGV6Ume7UpG6KXJMHADTeOSsc",
+    "time": "2026-12-06T08:22:18Z",
+    "match_id": "2400786"
+  }
 }

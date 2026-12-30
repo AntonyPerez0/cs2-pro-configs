@@ -5,6 +5,9 @@
  * used since the Sept 22, 2026 "Rush Hour" update, with the vendored
  * community reference converter (scraper/vendor/small-indie-crosshair-company).
  *
+ * A pro whose newest match (match_crosshair, from procrosshairs.com) has a share
+ * code of the new system gets that crosshair instead: nothing to convert.
+ *
  * Also converts the classic configs in data/classic.json (top 10 pros of
  * 2011-2015, CS:GO-era settings).
  *
@@ -33,6 +36,7 @@ const { parseLegacyTextWithNotes } = await lib('settings/import.js');
 const { infer } = await lib('solver/inference.js');
 const { exportQuantCFG, mergedExportOverrides } = await lib('solver/export.js');
 const { nativeOutlineExtent } = await lib('settings/native.js');
+const { decodeCS } = await lib('settings/sharecode-cs.js');
 const { defaultsWarning } = await lib('settings/outcomes.js');
 const { COMMUNITY_MODEL, COMMUNITY_REVISION } = await lib('geometry/community.js');
 const { forward } = await lib('solver/renderer.js');
@@ -100,6 +104,13 @@ const numeric = (v) => {
   return s === 'true' ? '1' : s === 'false' ? '0' : NUMBER.test(s) ? s : null;
 };
 
+// CS2's [min, max] per convar (null: unbounded)
+const RANGES = JSON.parse(readFileSync(join(HERE, 'cs2_convars.json'), 'utf8')).convars;
+const inRange = (name, v) => {
+  const [lo, hi] = RANGES[name];
+  return lo !== null && Number(v) < lo ? lo : hi !== null && Number(v) > hi ? hi : v;
+};
+
 /** Vertical resolution the pro played at, from settings.gg's video table. */
 export function playerHeight(rec) {
   const res = rec.tables?.['Video Settings']?.Resolution ?? '';
@@ -157,14 +168,14 @@ function complete(commands, cv) {
   return at < 0 ? [...out, ...add] : [...out.slice(0, at), ...add, ...out.slice(at)];
 }
 
-/** A crosshair settings.gg already lists in the new format: copied as-is (current cvars only). */
+/** A crosshair settings.gg already lists in the new format: copied (current cvars only, within CS2's range). */
 function passThrough(rec, height, source) {
   const cv = rec.convars ?? {};
   const commands = [];
   for (const name of CURRENT_CVARS) {
     if (name === 'cl_crosshair_screen_height') continue;
     const v = cv[name] === undefined ? null : numeric(cv[name]);
-    if (v !== null) commands.push(`${name} ${v}`);
+    if (v !== null) commands.push(`${name} ${inRange(name, v)}`);
   }
   // a listing may leave out core cvars: CS2's defaults, so the paste still defines everything
   const listed = new Set(commands.map((c) => c.split(' ')[0]));
@@ -193,9 +204,37 @@ function passThrough(rec, height, source) {
   };
 }
 
+/** The newest match's crosshair as convars, or null when it has none of the new system: an old "CSGO-..." code,
+ * or one that doesn't decode (logged; an older match is not tried instead). */
+function matchConvars(rec) {
+  const code = rec.match_crosshair?.code;
+  if (!code || code.startsWith('CSGO-')) return null;
+  let s;
+  try {
+    s = decodeCS(code);
+  } catch (e) {
+    console.error(`${rec.slug}: match crosshair ${code} ignored: ${e.message}`);
+    return null;
+  }
+  const rgba = (prefix, c) => Object.fromEntries(Object.entries(c).map(([k, v]) => [`${prefix}_${k}`, v]));
+  return {
+    cl_crosshairstyle: s.style, cl_crosshair_length: s.length, cl_crosshair_thickness: s.thickness, cl_crosshair_gap: s.gap,
+    cl_crosshairdot: s.dot, cl_crosshair_t: s.t_style, cl_crosshair_drawoutline: s.drawoutline, cl_crosshair_recoil: s.recoil,
+    ...rgba('cl_crosshaircolor', s.color), ...rgba('cl_crosshairoutline', s.outline_color),
+    cl_crosshair_dynamic_splitdist: s.split_distance, cl_crosshair_dynamic_splitalpha_innermod: s.inner_alpha,
+    cl_crosshair_dynamic_splitalpha_outermod: s.outer_alpha, cl_crosshair_dynamic_maxdist_splitratio: s.split_ratio,
+    cl_crosshair_dynamic_spread_limit: s.spread_limit, cl_ironsight_usecrosshaircolor: s.ironsight_use_crosshair_color,
+    cl_ironsight_dot_scale: s.ironsight_dot_scale, cl_crosshair_screen_height: s.screen_height,
+  };
+}
+
 export function convertPlayer(rec) {
   const { height, source } = playerHeight(rec);
-  if (NEW_ONLY.some((k) => rec.convars?.[k] !== undefined)) return passThrough(rec, height, source);
+  const listedNew = NEW_ONLY.some((k) => rec.convars?.[k] !== undefined);
+  const match = matchConvars(rec);
+  // listedNew: whether settings.gg's own config, which the page also offers, is in the new format
+  if (match) return { ...passThrough({ convars: match }, height, source), kind: 'match', heightSource: 'code', warnings: [], listedNew };
+  if (listedNew) return passThrough(rec, height, source);
   // numbers and booleans only: anything else (e.g. a value with ';') is dropped
   // here rather than letting it reject the whole crosshair. spread_limit is a
   // post-update cvar the legacy parser refuses; it does nothing for a static cross

@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/kyousuke.webp"
+  "avatar": "data/avatars/kyousuke.webp",
+  "match_crosshair": {
+    "code": "CSkQa6Us6vXOiEEdBnUqVqBFYxQ9nphqEsdyiLbroGCySZ",
+    "time": "2026-12-05T13:26:52Z",
+    "match_id": "2400785"
+  }
 }

@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/robiin.webp"
+  "avatar": "data/avatars/robiin.webp",
+  "match_crosshair": {
+    "code": "CSGO-v7J4e-759Lf-9RKeL-RLDHB-bN3ED",
+    "time": "2024-06-14T18:05:36Z",
+    "match_id": "2373072"
+  }
 }

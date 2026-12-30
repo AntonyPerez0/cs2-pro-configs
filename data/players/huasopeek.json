@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/huasopeek.webp"
+  "avatar": "data/avatars/huasopeek.webp",
+  "match_crosshair": {
+    "code": "CSdp5HFntw4fQHz5fdMHqNeHunFWBoXb5jYq7JkaHHvirA",
+    "time": "2026-12-21T00:45:38Z",
+    "match_id": "2401385"
+  }
 }

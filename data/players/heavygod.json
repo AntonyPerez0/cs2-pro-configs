@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/heavygod.webp"
+  "avatar": "data/avatars/heavygod.webp",
+  "match_crosshair": {
+    "code": "CSmvCoRjzt9i8m9x72zRBjhLtjOpHd4uMBRetab6kzJrKZ",
+    "time": "2026-12-05T12:38:52Z",
+    "match_id": "2400784"
+  }
 }

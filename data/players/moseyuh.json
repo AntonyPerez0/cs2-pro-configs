@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/moseyuh.webp"
+  "avatar": "data/avatars/moseyuh.webp",
+  "match_crosshair": {
+    "code": "CS8JZeN59V7PbLpLXVUs2GV4ZkXTNRfxdGF6dXsfxtqpzA",
+    "time": "2026-11-04T02:52:39Z",
+    "match_id": "2399998"
+  }
 }

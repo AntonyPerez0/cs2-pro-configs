@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/danistzz.webp"
+  "avatar": "data/avatars/danistzz.webp",
+  "match_crosshair": {
+    "code": "CSGO-VzaMW-kXiPG-vdUcH-LMEhj-cq36A",
+    "time": "2026-09-25T15:36:32Z",
+    "match_id": "faceit:201"
+  }
 }

@@ -64,5 +64,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/amster.webp"
+  "avatar": "data/avatars/amster.webp",
+  "match_crosshair": {
+    "code": "CSGO-GvRAC-iDVuC-GMjHy-EkdT8-JcP6H",
+    "time": "2026-09-27T16:21:45Z",
+    "match_id": "faceit:158"
+  }
 }

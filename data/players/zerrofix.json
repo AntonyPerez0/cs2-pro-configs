@@ -88,5 +88,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/zerrofix.webp"
+  "avatar": "data/avatars/zerrofix.webp",
+  "match_crosshair": {
+    "code": "CSRDMxFHyPuVy9rtXHUKsNLNowxZ7KZp2ojcwY2E8WnO6O",
+    "time": "2026-12-20T15:57:36Z",
+    "match_id": "2401203"
+  }
 }

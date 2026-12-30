@@ -83,5 +83,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/juanflatroo.webp"
+  "avatar": "data/avatars/juanflatroo.webp",
+  "match_crosshair": {
+    "code": "CSGO-w9GhM-2CcA6-RRL2Z-TRdTG-oZWWJ",
+    "time": "2026-09-29T03:25:07Z",
+    "match_id": "faceit:68"
+  }
 }

@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/depreshn.webp"
+  "avatar": "data/avatars/depreshn.webp",
+  "match_crosshair": {
+    "code": "CSGO-Vzkjp-RnGP7-bPB9Z-yY2sd-5i3cQ",
+    "time": "2026-09-06T16:23:00Z",
+    "match_id": "2397633"
+  }
 }

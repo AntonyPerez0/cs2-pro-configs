@@ -83,5 +83,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/smooya.webp"
+  "avatar": "data/avatars/smooya.webp",
+  "match_crosshair": {
+    "code": "CSGO-DFV2U-NXn5p-9ejQp-FwttD-JCATA",
+    "time": "2026-09-27T21:36:02Z",
+    "match_id": "faceit:26"
+  }
 }

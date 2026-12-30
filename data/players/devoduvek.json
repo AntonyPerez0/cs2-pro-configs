@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/devoduvek.webp"
+  "avatar": "data/avatars/devoduvek.webp",
+  "match_crosshair": {
+    "code": "CSGO-rOxZy-dmxU2-JsQuQ-rddXo-3kYbD",
+    "time": "2025-10-21T13:39:54Z",
+    "match_id": "2387113"
+  }
 }

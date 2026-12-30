@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/alex666.webp"
+  "avatar": "data/avatars/alex666.webp",
+  "match_crosshair": {
+    "code": "CSAEKdatyxyWi78fN5TjTKEMyJ3P59VHNqrVAW7yuKT4PF",
+    "time": "2026-12-20T18:51:51Z",
+    "match_id": "2401204"
+  }
 }

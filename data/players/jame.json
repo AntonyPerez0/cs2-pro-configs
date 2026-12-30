@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/jame.webp"
+  "avatar": "data/avatars/jame.webp",
+  "match_crosshair": {
+    "code": "CShRKw4iuRavYQumGNHdDN7dsnFhRoENMYG6L4bkXrwZCW",
+    "time": "2026-11-30T13:08:45Z",
+    "match_id": "2400611"
+  }
 }

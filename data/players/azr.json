@@ -79,5 +79,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "1",
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
+  },
+  "match_crosshair": {
+    "code": "CSGO-2O9tZ-tc6D7-rWnEL-fMTRn-bohyC",
+    "time": "2026-09-27T09:50:56Z",
+    "match_id": "faceit:168"
   }
 }

@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/jks.webp"
+  "avatar": "data/avatars/jks.webp",
+  "match_crosshair": {
+    "code": "CSAeVXOFFeXcCopXvAQG6TWErqbSbNHQ2SAos7XoPENwOK",
+    "time": "2026-12-20T07:58:21Z",
+    "match_id": "2401378"
+  }
 }

@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/neityu.webp"
+  "avatar": "data/avatars/neityu.webp",
+  "match_crosshair": {
+    "code": "CSo5h7uxi9ROKHD2qb3DJRW9Ff6XUDbQsDDs8txismsc9B",
+    "time": "2026-11-26T07:49:19Z",
+    "match_id": "2400574"
+  }
 }

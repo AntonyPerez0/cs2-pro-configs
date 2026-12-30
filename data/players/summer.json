@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/summer.webp"
+  "avatar": "data/avatars/summer.webp",
+  "match_crosshair": {
+    "code": "CSGO-7B9zP-5HLwe-RTmXh-3Y7bM-24dhQ",
+    "time": "2026-09-27T13:28:20Z",
+    "match_id": "faceit:164"
+  }
 }

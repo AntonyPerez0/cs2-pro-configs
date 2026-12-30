@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/sunpayus.webp"
+  "avatar": "data/avatars/sunpayus.webp",
+  "match_crosshair": {
+    "code": "CSb7uHXB989YebCcoiuafDiUKZntFPoXCVySN5sMcwOAYF",
+    "time": "2026-12-03T07:21:24Z",
+    "match_id": "2400766"
+  }
 }

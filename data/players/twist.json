@@ -92,5 +92,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/twist.webp"
+  "avatar": "data/avatars/twist.webp",
+  "match_crosshair": {
+    "code": "CSCDyLF3eaVYQZF8PrnjSorJuA8eRbZj4jJnfNzrPurHwO",
+    "time": "2026-11-30T16:30:40Z",
+    "match_id": "2400703"
+  }
 }

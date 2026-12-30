@@ -73,5 +73,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0.3",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
+  },
+  "match_crosshair": {
+    "code": "CSGO-TcbN7-uni7e-SUjpR-EBSj3-NxZkF",
+    "time": "2025-05-18T07:16:55Z",
+    "match_id": "2382673"
   }
 }

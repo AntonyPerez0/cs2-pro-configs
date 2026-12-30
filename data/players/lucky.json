@@ -73,5 +73,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/lucky.webp"
+  "avatar": "data/avatars/lucky.webp",
+  "match_crosshair": {
+    "code": "CSGO-NqeYP-nNa4M-VBvV2-x3C8P-AzZkF",
+    "time": "2025-09-20T11:59:12Z",
+    "match_id": "2385635"
+  }
 }

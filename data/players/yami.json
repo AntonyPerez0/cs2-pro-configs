@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/yami.webp"
+  "avatar": "data/avatars/yami.webp",
+  "match_crosshair": {
+    "code": "CSGO-xbpe2-E24RJ-YXNuO-pQvt8-ppNAK",
+    "time": "2026-05-02T14:45:01Z",
+    "match_id": "2393596"
+  }
 }

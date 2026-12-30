@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/krabeni.webp"
+  "avatar": "data/avatars/krabeni.webp",
+  "match_crosshair": {
+    "code": "CSNABv5bL3VGFCSOTJSUTm67rqS8jAoX265aipdcmGVuuT",
+    "time": "2026-12-03T07:21:24Z",
+    "match_id": "2400766"
+  }
 }

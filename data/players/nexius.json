@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/nexius.webp"
+  "avatar": "data/avatars/nexius.webp",
+  "match_crosshair": {
+    "code": "CSGO-6qkS7-rQo3p-zZq3f-KbQs7-CSViA",
+    "time": "2026-09-26T13:36:27Z",
+    "match_id": "faceit:187"
+  }
 }

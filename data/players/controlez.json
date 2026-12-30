@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/controlez.webp"
+  "avatar": "data/avatars/controlez.webp",
+  "match_crosshair": {
+    "code": "CSGO-YF7CU-Z45mR-tPHZn-YXZQO-5EZTB",
+    "time": "2026-09-28T14:33:14Z",
+    "match_id": "faceit:100"
+  }
 }

@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/nin9.webp"
+  "avatar": "data/avatars/nin9.webp",
+  "match_crosshair": {
+    "code": "CSK6OkBVkhmciDB8JsB8ZStm5vjrbtN6qpDNnAS63CFNqF",
+    "time": "2026-12-01T13:48:00Z",
+    "match_id": "2400614"
+  }
 }

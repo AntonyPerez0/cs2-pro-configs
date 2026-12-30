@@ -77,5 +77,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/bajmi.webp"
+  "avatar": "data/avatars/bajmi.webp",
+  "match_crosshair": {
+    "code": "CSGO-ssUTJ-efzHa-5bJrR-NdXnc-ibrcG",
+    "time": "2026-09-28T15:22:30Z",
+    "match_id": "faceit:97"
+  }
 }

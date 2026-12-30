@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
+  },
+  "match_crosshair": {
+    "code": "CSGO-TRcF2-CSCmp-tMVkN-7ZyuL-PrCkE",
+    "time": "2026-09-27T21:36:02Z",
+    "match_id": "faceit:26"
   }
 }

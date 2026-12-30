@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/atarax1a.webp"
+  "avatar": "data/avatars/atarax1a.webp",
+  "match_crosshair": {
+    "code": "CSGO-pzoGV-zK59r-kSwGf-nXs2S-FubJD",
+    "time": "2025-02-08T21:00:00Z",
+    "match_id": "2379219"
+  }
 }

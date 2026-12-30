@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/nicks.webp"
+  "avatar": "data/avatars/nicks.webp",
+  "match_crosshair": {
+    "code": "CSGO-omDCx-a7WWE-Pqhu7-qJAti-2pFKO",
+    "time": "2025-08-06T11:25:23Z",
+    "match_id": "2384126"
+  }
 }

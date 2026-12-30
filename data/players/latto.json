@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/latto.webp"
+  "avatar": "data/avatars/latto.webp",
+  "match_crosshair": {
+    "code": "CSOrscXLqUUwGpNt8p2NpxC2CoNqWXcRQwB8vhESkpATyF",
+    "time": "2026-12-06T08:22:18Z",
+    "match_id": "2400786"
+  }
 }

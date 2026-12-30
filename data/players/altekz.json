@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/altekz.webp"
+  "avatar": "data/avatars/altekz.webp",
+  "match_crosshair": {
+    "code": "CSepLVoksm3C6LSyXD889ffQ6rawDimQ7fqJkkaAaJhO9C",
+    "time": "2026-12-18T16:31:37Z",
+    "match_id": "2401196"
+  }
 }

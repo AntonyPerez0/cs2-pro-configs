@@ -85,5 +85,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/bnox.webp"
+  "avatar": "data/avatars/bnox.webp",
+  "match_crosshair": {
+    "code": "CSO9ApTBUrZRfFb4fiOLXnsJdEDmBAi78UQS7Sa3Duqp2b",
+    "time": "2026-10-12T16:58:45Z",
+    "match_id": "2399252"
+  }
 }

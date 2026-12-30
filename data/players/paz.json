@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/paz.webp"
+  "avatar": "data/avatars/paz.webp",
+  "match_crosshair": {
+    "code": "CSGO-XtApR-6vzt5-Aw45Z-eOWY7-TZy5G",
+    "time": "2026-09-26T15:01:58Z",
+    "match_id": "faceit:51"
+  }
 }

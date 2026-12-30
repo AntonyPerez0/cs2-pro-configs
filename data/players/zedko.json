@@ -81,5 +81,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/zedko.webp"
+  "avatar": "data/avatars/zedko.webp",
+  "match_crosshair": {
+    "code": "CSGO-HSSS2-pb25N-Vfyxc-UArZ9-maOUD",
+    "time": "2025-05-08T19:04:11Z",
+    "match_id": "2382010"
+  }
 }

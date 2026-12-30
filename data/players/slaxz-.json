@@ -91,5 +91,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/slaxz-.webp"
+  "avatar": "data/avatars/slaxz-.webp",
+  "match_crosshair": {
+    "code": "CSBRBXz4CzBM6Q8raiHdeqU3scdGS8H54F4mxdVcYoekMS",
+    "time": "2026-11-26T07:44:20Z",
+    "match_id": "2400573"
+  }
 }

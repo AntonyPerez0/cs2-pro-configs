@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/karrigan.webp"
+  "avatar": "data/avatars/karrigan.webp",
+  "match_crosshair": {
+    "code": "CSeCp9XMQKXwce9Qh7kx6qMFeihKGPL5Qi6saXsfxtqpzA",
+    "time": "2026-12-05T13:26:52Z",
+    "match_id": "2400785"
+  }
 }

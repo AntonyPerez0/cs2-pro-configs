@@ -89,5 +89,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/kvem.webp"
+  "avatar": "data/avatars/kvem.webp",
+  "match_crosshair": {
+    "code": "CSefWRiudms6Q8PnBEu9OYOtVTQYtSXjTGY8qTGiOJL2vP",
+    "time": "2026-12-16T16:39:56Z",
+    "match_id": "2401172"
+  }
 }

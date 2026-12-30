@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/mistem.webp"
+  "avatar": "data/avatars/mistem.webp",
+  "match_crosshair": {
+    "code": "CST6ci7L6sx7SjUe6h3LEyOhHvyC7M5RQKMJYMEOPyBHmV",
+    "time": "2026-11-30T10:26:24Z",
+    "match_id": "2400609"
+  }
 }

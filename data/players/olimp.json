@@ -73,5 +73,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/olimp.webp"
+  "avatar": "data/avatars/olimp.webp",
+  "match_crosshair": {
+    "code": "CSGO-sqM38-qQOXH-wTyJq-PkvCx-8HSuK",
+    "time": "2026-07-21T10:57:50Z",
+    "match_id": "2396057"
+  }
 }

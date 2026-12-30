@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/jeorge.webp"
+  "avatar": "data/avatars/jeorge.webp",
+  "match_crosshair": {
+    "code": "CSqS5faZYsVH53MjTT7kXurUXPdCLsFkcyjTMoGbNZeByG",
+    "time": "2026-10-11T18:19:35Z",
+    "match_id": "2399405"
+  }
 }

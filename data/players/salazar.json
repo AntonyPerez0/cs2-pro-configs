@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/salazar.webp"
+  "avatar": "data/avatars/salazar.webp",
+  "match_crosshair": {
+    "code": "CS7YL58Y7DsQDDvEf3cjeJYNRdhUHRmHMSuEs2zuLVHyPm",
+    "time": "2026-12-18T21:28:08Z",
+    "match_id": "2401197"
+  }
 }

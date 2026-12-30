@@ -23,6 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://copyprosta.com"
+MATCHES = "https://procrosshairs.com"
 
 # CS2 still ships the Source tokenizer, which rejects a console line longer than
 # 510 characters ("...overflows the tokenizer buffer.. Skipping!"), so every
@@ -33,7 +34,7 @@ LINE_LIMIT = 500
 # (scraper/tools/cs2_convars.py). Anything else - removed, renamed, cheat-protected
 # or never a CS2 convar (cl_drawhud, cl_radar_size, cl_mouselook, setting.defaultres,
 # m_rawinput, ...) - is left out of every paste. The cl_crosshair* convars are
-# replaced as a whole by the converted crosshair commands.
+# replaced as a whole by the crosshair commands from crosshair.mjs.
 _CS2 = json.loads((Path(__file__).resolve().parent / "cs2_convars.json").read_text())
 CS2_CONVARS = _CS2["convars"]
 CS2_CHEAT = set(_CS2.get("cheat", []))
@@ -188,12 +189,24 @@ def adaptation_notes(rec) -> list:
 
 
 def kind_of(xp) -> str:
-    """"converted" from pre-patch settings, "copied" (already new format) or "blocked"."""
+    """"match" (the newest match's share code), "converted" from settings.gg's pre-patch settings,
+    "copied" (settings.gg lists the new format) or "blocked"."""
     return (xp or {}).get("kind") or ("converted" if (xp or {}).get("commands") else "blocked")
 
 
+def history_url(rec) -> str:
+    """The player's procrosshairs.com page, where the match crosshairs come from."""
+    return f"{MATCHES}/player/{rec['steamid64']}/{rec['slug']}"
+
+
+def match_day(rec) -> str:
+    """Day (UTC) of the newest match crosshair, e.g. "11 Dec 2026"."""
+    d = datetime.strptime(rec["match_crosshair"]["time"], "%Y-%m-%dT%H:%M:%SZ")
+    return f"{d.day} {d:%b %Y}"
+
+
 def crosshair_commands(xp) -> list:
-    """Converted crosshair commands, or [] when the converter refused the input."""
+    """Crosshair commands, or [] when the converter refused the input."""
     return list(xp.get("commands") or []) if xp else []
 
 
@@ -253,13 +266,19 @@ def player_cfg(rec, xp) -> str:
     """The converted config as an exec-able .cfg file, one command per line."""
     slug = rec["slug"]
     nick = rec.get("nick") or slug
-    about = {
-        "converted": ["// From the settings settings.gg lists for this player; the pre-patch crosshair",
-                      "// is converted to the Sept 2026 crosshair system (community reconstruction)."],
-        "copied": ["// From the settings settings.gg lists for this player; the crosshair is copied",
-                   "// as listed (already in the format CS2 uses since the Sept 2026 update)."],
-    }.get(kind_of(xp), ["// From the settings settings.gg lists for this player. The crosshair couldn't",
-                        "// be converted automatically and is not included."])
+    kind = kind_of(xp)
+    if kind == "match":
+        about = [f"// Crosshair: used in a match on {match_day(rec)}" + (f", {history_url(rec)}" if rec.get("steamid64") else ""),
+                 "// Other settings: listed by settings.gg."]
+    elif kind == "converted":
+        about = ["// Settings listed by settings.gg; the crosshair is converted from the old crosshair",
+                 "// to the Sept 2026 crosshair system (community reconstruction)."]
+    elif kind == "copied":
+        about = ["// Settings and crosshair listed by settings.gg; the crosshair is already in the",
+                 "// format CS2 uses since the Sept 2026 update."]
+    else:
+        about = ["// From the settings settings.gg lists for this player. The crosshair couldn't",
+                 "// be converted automatically and is not included."]
     head = [f"// {nick} - CS2 config from {BASE}/p/{slug}/", *about,
             f"// Save as Counter-Strike Global Offensive/game/csgo/cfg/{slug}.cfg, then run: exec {slug}", ""]
     return "\n".join(head + full_commands(rec, xp)) + "\n"
@@ -516,9 +535,8 @@ def xhair_svg(preview: dict, height: int, aria: str):
 
 
 def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
-    slug = rec["slug"]
-    nick = rec.get("nick") or slug
-    history = (f' — see their <a href="https://procrosshairs.com/player/{esc(rec["steamid64"])}/{esc(slug)}" '
+    nick = rec.get("nick") or rec["slug"]
+    history = (f' — see their <a href="{esc(history_url(rec))}" '
                f'target="_blank" rel="noopener">crosshair history</a>' if rec.get("steamid64") else "")
     ref_link = (f'<a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> '
                 f'v{esc(reference["version"])}, model {esc(reference["model"])}, CS2 build {esc(reference["build"])}')
@@ -542,19 +560,27 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
     authored = {
         "resolution": f"authored at {height}p, {esc(nick)}'s resolution",
         "config": f"authored at {height}p, as their config says",
+        "code": f"authored at {height}p, as its share code says",
         "crosshair-source": f"authored at {height}p, the resolution the crosshair's source lists",
     }.get(xp.get("heightSource"), f"authored at {height}p (their resolution isn't listed)")
+    kind = kind_of(xp)
     if source_note:
         about = (f'<p class="note">{source_note} Converted to CS2\'s crosshair system since the Sept 22, 2026 update, '
                  f"{authored}; CS2 rescales it to your resolution.</p>\n"
                  f'          <p class="note">Valve published no conversion formula. This uses a community reconstruction '
                  f"({ref_link}); for Static Cross at 1080p and 960p it agrees with the rule crosshairrestore.com measured from "
                  f"in-game screenshots (CS2 builds before Sept 30), and nothing else has been checked against captures.</p>")
-    elif kind_of(xp) == "copied":
-        about = (f'<p class="note">settings.gg lists {esc(nick)}\'s crosshair in the format CS2 uses since the '
+    elif kind == "match":
+        used = f"used in a match on {match_day(rec)}"
+        if rec.get("steamid64"):
+            used = f'<a href="{esc(history_url(rec))}" target="_blank" rel="noopener">{used}</a>'
+        about = (f'<p class="note">{esc(nick)}\'s crosshair {used}, the newest one we have from procrosshairs.com, '
+                 f"{authored}; CS2 rescales it to your resolution.</p>")
+    elif kind == "copied":
+        about = (f'<p class="note">{esc(nick)}\'s crosshair as listed by settings.gg, in the format CS2 uses since the '
                  f"Sept 22, 2026 update, so it's copied as-is, {authored}; CS2 rescales it to your resolution.</p>")
     else:
-        about = (f'<p class="note">Converted from the pre-patch crosshair settings.gg lists for {esc(nick)} to CS2\'s '
+        about = (f'<p class="note">Converted from the old crosshair settings.gg lists for {esc(nick)} to CS2\'s '
                  f"crosshair system since the Sept 22, 2026 update, {authored}; CS2 rescales it to your resolution. "
                  f"Many pros rebuilt their crosshair after the update, so this may not be what {esc(nick)} uses now{history}.</p>\n"
                  f'          <p class="note">Valve published no conversion formula. This uses a community reconstruction '
@@ -562,8 +588,8 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
                  f"in-game screenshots (CS2 builds before Sept 30), and nothing else has been checked against captures.</p>")
     # the paste sets every setting that shapes this crosshair (crosshair.mjs complete())
     about += ('\n          <p class="note">The paste sets every setting that shapes this crosshair, including the '
-              "iron-sight dot (CS2's defaults where their config has no value), so nothing from your current crosshair "
-              "carries over.</p>")
+              "iron-sight dot" + ("" if kind == "match" else " (CS2's defaults where their config has no value)")
+              + ", so nothing from your current crosshair carries over.</p>")
     pieces = xhair_chunks(cmds)
     buttons = "".join(
         f'<button type="button" class="btn small" data-copy="{esc("; ".join(piece))}">'
@@ -606,7 +632,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 
     res = video.get("Resolution", "")
     kind = kind_of(xp)
-    xh_phrase = {"converted": "converted crosshair", "copied": "crosshair"}.get(kind)
+    xh_phrase = {"converted": "converted crosshair", "copied": "crosshair", "match": "crosshair"}.get(kind)
     desc = (f"{nick}'s CS2 settings as console commands: " + (xh_phrase or "sensitivity")
             + (f", {dpi} DPI x {sens} sens ({edpi} eDPI)" if edpi else "")
             + (f", {res}" + (f" {video['Scaling Mode']}" if video.get("Scaling Mode") else "") if res else "")
@@ -614,7 +640,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 
     avatar_url = f"{BASE}/{versioned(rec['avatar'])}" if rec.get("avatar") else f"{BASE}/assets/og-default.png"
     og_desc = (f"{nick}'s CS2 " + ({"converted": "crosshair (converted to the new system), sensitivity",
-                                     "copied": "crosshair, sensitivity"}.get(kind, "sensitivity"))
+                                     "copied": "crosshair, sensitivity", "match": "crosshair, sensitivity"}.get(kind, "sensitivity"))
                + (f" ({edpi} eDPI)" if edpi else "") + ", viewmodel, HUD and radar as copy-paste console commands.")
 
     # only what app.js's DPI matcher reads
@@ -641,7 +667,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
         links.append(f'<a href="https://steamcommunity.com/profiles/{esc(rec["steamid64"])}" target="_blank" rel="noopener">Steam profile</a>')
     links.append(f'<a href="https://settings.gg/players/{esc(slug)}" target="_blank" rel="noopener">settings.gg</a>')
     if rec.get("steamid64"):
-        links.append(f'<a href="https://procrosshairs.com/player/{esc(rec["steamid64"])}/{esc(slug)}" target="_blank" rel="noopener">crosshair history</a>')
+        links.append(f'<a href="{esc(history_url(rec))}" target="_blank" rel="noopener">crosshair history</a>')
     for key, cid, stood in classic_entries:
         links.append(f'<a href="/classic/{esc(key)}/{esc(cid)}/">{esc(stood)} (classic)</a>')
 
@@ -649,16 +675,20 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
     alt = (f"{nick}" + (f" at {ph['event']}" if ph.get("event") else "") + (f", {ph['date']}" if ph.get("date") else "")) if ph else ""
     avatar_html = avatar_img(rec["avatar"], 92, alt=alt) if rec.get("avatar") else letter_div(nick)
     photo_credit = f' · Photo: {photo_credit_html(ph)}' if ph else ""
+    crosshair_credit = (
+        f'Crosshair from <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a>, decoded with' if kind == "match"
+        else "Crosshair conversion by")
     download = f'<a class="btn ghost" href="/cfg/{esc(slug)}.cfg" download="{esc(slug)}.cfg">Download .cfg</a>'
 
     raw_html = ""
     if raw_cfg:
+        raw_is_new = xp["listedNew"] if kind == "match" else kind == "copied"
         raw_html = f'''<section class="section">
-      <div class="section-head"><h2>Original autoexec.cfg <span class="tag">{"settings.gg" if kind == "copied" else "pre-patch"}</span></h2>
+      <div class="section-head"><h2>Original autoexec.cfg <span class="tag">{"settings.gg" if raw_is_new else "pre-patch"}</span></h2>
         <a class="btn ghost small" href="/cfg/raw/{esc(slug)}.cfg" download="{esc(slug)}-original.cfg">Download original</a>
       </div>
       <details class="raw"><summary>Show original config file</summary>{cmd_block_raw(raw_cfg)}</details>
-      <p class="note">{"The autoexec.cfg exactly as settings.gg serves it. The commands and .cfg above leave out the convars that don't work in CS2." if kind == "copied" else "The autoexec.cfg exactly as settings.gg serves it, in the format from before the Sept 22, 2026 update: its crosshair settings no longer work in CS2, so don't exec it — use the converted commands or .cfg above."}</p>
+      <p class="note">{"The autoexec.cfg exactly as settings.gg serves it. The commands and .cfg above leave out the convars that don't work in CS2." if raw_is_new else "The autoexec.cfg exactly as settings.gg serves it, in the format from before the Sept 22, 2026 update: its crosshair settings no longer work in CS2, so don't exec it — use the commands or .cfg above."}</p>
     </section>'''
 
     launch = rec.get("launch_options")
@@ -759,7 +789,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 
   <footer>
     <div class="wrap">
-      <p>Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · Crosshair conversion by <a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> (MIT){photo_credit} · Unofficial fan-made tool, not affiliated with Valve or settings.gg. CS2 and Counter-Strike are trademarks of Valve.</p>
+      <p>Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · {crosshair_credit} <a href="{esc(reference["url"])}" target="_blank" rel="noopener">{esc(reference["name"])}</a> (MIT){photo_credit} · Unofficial fan-made tool, not affiliated with Valve, settings.gg or procrosshairs.com. CS2 and Counter-Strike are trademarks of Valve.</p>
     </div>
   </footer>
 
@@ -1417,7 +1447,7 @@ def index_page(players, top10_data, generated, classic=None) -> str:
   <meta property="og:image" content="{BASE}/assets/og-default.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="CS2 Pro Configs — Pro Player Settings as Console Commands">
-  <meta name="twitter:description" content="Copy any pro's CS2 config as console commands: crosshair (converted to the new system), sensitivity, viewmodel, HUD, radar.">
+  <meta name="twitter:description" content="Copy any pro's CS2 config as console commands: crosshair (in the new system), sensitivity, viewmodel, HUD, radar.">
   <meta name="twitter:image" content="{BASE}/assets/og-default.png">
   <link rel="icon" href="{FAVICON}">
   <link rel="stylesheet" href="{asset_url('style.css')}">
@@ -1441,7 +1471,7 @@ def index_page(players, top10_data, generated, classic=None) -> str:
     <div class="hero">
       <h1>Play like a pro<span class="dot">.</span> Copy, paste, play.</h1>
       <p>Full CS2 settings from {count} of the world's best players as ready-to-paste console commands, with each crosshair
-         converted to the new crosshair system from the Sept 22, 2026 update. Pick a player, copy, paste into your console.</p>
+         in the new crosshair system from the Sept 22, 2026 update. Pick a player, copy, paste into your console.</p>
       <div class="steps">
         <div class="step"><b><span class="num">1</span>Pick a pro</b>Search by nickname and open their profile.</div>
         <div class="step"><b><span class="num">2</span>Copy the config</b>Grab the crosshair, a single section, or the full config (in 2–3 parts).</div>
@@ -1473,8 +1503,8 @@ def index_page(players, top10_data, generated, classic=None) -> str:
 
   <footer>
     <div class="wrap">
-      <p>Data refreshed {esc(generated)} · Data source: <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> (community-generated pro configs).</p>
-      <p>Unofficial fan-made tool. Not affiliated with settings.gg, Valve or any player. CS2, Counter-Strike and all related marks belong to Valve.</p>
+      <p>Data refreshed {esc(generated)} · Data source: <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> (community-generated pro configs) and <a href="{MATCHES}" target="_blank" rel="noopener">procrosshairs.com</a> (crosshairs used in matches).</p>
+      <p>Unofficial fan-made tool. Not affiliated with settings.gg, procrosshairs.com, Valve or any player. CS2, Counter-Strike and all related marks belong to Valve.</p>
     </div>
   </footer>
 

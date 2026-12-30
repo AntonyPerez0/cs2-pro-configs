@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3"
   },
-  "avatar": "data/avatars/kreaz.webp"
+  "avatar": "data/avatars/kreaz.webp",
+  "match_crosshair": {
+    "code": "CSGO-BBFae-UV4eK-nkbHw-DFhti-VE8nM",
+    "time": "2026-09-18T18:15:00Z",
+    "match_id": "2397913"
+  }
 }

@@ -67,5 +67,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.4"
+  },
+  "match_crosshair": {
+    "code": "CSGO-NjOPA-kemqf-Giqp9-xtbud-wLsuL",
+    "time": "2025-02-07T17:52:31Z",
+    "match_id": "2379111"
   }
 }

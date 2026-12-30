@@ -105,5 +105,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/ryu.webp"
+  "avatar": "data/avatars/ryu.webp",
+  "match_crosshair": {
+    "code": "CSnssUnTv2ULTWsKnQkv7uNfnXXTZ9iU7VQid5u46uF85P",
+    "time": "2026-12-03T12:00:58Z",
+    "match_id": "2400769"
+  }
 }

@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/senzu.webp"
+  "avatar": "data/avatars/senzu.webp",
+  "match_crosshair": {
+    "code": "CSrCn7EEbXbamh7BsDkFOYPcjeyNRd6o2A7PZbeiLZKGhF",
+    "time": "2026-11-25T12:06:49Z",
+    "match_id": "2400572"
+  }
 }

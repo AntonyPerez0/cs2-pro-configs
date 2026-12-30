@@ -96,5 +96,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/skullz.webp"
+  "avatar": "data/avatars/skullz.webp",
+  "match_crosshair": {
+    "code": "CSGO-LKwCR-EePTY-BqVDt-7mzvq-CPVGQ",
+    "time": "2026-02-20T23:35:26Z",
+    "match_id": "2390562"
+  }
 }

@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/ana.webp"
+  "avatar": "data/avatars/ana.webp",
+  "match_crosshair": {
+    "code": "CSGO-vmC3W-8LWoD-voOuO-SJcEx-FZQ3A",
+    "time": "2025-04-03T19:05:00Z",
+    "match_id": "2381298"
+  }
 }

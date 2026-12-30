@@ -105,5 +105,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/sowalio.webp"
+  "avatar": "data/avatars/sowalio.webp",
+  "match_crosshair": {
+    "code": "CSjRLJKOFkeGOexiebtUNkuJzDCV5Lop7nj4yGRzEYpX5R",
+    "time": "2026-10-10T15:23:02Z",
+    "match_id": "2398988"
+  }
 }

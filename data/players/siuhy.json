@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/siuhy.webp"
+  "avatar": "data/avatars/siuhy.webp",
+  "match_crosshair": {
+    "code": "CSM56sJA5mZNZc3F7KZcUYtK2ywjxKf9B2pmG2oOjHJ75P",
+    "time": "2026-12-03T12:00:58Z",
+    "match_id": "2400769"
+  }
 }

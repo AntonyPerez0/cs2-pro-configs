@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/cacanito.webp"
+  "avatar": "data/avatars/cacanito.webp",
+  "match_crosshair": {
+    "code": "CSe6iwwuT7W3ukqNKbVUbJKQeQNnMtVABUfAcMZXshvmPG",
+    "time": "2026-10-13T17:32:05Z",
+    "match_id": "2399255"
+  }
 }

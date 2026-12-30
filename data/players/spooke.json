@@ -76,5 +76,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/spooke.webp"
+  "avatar": "data/avatars/spooke.webp",
+  "match_crosshair": {
+    "code": "CSGO-MYxRZ-APNoX-36aQA-97W6S-ONZfE",
+    "time": "2026-07-23T20:20:20Z",
+    "match_id": "2396006"
+  }
 }

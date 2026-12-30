@@ -93,5 +93,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/naf.webp"
+  "avatar": "data/avatars/naf.webp",
+  "match_crosshair": {
+    "code": "CSThwkEFs63W3UmOzk7raBHcXq8kx9NN25qGS3kH5yY7tW",
+    "time": "2026-11-30T06:57:49Z",
+    "match_id": "2400607"
+  }
 }

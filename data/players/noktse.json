@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/noktse.webp"
+  "avatar": "data/avatars/noktse.webp",
+  "match_crosshair": {
+    "code": "CSGO-J76WS-DiJ5B-BeD2T-afhqm-xKn2H",
+    "time": "2026-02-20T17:00:00Z",
+    "match_id": "2390429"
+  }
 }

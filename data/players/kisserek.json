@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/kisserek.webp"
+  "avatar": "data/avatars/kisserek.webp",
+  "match_crosshair": {
+    "code": "CSGO-9qvGr-ZVUZ4-ovkWE-xPAj5-nvLeB",
+    "time": "2026-09-28T18:48:13Z",
+    "match_id": "faceit:90"
+  }
 }

@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/danoco.webp"
+  "avatar": "data/avatars/danoco.webp",
+  "match_crosshair": {
+    "code": "CSGO-v5sx7-hs5ZD-pHk8p-WBS5k-tdB6Q",
+    "time": "2026-09-23T14:03:46Z",
+    "match_id": "2398446"
+  }
 }

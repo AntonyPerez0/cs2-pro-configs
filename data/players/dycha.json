@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/dycha.webp"
+  "avatar": "data/avatars/dycha.webp",
+  "match_crosshair": {
+    "code": "CSKXEFD8idTiHOOSmx7jCjjXK9PFFoCCPO575YOm4htnaa",
+    "time": "2026-10-30T11:06:16Z",
+    "match_id": "2399933"
+  }
 }

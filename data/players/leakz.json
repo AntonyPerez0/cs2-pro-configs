@@ -86,5 +86,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45"
   },
-  "avatar": "data/avatars/leakz.webp"
+  "avatar": "data/avatars/leakz.webp",
+  "match_crosshair": {
+    "code": "CSOzwu3rQ8oWJEBaUhs2CbRvPKawJGM7ArCrvvDn6mb9QB",
+    "time": "2026-12-18T21:28:08Z",
+    "match_id": "2401197"
+  }
 }

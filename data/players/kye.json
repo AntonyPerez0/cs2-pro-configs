@@ -74,5 +74,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/kye.webp"
+  "avatar": "data/avatars/kye.webp",
+  "match_crosshair": {
+    "code": "CSGO-wQMcE-tCj6h-tAZQF-HHGEJ-s5eyC",
+    "time": "2026-07-28T16:04:04Z",
+    "match_id": "2396225"
+  }
 }

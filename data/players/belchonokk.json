@@ -105,5 +105,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/belchonokk.webp"
+  "avatar": "data/avatars/belchonokk.webp",
+  "match_crosshair": {
+    "code": "CSq52VSX32MDT7BG7XZo6d3Y6R6oZxDycCthfvxfvB8mJd",
+    "time": "2026-12-03T09:49:58Z",
+    "match_id": "2400768"
+  }
 }

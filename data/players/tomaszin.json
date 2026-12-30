@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/tomaszin.webp"
+  "avatar": "data/avatars/tomaszin.webp",
+  "match_crosshair": {
+    "code": "CSZJB3VUYRtkrTMCxhh5VQjbEuHHmePK7CrVAW7yuKT4PF",
+    "time": "2026-12-01T07:03:19Z",
+    "match_id": "2400612"
+  }
 }

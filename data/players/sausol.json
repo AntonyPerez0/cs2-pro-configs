@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/sausol.webp"
+  "avatar": "data/avatars/sausol.webp",
+  "match_crosshair": {
+    "code": "CSBRS6SSr9FTLmTGYCUQMav3Euyhq8ND4BPiKLyW6omcqE",
+    "time": "2026-12-01T16:02:34Z",
+    "match_id": "2400708"
+  }
 }

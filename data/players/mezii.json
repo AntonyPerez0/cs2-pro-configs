@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/mezii.webp"
+  "avatar": "data/avatars/mezii.webp",
+  "match_crosshair": {
+    "code": "CS3RTbhMkh3ozdNePPpfcsApbWLnyrVy8993x8q5FK6DHE",
+    "time": "2026-12-03T12:00:58Z",
+    "match_id": "2400769"
+  }
 }

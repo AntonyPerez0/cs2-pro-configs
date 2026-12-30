@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/lake.webp"
+  "avatar": "data/avatars/lake.webp",
+  "match_crosshair": {
+    "code": "CSJDisukTppVHdZCUb32xpKBVBeb9fKXqnYWtHfmGBjwAc",
+    "time": "2026-11-26T07:44:20Z",
+    "match_id": "2400573"
+  }
 }

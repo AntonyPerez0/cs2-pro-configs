@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/faven.webp"
+  "avatar": "data/avatars/faven.webp",
+  "match_crosshair": {
+    "code": "CSSuTceSwn6d6h95PcXDjWM9sb9Hpf9tMzhP55wJdmsO3Z",
+    "time": "2026-11-19T21:41:34Z",
+    "match_id": "2400447"
+  }
 }

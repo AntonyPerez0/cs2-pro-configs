@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/leen.webp"
+  "avatar": "data/avatars/leen.webp",
+  "match_crosshair": {
+    "code": "CSGO-xbpe2-E24RJ-YXNuO-pQvt8-ppNAK",
+    "time": "2025-03-29T20:21:46Z",
+    "match_id": "2381001"
+  }
 }

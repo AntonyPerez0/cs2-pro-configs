@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/d1ledez.webp"
+  "avatar": "data/avatars/d1ledez.webp",
+  "match_crosshair": {
+    "code": "CSjuCFxmyMDR7eFaXevyQRbJBCEZcrOJUWJ2neYxx3TodP",
+    "time": "2026-12-03T09:20:40Z",
+    "match_id": "2400767"
+  }
 }

@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/jottaaa.webp"
+  "avatar": "data/avatars/jottaaa.webp",
+  "match_crosshair": {
+    "code": "CS4Dnfx6zdcreCprHhaAGosUrywGAuPfPF7v9wbsBwdPAe",
+    "time": "2026-12-16T16:39:56Z",
+    "match_id": "2401172"
+  }
 }

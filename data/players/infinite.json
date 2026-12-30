@@ -80,5 +80,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/infinite.webp"
+  "avatar": "data/avatars/infinite.webp",
+  "match_crosshair": {
+    "code": "CSGLBwEs7664kXpfvsN4UMFGnBpH95nmbKSsJN8u625Vab",
+    "time": "2026-10-11T00:20:00Z",
+    "match_id": "2399404"
+  }
 }

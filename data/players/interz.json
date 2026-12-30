@@ -83,5 +83,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/interz.webp"
+  "avatar": "data/avatars/interz.webp",
+  "match_crosshair": {
+    "code": "CSGO-iRQqN-mHOin-nHRYf-r5Uaj-aGUSH",
+    "time": "2026-01-28T15:57:46Z",
+    "match_id": "2389138"
+  }
 }

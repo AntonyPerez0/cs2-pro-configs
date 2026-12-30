@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/burmylov.webp"
+  "avatar": "data/avatars/burmylov.webp",
+  "match_crosshair": {
+    "code": "CSGO-euk56-jEjp9-kC7z8-QUAPf-nMFZG",
+    "time": "2025-11-29T13:56:55Z",
+    "match_id": "2388535"
+  }
 }

@@ -68,5 +68,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/flying.webp"
+  "avatar": "data/avatars/flying.webp",
+  "match_crosshair": {
+    "code": "CSGO-VVVAa-4cVpt-SG5cw-ZoDST-FWJaA",
+    "time": "2025-11-14T06:59:20Z",
+    "match_id": "2387846"
+  }
 }

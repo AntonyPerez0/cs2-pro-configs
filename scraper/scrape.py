@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Scrape CS2 pro settings from settings.gg into a static JSON/cfg dataset
-for the cs2-pro-configs website.
+Scrape CS2 pro settings from settings.gg, and the crosshair of each pro's newest
+match from procrosshairs.com, into a static JSON/cfg dataset for the
+cs2-pro-configs website.
 
 Outputs (repo root):
   data/index.json            - player list for the grid/search
@@ -24,12 +25,14 @@ import threading
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
 
 BASE = "https://settings.gg"
+MATCHES = "https://procrosshairs.com"
 UA = (
     "cs2-pro-configs/1.0 (+https://github.com/AntonyPerez0/cs2-pro-configs; "
     "public settings aggregator, python-requests)"
@@ -69,12 +72,12 @@ class RateLimiter:
 limiter = RateLimiter(0.12)
 
 
-def fetch(url: str, tries: int = 4) -> requests.Response:
+def fetch(url: str, tries: int = 4, timeout: int = 30) -> requests.Response:
     last_exc = None
     for attempt in range(1, tries + 1):
         limiter.wait()
         try:
-            r = get_session().get(url, timeout=30)
+            r = get_session().get(url, timeout=timeout)
         except requests.RequestException as e:
             last_exc = e
             time.sleep(2 * attempt)
@@ -293,6 +296,79 @@ def previous_record(slug: str):
         return None
 
 
+# --------------------------------------------------------------------------
+# newest match crosshair (procrosshairs.com)
+# --------------------------------------------------------------------------
+
+# Seconds in which match pages are requested. A normal run needs about 75 (one request per 0.12 s).
+# A page asked for last can take 26 more (two tries of 10 s, pauses of 2 and 4 s): 2 minutes in all.
+MATCH_BUDGET = 94
+MATCH_CODE_RE = re.compile(r"CS[A-Za-z0-9-]+")
+
+
+def astro_value(v):
+    """Astro's serialized props: every value is [type, value], type 1 an array; [type] alone is undefined."""
+    if len(v) == 1:
+        return None
+    kind, x = v
+    if kind == 1:
+        return [astro_value(i) for i in x]
+    return {k: astro_value(i) for k, i in x.items()} if isinstance(x, dict) else x
+
+
+def match_records(html: str) -> list:
+    """The per-match crosshair records on a procrosshairs.com player page."""
+    el = BeautifulSoup(html, "lxml").find(attrs={"component-export": "PlayerCrosshairs"})
+    if el is None:
+        raise ValueError("no PlayerCrosshairs element on the page")
+    props = astro_value([0, json.loads(el["props"])])
+    return [r for q in props["dehydratedState"]["queries"]
+            for page in (q["state"]["data"] or {}).get("pages", []) for r in page["data"]]
+
+
+def newest_match(records: list) -> dict:
+    """The newest record as stored in data/players/<slug>.json. Raises when it isn't as expected."""
+    if not records:
+        raise ValueError("no match crosshairs listed")
+    r = max(records, key=lambda r: int(r["created_at"]))
+    if not MATCH_CODE_RE.fullmatch(r["crosshair_code"]):
+        raise ValueError(f"not a crosshair code: {r['crosshair_code']!r}")
+    when = datetime.fromtimestamp(int(r["created_at"]) / 1000, timezone.utc)
+    return {
+        "code": r["crosshair_code"],
+        "time": when.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # a FACEIT match has no HLTV-style match id, only its own
+        "match_id": r["match_id"] or f"faceit:{r['faceit_match_id']}",
+    }
+
+
+def add_match_crosshairs(results: list, workers: int):
+    """Set match_crosshair on every record. A page that fails, changed or isn't reached in time
+    keeps the last known one and is logged; it never fails the player."""
+    deadline = time.monotonic() + MATCH_BUDGET
+
+    def update(rec):
+        try:
+            if time.monotonic() >= deadline:
+                raise RuntimeError("out of time")
+            r = fetch(f"{MATCHES}/player/{rec['steamid64']}/{rec['slug']}", tries=2, timeout=10)
+            if r.status_code != 200:
+                raise RuntimeError(f"HTTP {r.status_code}")
+            rec["match_crosshair"] = newest_match(match_records(r.text))
+        except Exception as e:
+            last = (previous_record(rec["slug"]) or {}).get("match_crosshair")
+            if last:
+                rec["match_crosshair"] = last
+            return f"{rec['slug']}: {type(e).__name__}: {e} ({'kept the last known' if last else 'none known'})"
+
+    # random order, so when time runs out it isn't the same players every week
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        errors = [e for e in ex.map(update, random.sample(results, len(results))) if e]
+    print(f"      match crosshairs: {len(results) - len(errors)} read, {len(errors)} failed")
+    for e in errors[:20]:
+        print(f"        {e}")
+
+
 def edpi(rec: dict):
     mouse = rec.get("tables", {}).get("Mouse", {})
     dpi = mouse.get("DPI")
@@ -361,6 +437,7 @@ def main():
     # source order (settings.gg lists most recently updated first) - this is
     # the site's "Recently updated" sort; completion order is random
     results = [results[p["slug"]] for p in players if p["slug"] in results]
+    add_match_crosshairs(results, args.workers)
 
     (ROOT / "data" / "players").mkdir(parents=True, exist_ok=True)
     (ROOT / "cfg" / "raw").mkdir(parents=True, exist_ok=True)

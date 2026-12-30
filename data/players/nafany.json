@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/nafany.webp"
+  "avatar": "data/avatars/nafany.webp",
+  "match_crosshair": {
+    "code": "CSjD5zy43TAXHmGcCvZYiAaABqMZZhnknAqfoC9NB2xOym",
+    "time": "2026-12-13T08:35:36Z",
+    "match_id": "2400795"
+  }
 }

@@ -84,5 +84,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/iceberg.webp"
+  "avatar": "data/avatars/iceberg.webp",
+  "match_crosshair": {
+    "code": "CS75qFiBw2t7i9X8sHV4AnWVoxOzhXp3VGf2va9dYVdMbY",
+    "time": "2026-11-11T19:32:28Z",
+    "match_id": "2400465"
+  }
 }

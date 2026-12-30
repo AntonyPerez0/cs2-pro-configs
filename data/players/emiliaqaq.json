@@ -76,5 +76,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0.1",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/emiliaqaq.webp"
+  "avatar": "data/avatars/emiliaqaq.webp",
+  "match_crosshair": {
+    "code": "CSye8L7bMUaxxPNJ98fX9dsKRNtK9MdDmGYGi5LJFiZ7FJ",
+    "time": "2026-11-29T09:04:28Z",
+    "match_id": "2400603"
+  }
 }

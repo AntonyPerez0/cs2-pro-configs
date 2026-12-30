@@ -67,5 +67,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0.3",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
+  },
+  "match_crosshair": {
+    "code": "CSGO-8NtMX-UOi5C-kcjMA-6ONxu-UJAfD",
+    "time": "2024-08-22T10:00:00Z",
+    "match_id": "2374969"
   }
 }

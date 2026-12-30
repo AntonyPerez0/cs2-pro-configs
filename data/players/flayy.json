@@ -72,5 +72,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/flayy.webp"
+  "avatar": "data/avatars/flayy.webp",
+  "match_crosshair": {
+    "code": "CSCpZNidWD3CCBQkmo9zTqAvxAiPWtfvE7tuz8rbO6dkzf",
+    "time": "2026-12-16T12:50:55Z",
+    "match_id": "2401169"
+  }
 }

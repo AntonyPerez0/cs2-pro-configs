@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0.1",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/kensi.webp"
+  "avatar": "data/avatars/kensi.webp",
+  "match_crosshair": {
+    "code": "CSGO-Mti4R-PvOHL-uPFJE-NXwEc-sntiB",
+    "time": "2025-06-18T14:45:26Z",
+    "match_id": "2383142"
+  }
 }

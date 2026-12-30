@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/djoko.webp"
+  "avatar": "data/avatars/djoko.webp",
+  "match_crosshair": {
+    "code": "CSGO-HWj3u-DSYcY-5muqF-CBqmt-7cG4C",
+    "time": "2026-08-09T13:40:51Z",
+    "match_id": "2396550"
+  }
 }

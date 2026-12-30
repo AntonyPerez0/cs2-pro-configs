@@ -87,5 +87,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/andu.webp"
+  "avatar": "data/avatars/andu.webp",
+  "match_crosshair": {
+    "code": "CSYNVKoi7CuaWCbEqxtXNacxiqc6XZnjkC9mT8DmDwzKRf",
+    "time": "2026-12-01T12:48:44Z",
+    "match_id": "2400706"
+  }
 }

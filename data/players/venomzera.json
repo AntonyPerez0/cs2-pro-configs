@@ -92,5 +92,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/venomzera.webp"
+  "avatar": "data/avatars/venomzera.webp",
+  "match_crosshair": {
+    "code": "CSG8q2NUajVN6eR4LTA494HT2OSSMzjU8qCcNXsXDodJQE",
+    "time": "2026-12-01T07:03:19Z",
+    "match_id": "2400612"
+  }
 }

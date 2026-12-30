@@ -80,5 +80,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/alistair.webp"
+  "avatar": "data/avatars/alistair.webp",
+  "match_crosshair": {
+    "code": "CSvSKw6MXSF3NTzDmAzx7MBvvObherDfidThwzyZ2PCLKb",
+    "time": "2026-12-20T07:58:21Z",
+    "match_id": "2401378"
+  }
 }

@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/notineki.webp"
+  "avatar": "data/avatars/notineki.webp",
+  "match_crosshair": {
+    "code": "CSALRzy3qOQBmFsvqfk2ZbfLtVyX6hhTZjYA5DMLfePunP",
+    "time": "2026-10-28T15:57:33Z",
+    "match_id": "2399710"
+  }
 }

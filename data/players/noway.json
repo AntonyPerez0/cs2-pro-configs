@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/noway.webp"
+  "avatar": "data/avatars/noway.webp",
+  "match_crosshair": {
+    "code": "CSAf7KCq9x968nYcMiERmpOnJC668LxnLL8cT3kH5yY7tW",
+    "time": "2026-11-29T12:25:02Z",
+    "match_id": "2400605"
+  }
 }

@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/demqq.webp"
+  "avatar": "data/avatars/demqq.webp",
+  "match_crosshair": {
+    "code": "CSnvdpBTAcBENOPt5pF5vZ3cVEyRMzewoSvSyMTCpRhjyE",
+    "time": "2026-12-19T19:59:35Z",
+    "match_id": "2401202"
+  }
 }

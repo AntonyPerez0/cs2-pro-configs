@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/dytor.webp"
+  "avatar": "data/avatars/dytor.webp",
+  "match_crosshair": {
+    "code": "CSA3mDTXV4TFK23PABvGM2aEGqMu2qOVHd4OohNVfQZASc",
+    "time": "2026-11-18T15:34:31Z",
+    "match_id": "2400441"
+  }
 }

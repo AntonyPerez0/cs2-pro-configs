@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/jackinho.webp"
+  "avatar": "data/avatars/jackinho.webp",
+  "match_crosshair": {
+    "code": "CSGO-83GEE-yvMnZ-GYw3f-URncu-wp6qB",
+    "time": "2026-09-23T17:50:22Z",
+    "match_id": "faceit:225"
+  }
 }

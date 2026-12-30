@@ -95,5 +95,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/s1n.webp"
+  "avatar": "data/avatars/s1n.webp",
+  "match_crosshair": {
+    "code": "CSa8nB8e9amwW6OhPU5a36QkRU58fiuuaxuqEqHSi7QQHj",
+    "time": "2026-11-26T07:44:20Z",
+    "match_id": "2400573"
+  }
 }

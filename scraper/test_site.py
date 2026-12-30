@@ -6,20 +6,25 @@ refresh). Exit code 1 on any failure. The conversion itself is pinned on fixed
 inputs by test_crosshair.mjs.
 """
 
+import contextlib
 import hashlib
 import html
+import io
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from sitegen import (LINE_LIMIT, chunk, console_parts, crosshair_section_html, full_commands,  # noqa: E402
+from sitegen import (CS2_CONVARS, LINE_LIMIT, chunk, console_parts, crosshair_section_html, full_commands,  # noqa: E402
                      json_script, player_cfg, res_key, safe_value)
+import scrape  # noqa: E402
 from scrape import KEY_RE, demojibake, image_ext  # noqa: E402
 
 FAILS = []
@@ -84,6 +89,40 @@ check("split-pip cvars only for style 2",
 check("every paste sets the iron-sight dot (nothing of the visitor's own carries over)",
       sorted(s for s, p in P.items() if p.get("commands") and not {"cl_ironsight_usecrosshaircolor", "cl_ironsight_dot_scale"}
              <= {c.split(" ")[0] for c in p["commands"]})[:5], [])
+
+# ---- every shown crosshair command is within CS2's range ----
+def in_range(cmd):
+    name, v = cmd.split(" ")
+    lo, hi = CS2_CONVARS[name]
+    return (lo is None or float(v) >= lo) and (hi is None or float(v) <= hi)
+
+
+check("every crosshair command is within CS2's range",
+      [f"{s}: {c}" for g in (P, xh.get("classic", {})) for s, p in g.items() for c in p.get("commands", []) if not in_range(c)][:5], [])
+
+# ---- the page and the .cfg say where the crosshair comes from ----
+SAYS = {"match": "used in a match on ", "copied": "listed by settings.gg", "converted": "onverted from the old crosshair"}
+UNTRUE = ("as-is", "may not be what", "Converted from", "Valve published no conversion formula", "Crosshair conversion by")
+bad_source = []
+for slug, p in P.items():
+    if p["kind"] not in SAYS:
+        continue
+    rec = records[slug]
+    page = (ROOT / "p" / slug / "index.html").read_text(encoding="utf-8")
+    cfg = (ROOT / "cfg" / f"{slug}.cfg").read_text(encoding="utf-8")
+    says = SAYS[p["kind"]]
+    if p["kind"] == "match":
+        t = rec["match_crosshair"]["time"]
+        says += f"{int(t[8:10])} {'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()[int(t[5:7]) - 1]} {t[:4]}"
+        url = f"https://procrosshairs.com/player/{rec['steamid64']}/{slug}"
+        if rec.get("steamid64") and (f'<a href="{url}" target="_blank" rel="noopener">{says}</a>' not in page or url not in cfg):
+            bad_source.append(f"{slug}: no link")
+        bad_source += [f"{slug}: {u}" for u in UNTRUE if u in page]
+    elif SAYS["match"] in page + cfg:
+        bad_source.append(f"{slug}: claims a match")
+    if says not in page or says not in cfg:
+        bad_source.append(f"{slug}: {says}")
+check("page and .cfg name the crosshair's source", bad_source[:5], [])
 
 # ---- console line limit: every part and copy string fits ----
 too_long = []
@@ -294,6 +333,138 @@ for f in [ROOT / "index.html", *sorted((ROOT / "p").glob("*/index.html")), *sort
         if query != want:
             unversioned.append(f"{f.relative_to(ROOT)}: {url} (want ?{want})")
 check("avatar URLs carry a content-hash ?v= that matches the file", (n_avatar_urls > 1000, unversioned[:5]), (True, []))
+
+# ---- scraper: the newest match crosshair, on a fake network ----
+def match_page(rows, export="PlayerCrosshairs"):
+    """A procrosshairs.com player page as Astro serves it. An Ellipsis is a value without content: [0]."""
+    def enc(v):
+        if v is ...:
+            return [0]
+        if isinstance(v, list):
+            return [1, [enc(i) for i in v]]
+        return [0, {k: enc(i) for k, i in v.items()} if isinstance(v, dict) else v]
+    props = enc({"steamId": "1", "initial": ..., "dehydratedState": {"queries": [
+        {"state": {"data": None}}, {"state": {"data": {"pages": [{"data": rows[:1]}, {"data": rows[1:]}]}}}]}})[1]
+    return (f'<html><body><astro-island component-export="Header" props="{{}}"></astro-island><astro-island uid="x" '
+            f'component-export="{export}" props="{html.escape(json.dumps(props))}"></astro-island></body></html>')
+
+
+def match_row(code, ms, match_id="2400792", faceit=None):
+    return {"crosshair_code": code, "created_at": ms, "match_id": match_id, "faceit_match_id": faceit, "maps": ["nuke"]}
+
+
+NEW_CODE, OLD_CODE = "CSGNEeqn4GjWExbuYBxJPx5DsYYqONGV7S3jWGvCB6zeGG", "CSGO-b57wT-uvT3A-LJdaE-uSduy-f8KvM"
+NEWEST = {"code": NEW_CODE, "time": "2026-12-11T15:04:04Z", "match_id": "2400792"}
+LAST = {"code": OLD_CODE, "time": "2026-01-02T03:04:05Z", "match_id": "1"}
+cfg_zip = io.BytesIO()
+with zipfile.ZipFile(cfg_zip, "w") as z:
+    z.writestr("autoexec.cfg", '"sensitivity" "1.5"\n')
+
+
+class Reply:
+    headers = {"content-type": "text/html; charset=utf-8"}
+
+    def __init__(self, text="", status=200, content=b""):
+        self.text, self.status_code, self.content = text, status, content
+
+
+def run_scraper(pages, last, budget=60, settings_down=()):
+    """scrape.py's main() for the players in `pages` (their procrosshairs.com reply or exception), with
+    `last` as last week's match crosshairs. Returns (written records, output, match page requests,
+    settings.gg requests)."""
+    asked, settings_asked = [], []
+
+    class Session:
+        def get(self, url, timeout):
+            path = url.split("/", 3)[3]
+            if url.startswith("https://procrosshairs.com/"):
+                asked.append((path, timeout))
+                reply = pages[path.split("/")[2]]
+                if isinstance(reply, Exception):
+                    raise reply
+                return reply
+            slug = path.split("/")[-1]
+            settings_asked.append((path, timeout))
+            if path == "players":
+                return Reply("".join(f'<a href="/players/{s}"><h2>{s}</h2></a>' for s in pages))
+            if slug in settings_down:
+                return Reply(status=500)
+            if path.startswith("api/download/"):
+                return Reply(content=cfg_zip.getvalue())
+            return Reply(f'<h1>{slug}</h1><a href="https://procrosshairs.com/player/76{list(pages).index(slug)}/{slug}">x</a>')
+
+    class Clock:
+        """time without waiting: sleeping moves the clock, like a request does."""
+        now = 1000.0
+        strftime, gmtime = scrape.time.strftime, scrape.time.gmtime
+
+        def monotonic(self):
+            return self.now
+
+        def sleep(self, s):
+            self.now += s
+
+    saved = {k: getattr(scrape, k) for k in ("ROOT", "get_session", "time", "limiter", "MATCH_BUDGET")}
+    argv, out = sys.argv, io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "data" / "players").mkdir(parents=True)
+        for slug, m in last.items():
+            (root / "data" / "players" / f"{slug}.json").write_text(json.dumps(
+                {"slug": slug, "nick": "last week", "steamid64": f"76{list(pages).index(slug)}", "convars": {}, "match_crosshair": m}))
+        try:
+            scrape.ROOT, scrape.get_session, scrape.time, scrape.MATCH_BUDGET = root, Session, Clock(), budget
+            sys.argv = ["scrape.py", "--workers", "1"]
+            with contextlib.redirect_stdout(out):
+                try:
+                    scrape.main()
+                except SystemExit as e:
+                    if e.code:
+                        print(f"exit {e.code}")
+        finally:
+            sys.argv = argv
+            for k, v in saved.items():
+                setattr(scrape, k, v)
+        written = {f.stem: json.loads(f.read_text()) for f in (root / "data" / "players").glob("*.json")}
+    return written, out.getvalue(), asked, settings_asked
+
+
+good = Reply(match_page([match_row(OLD_CODE, "1790548496000"), match_row(NEW_CODE, "1797001444666"), match_row("CSold", "1796566589333")]))
+broken = {
+    "down": scrape.requests.ConnectionError("no route"),
+    "gone": Reply(good.text, status=404),
+    "renamed": Reply(match_page([match_row(NEW_CODE, "1797001444666")], export="Crosshairs")),
+    "reshaped": Reply(match_page([{"code": NEW_CODE, "created_at": "1797001444666"}])),
+    "notcode": Reply(match_page([match_row("x; quit", "1797001444666")])),
+    "empty": Reply(match_page([])),
+}
+written, out, asked, settings_asked = run_scraper(
+    {"good": good, "faceit": Reply(match_page([match_row(NEW_CODE, "1797001444666", None, "53")])), **broken, "new": broken["down"]},
+    {s: LAST for s in ("good", *broken)}, settings_down=("gone",))
+check("scraper: the newest match's code, time (UTC) and match id are stored",
+      (written["good"]["match_crosshair"], written["faceit"]["match_crosshair"]), (NEWEST, {**NEWEST, "match_id": "faceit:53"}))
+check("scraper: a failed or changed page keeps the last known match crosshair",
+      {s: written[s].get("match_crosshair") for s in broken}, {s: LAST for s in broken})
+check("scraper: ...and still refreshes the player's other settings", {s: written[s]["convars"] for s in broken if s != "gone"},
+      {s: {"sensitivity": "1.5"} for s in broken if s != "gone"})
+check("scraper: a player without a last known one is written without", (written["new"]["nick"], "match_crosshair" in written["new"]), ("new", False))
+check("scraper: a failure is logged with its reason and what was kept",
+      [w for w in ("match crosshairs: 2 read, 7 failed\n", "down: ConnectionError: no route (kept the last known)", "gone: RuntimeError: HTTP 404 (kept",
+                   "renamed: ValueError: no PlayerCrosshairs element", "reshaped: KeyError: 'crosshair_code' (kept", "notcode: ValueError: not a crosshair code: 'x; quit'",
+                   "empty: ValueError: no match crosshairs listed", "new: ConnectionError: no route (none known)", "wrote 9 players") if w not in out], [])
+check("scraper: match pages are asked for by steamid64 and slug, twice at most, with a short timeout",
+      sorted(set(asked)) == sorted({(f"player/76{i}/{s}", 10) for i, s in enumerate(["good", "faceit", *broken, "new"])})
+      and [sum(p.endswith("/" + s) for p, _ in asked) for s in ("good", "down")], [1, 2])
+check("scraper: settings.gg keeps its 4 tries and 30 s timeout",
+      [a for a in settings_asked if a[0] == "players/gone"], [("players/gone", 30)] * 4)
+many = {f"p{i:02}": broken["down"] for i in range(25)}
+written, out, asked, _ = run_scraper(many, {s: LAST for s in many}, budget=20)
+check("scraper: when match pages take too long the rest keep theirs, unasked, and the log stays short",
+      (len(written), {json.dumps(r["match_crosshair"]) for r in written.values()}, len(asked), "0 read, 25 failed" in out,
+       out.count("(kept the last known)"), "exit" in out), (25, {json.dumps(LAST)}, 8, True, 20, False))
+check("scraper: no match page is asked for once the time is up", run_scraper(many, {}, budget=0)[2], [])
+# after the budget, one page's two 10 s tries and the pauses of 2 and 4 s
+check("scraper: an outage of procrosshairs.com adds 2 minutes at most", scrape.MATCH_BUDGET + 2 * 10 + 2 + 4 <= 120, True)
 
 # ---- hardening helpers ----
 s = json_script({"v": "a</script>b"})

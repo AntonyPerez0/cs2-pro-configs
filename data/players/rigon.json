@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/rigon.webp"
+  "avatar": "data/avatars/rigon.webp",
+  "match_crosshair": {
+    "code": "CSGO-tTSaM-VRrXn-Msnve-6FBPO-hEshH",
+    "time": "2026-09-29T01:58:58Z",
+    "match_id": "faceit:71"
+  }
 }

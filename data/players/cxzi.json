@@ -85,5 +85,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/cxzi.webp"
+  "avatar": "data/avatars/cxzi.webp",
+  "match_crosshair": {
+    "code": "CSEdromTGM7ij4BWeDiWRhvP5pGSYTZoO3TFLyE2uKT4PF",
+    "time": "2026-11-24T11:55:00Z",
+    "match_id": "2400563"
+  }
 }

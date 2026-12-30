@@ -85,5 +85,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/khan.webp"
+  "avatar": "data/avatars/khan.webp",
+  "match_crosshair": {
+    "code": "CSeu5v9iWy3VWz456e2Oy5uGEraxVPeTsqVeWsktnRhjyE",
+    "time": "2026-12-04T05:55:50Z",
+    "match_id": "2400772"
+  }
 }

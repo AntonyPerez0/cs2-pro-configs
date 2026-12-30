@@ -106,5 +106,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.3",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/sinnopsyy.webp"
+  "avatar": "data/avatars/sinnopsyy.webp",
+  "match_crosshair": {
+    "code": "CSfzLVMq2JVYnVkBHEmUNupmdGWwJ7Z2cUsejGez7YwsUS",
+    "time": "2026-10-13T17:32:05Z",
+    "match_id": "2399255"
+  }
 }

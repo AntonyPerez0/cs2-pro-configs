@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/annihilation.webp"
+  "avatar": "data/avatars/annihilation.webp",
+  "match_crosshair": {
+    "code": "CSGO-5y5wu-EYAZh-ZkTST-8RGkY-rCXaK",
+    "time": "2026-09-28T14:33:14Z",
+    "match_id": "faceit:100"
+  }
 }

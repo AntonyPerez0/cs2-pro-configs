@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/wicadia.webp"
+  "avatar": "data/avatars/wicadia.webp",
+  "match_crosshair": {
+    "code": "CSOrscXLqUUwGpNt8p2NpxC2CoNqWXcRQwB8vhESkpATyF",
+    "time": "2026-12-06T10:59:51Z",
+    "match_id": "2400787"
+  }
 }

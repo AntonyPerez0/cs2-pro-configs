@@ -94,5 +94,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/sobol.webp"
+  "avatar": "data/avatars/sobol.webp",
+  "match_crosshair": {
+    "code": "CSWksrMnAwVXkj3Qj9cHCHoEheTBr7Qzt8R22hs3EwzKRf",
+    "time": "2026-10-30T11:06:16Z",
+    "match_id": "2399933"
+  }
 }

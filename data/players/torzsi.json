@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/torzsi.webp"
+  "avatar": "data/avatars/torzsi.webp",
+  "match_crosshair": {
+    "code": "CSM9yeif5somwBWXz5xPknj5SjSSH6vKEODqo6d4eWmv9A",
+    "time": "2026-12-06T14:16:29Z",
+    "match_id": "2400788"
+  }
 }

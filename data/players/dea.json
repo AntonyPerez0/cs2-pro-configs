@@ -76,5 +76,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/dea.webp"
+  "avatar": "data/avatars/dea.webp",
+  "match_crosshair": {
+    "code": "CSGO-TfKt3-6xVox-oenuv-uRQ8T-6sWPA",
+    "time": "2026-02-25T03:58:36Z",
+    "match_id": "2390599"
+  }
 }

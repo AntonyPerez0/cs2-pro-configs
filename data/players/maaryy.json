@@ -82,5 +82,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/maaryy.webp"
+  "avatar": "data/avatars/maaryy.webp",
+  "match_crosshair": {
+    "code": "CSGO-utJ8M-2ZMUE-UyGeJ-yHn7j-dAHnK",
+    "time": "2025-10-08T12:20:04Z",
+    "match_id": "2386206"
+  }
 }

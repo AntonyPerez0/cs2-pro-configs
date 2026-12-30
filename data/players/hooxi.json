@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/hooxi.webp"
+  "avatar": "data/avatars/hooxi.webp",
+  "match_crosshair": {
+    "code": "CSCJfUrh9c5zzsVtitRhzWx6PGHpJuOzkMT9mEUnJ4XsbW",
+    "time": "2026-10-04T19:18:46Z",
+    "match_id": "2398009"
+  }
 }

@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.45",
     "cl_teamcounter_playercount_instead_of_avatars": "1"
   },
-  "avatar": "data/avatars/fallen.webp"
+  "avatar": "data/avatars/fallen.webp",
+  "match_crosshair": {
+    "code": "CSTzoOeGZ9NB77HpY8rkXe9ASWE3MfQrxaSJRtAVuOn3EN",
+    "time": "2026-12-12T13:06:04Z",
+    "match_id": "2400794"
+  }
 }

@@ -76,5 +76,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
   },
-  "avatar": "data/avatars/timo.webp"
+  "avatar": "data/avatars/timo.webp",
+  "match_crosshair": {
+    "code": "CSGO-WQhyz-JcvVK-Y9ptw-H56mk-37QmH",
+    "time": "2026-08-02T21:39:24Z",
+    "match_id": "2396238"
+  }
 }

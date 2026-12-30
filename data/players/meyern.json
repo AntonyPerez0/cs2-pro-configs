@@ -107,5 +107,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/meyern.webp"
+  "avatar": "data/avatars/meyern.webp",
+  "match_crosshair": {
+    "code": "CSCNx67BqpBPFCxHawHL6uuWnA4mrb9DjsauA6c6zTVK9i",
+    "time": "2026-11-02T08:58:08Z",
+    "match_id": "2399860"
+  }
 }

@@ -108,5 +108,10 @@
     "cl_crosshair_dynamic_splitalpha_outermod": "1",
     "cl_teamcounter_playercount_instead_of_avatars": "0"
   },
-  "avatar": "data/avatars/frozen.webp"
+  "avatar": "data/avatars/frozen.webp",
+  "match_crosshair": {
+    "code": "CSaAsoy9DT4B5riyhSW3nbE7EfjF5ib5psc4LDd7byXdxJ",
+    "time": "2026-11-26T07:49:19Z",
+    "match_id": "2400574"
+  }
 }

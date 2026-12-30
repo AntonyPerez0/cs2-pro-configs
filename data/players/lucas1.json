@@ -80,5 +80,10 @@
     "cl_crosshair_dynamic_maxdist_splitratio": "0",
     "cl_crosshair_dynamic_splitalpha_innermod": "1",
     "cl_crosshair_dynamic_splitalpha_outermod": "0.5"
+  },
+  "match_crosshair": {
+    "code": "CSGO-NB45F-GB2xe-eppbc-wMMyv-bJzMM",
+    "time": "2025-02-08T23:16:04Z",
+    "match_id": "2379267"
   }
 }

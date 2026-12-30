@@ -85,5 +85,10 @@
     "cl_crosshair_dynamic_splitalpha_innermod": "0",
     "cl_crosshair_dynamic_splitalpha_outermod": "1"
   },
-  "avatar": "data/avatars/qlocuu.webp"
+  "avatar": "data/avatars/qlocuu.webp",
+  "match_crosshair": {
+    "code": "CSO4idwVuLht4wptpcxGDqSNrHwOynmcvwpGK5sMcwOAYF",
+    "time": "2026-10-12T12:02:31Z",
+    "match_id": "2399131"
+  }
 }
