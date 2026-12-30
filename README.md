@@ -147,9 +147,9 @@ the site converts his settings.gg values to 3/1/2 at 960p (2/1/2 at 800p). Other
 (KSCERATO, who moved to Static Quadrant, Jame and molodoy) built a different
 crosshair after the update. Pros with such a match code now get that code instead of a
 conversion. settings.gg's resolution can also be out of date: for
-about a third of pros with post-update codes (113 of 345, Oct 2026), the code
-records a different height than settings.gg lists. So a conversion of a pro's old
-crosshair may differ from what they use now. Each page with a converted crosshair says
+about a third of pros with post-update codes (116 of 377 with a listed resolution on
+Dec 30, 2026), the code records a different height than settings.gg lists. So a
+conversion of a pro's old crosshair may differ from what they use now. Each page with a converted crosshair says
 so and links their crosshair history.
 
 Other converters were compared on every pro and classic entry (Oct 2026). Where
