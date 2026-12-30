@@ -197,6 +197,7 @@ function runPlayerStatic() {
      the sensitivity command */
   const parts = Array.isArray(data.parts) ? data.parts : [];
   const sensPart = parts.findIndex((cmds) => cmds.some((c) => c.startsWith("sensitivity ")));
+  const partName = parts.length === 1 ? "config" : `part ${sensPart + 1}`;
   const mySlot = sensPart >= 0 ? $(`.mydpi-slot[data-part="${sensPart}"]`) : null;
   let refreshAdjusted = () => {};
   if (mySlot) {
@@ -212,8 +213,8 @@ function runPlayerStatic() {
       if (sens !== null) {
         btnMy.dataset.copy = parts[sensPart]
           .map((c) => (c.startsWith("sensitivity ") ? `sensitivity ${sens}` : c))
-          .join("; ");
-        btnMy.textContent = `Copy part ${sensPart + 1} at my DPI (${dpi})`;
+          .join(";");
+        btnMy.textContent = `Copy ${partName} at my DPI (${dpi})`;
         btnMy.hidden = false;
       } else {
         btnMy.hidden = true;
@@ -252,7 +253,7 @@ function runPlayerStatic() {
       note.textContent = "Enter their DPI (50 or more) to match their sensitivity.";
       return;
     }
-    note.innerHTML = `Matching keeps the same <b>eDPI</b> (${Math.round(base.edpi)}) — that's <b>${base.cm.toFixed(1)} cm</b> per 360° turn at any DPI. Enter your DPI and use this sensitivity instead of theirs${sensPart >= 0 ? ` (or use <b>Copy part ${sensPart + 1} at my DPI</b> in the Full config above, which rewrites the <code>sensitivity</code> command for you)` : ""}.`;
+    note.innerHTML = `Matching keeps the same <b>eDPI</b> (${Math.round(base.edpi)}) — that's <b>${base.cm.toFixed(1)} cm</b> per 360° turn at any DPI. Enter your DPI and use this sensitivity instead of theirs${sensPart >= 0 ? ` (or use <b>Copy ${partName} at my DPI</b> in the Full config above, which rewrites the <code>sensitivity</code> command for you)` : ""}.`;
   };
   const saved = getUserDpi();
   if (saved) input.value = saved;

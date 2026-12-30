@@ -155,6 +155,25 @@ def cs2_command(k, v):
     return f"{name} {sv}", note
 
 
+# what viewmodel_presetpos would otherwise set on top of, or instead of
+VIEWMODEL_VALUES = ("viewmodel_fov", "viewmodel_offset_x", "viewmodel_offset_y", "viewmodel_offset_z")
+
+
+def viewmodel_preset(convars):
+    """(command, note) for viewmodel_presetpos. A preset sets the FOV and offsets, so it is left
+    out when the config sets all of them itself; otherwise it goes before them. CS2 has presets
+    1 and 2 only (CS:GO numbered them differently), so no other value is pasted."""
+    convars = convars or {}
+    v = convars.get("viewmodel_presetpos")
+    if v is None:
+        return None, None
+    if all(k in convars and cs2_command(k, convars[k])[0] for k in VIEWMODEL_VALUES):
+        return None, "viewmodel_presetpos left out: the FOV and offsets already set the viewmodel"
+    if safe_value(v) not in ("1", "2"):
+        return None, f"viewmodel_presetpos {v} left out: CS2 only has presets 1 and 2"
+    return f"viewmodel_presetpos {safe_value(v)}", None
+
+
 def section_commands(rec) -> dict:
     """Console commands per non-crosshair bucket (the crosshair comes from the
     converter, see crosshair_commands)."""
@@ -165,9 +184,14 @@ def section_commands(rec) -> dict:
             continue
         out[key] = []
         for k, v in buckets[key]:
+            if k == "viewmodel_presetpos":
+                continue
             cmd, _note = cs2_command(k, v)
             if cmd is not None and not shadowed(k, rec.get("convars")):
                 out[key].append(cmd)
+    preset, _note = viewmodel_preset(rec.get("convars"))
+    if preset:
+        out["viewmodel"].insert(0, preset)
     return out
 
 
@@ -182,7 +206,9 @@ def adaptation_notes(rec) -> list:
     notes = []
     convars = rec.get("convars") or {}
     for k, v in convars.items():
-        if not k.startswith("cl_crosshair") and k != "cl_fixedcrosshairgap":  # crosshair: the converter's
+        if k == "viewmodel_presetpos":
+            notes.append(viewmodel_preset(convars)[1])
+        elif not k.startswith("cl_crosshair") and k != "cl_fixedcrosshairgap":  # crosshair: the converter's
             notes.append(f"{k} left out: the config also sets its CS2 name" if shadowed(k, convars)
                          else cs2_command(k, v)[1])
     return [n for n in notes if n]
@@ -215,13 +241,19 @@ def crosshair_commands(xp) -> list:
     return list(xp.get("commands") or []) if xp else []
 
 
+def console_line(cmds) -> str:
+    """Commands as the one line a copy button pastes. No space after ";": the console doesn't need
+    it, and with it the longest new-format crosshairs don't fit one line."""
+    return ";".join(cmds)
+
+
 def chunk(cmds, limit=LINE_LIMIT) -> list:
-    """Split commands into groups whose "; "-joined line is at most `limit` characters."""
+    """Split commands into groups whose console_line is at most `limit` characters."""
     out, cur = [], []
     for c in cmds:
         if len(c) > limit:
             raise ValueError(f"console command longer than {limit} characters: {c[:60]}...")
-        if cur and len("; ".join(cur + [c])) > limit:
+        if cur and len(console_line(cur + [c])) > limit:
             out.append(cur)
             cur = []
         cur.append(c)
@@ -238,11 +270,13 @@ XHAIR_SIZE = ("cl_crosshair_length ", "cl_crosshair_thickness ", "cl_crosshair_g
 def xhair_chunks(cmds, limit=LINE_LIMIT) -> list:
     """A crosshair paste as console lines. When it needs more than one, the sizes and the
     screen height share the last line, so no line sets sizes without their height."""
-    if len("; ".join(cmds)) <= limit:
+    if not cmds:
+        return []
+    if len(console_line(cmds)) <= limit:
         return [list(cmds)]
     size = [c for c in cmds if c.startswith(XHAIR_SIZE)]
     parts = chunk([c for c in cmds if not c.startswith(XHAIR_SIZE)], limit)
-    if len("; ".join(parts[-1] + size)) <= limit:
+    if len(console_line(parts[-1] + size)) <= limit:
         parts[-1] = parts[-1] + size
     else:
         parts.append(size)
@@ -298,9 +332,9 @@ def letter_hue(nick: str) -> int:
 
 
 def cmd_pre(cmds) -> str:
-    """<pre> of a "; "-joined command line, one inline-block span per command
-    so wrapping falls between commands, never inside one. The text content
-    is still the exact single line."""
+    """<pre> of a command line, one inline-block span per command so wrapping
+    falls between commands, never inside one. Its text is one "; "-separated
+    line; the copy buttons leave the spaces out (console_line)."""
     cmds = list(cmds)
     spans = [f"<span>{esc(c)}{';' if i < len(cmds) - 1 else ''}</span>" for i, c in enumerate(cmds)]
     return "<pre>" + " ".join(spans) + "</pre>"
@@ -426,7 +460,7 @@ def category_sections_html(rec) -> str:
             continue
         pieces = chunk(sections[key])
         buttons = "".join(
-            f'<button type="button" class="btn ghost small" data-copy="{esc("; ".join(piece))}">'
+            f'<button type="button" class="btn ghost small" data-copy="{esc(console_line(piece))}">'
             f'Copy{f" {i + 1}/{len(pieces)}" if len(pieces) > 1 else ""}</button>'
             for i, piece in enumerate(pieces))
         parts.append(f'''<section class="section">
@@ -479,6 +513,62 @@ def video_tables_html(rec, launch_hint=True):
   <div class="section-head"><h2>Video settings <span class="tag">manual</span></h2></div>
   <div class="cols">{inner}</div>
   <p class="note">CS2 doesn't allow these via console commands — set them in Settings → Video. For <b>stretched</b> scaling also configure your GPU driver panel{" (or use the resolution launch options below)" if launch_hint else ""}.</p>
+</section>'''
+
+
+# Launch options a visitor must not get from someone else's line: they block VAC servers
+# (-insecure), turn Trusted mode off, open a console port, or are the pro's own language,
+# config file, network port or monitor refresh rate
+TRUSTED_OFF = ("-untrusted", "-allow_third_party_software")  # the latter also misspelt "...softwares"
+NEVER_COPY = {"-insecure", "-untrusted", "-netconport", "-language", "+clientport", "-clientport", "-freq", "-refresh",
+              "+exec", "-exec", "+autoexec", "-autoexec", "+autoexec.cfg", "-autoexec.cfg"}
+
+
+def launch_filter(line: str):
+    """(kept, left_out) options of a Steam launch options line, each with its argument. Kept are
+    -options not in NEVER_COPY and +convars CS2 has, with a numeric argument if any. Everything
+    else is left out, stray words included."""
+    groups = []
+    for token in re.split(r"[\s;]+", line):
+        if re.match(r"[-+](?![\d.])", token) or (token and not groups):
+            groups.append([token])
+        elif token:
+            groups[-1].append(token)
+    kept, left_out = [], []
+    for name, *args in groups:
+        low = name.lower()
+        ok = (re.fullmatch(r"[-+][a-z_][\w.]*", low) and low not in NEVER_COPY
+              and not low.startswith(TRUSTED_OFF) and (low[0] == "-" or low[1:] in CS2_CONVARS))
+        if ok:
+            value = args[:1] if args and re.fullmatch(r'"?-?\d+(\.\d+)?"?', args[0]) else []
+            kept.append(" ".join([name, *value]))
+            args = args[len(value):]
+            left_out += args
+        else:
+            left_out.append(" ".join([name, *args]))
+    return kept, left_out
+
+
+def launch_section_html(launch) -> str:
+    """The pro's launch options as they are, with a copy button for what is safe to copy."""
+    if not launch:
+        return ""
+    kept, left_out = launch_filter(launch)
+    button = (f'\n  <button type="button" class="btn ghost small" data-copy="{esc(" ".join(kept))}">Copy</button>'
+              if kept else "")
+    notes = ""
+    if left_out:
+        notes = f'\n  <p class="note">{"Left out of the copy" if kept else "Nothing here to copy"}: {esc(", ".join(left_out))}.'
+        trusted = [n for n in TRUSTED_OFF if any(o.lower().startswith(n) for o in left_out)]
+        if trusted:
+            notes += (f' {" and ".join(trusted)} {"turns" if len(trusted) == 1 else "turn"} Trusted mode off, '
+                      "which can affect your trust score.")
+        notes += "</p>"
+    paste = ('\n  <p class="note">Steam → right-click Counter-Strike 2 → Properties → Launch Options → paste.</p>'
+             if kept else "")
+    return f'''<section class="section">
+  <div class="section-head"><h2>Launch Options <span class="tag">Steam</span></h2>{button}</div>
+  <div class="cmd" tabindex="0" role="group" aria-label="Launch options, scrollable"><pre>{esc(launch)}</pre></div>{notes}{paste}
 </section>'''
 
 
@@ -602,7 +692,7 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
               + ", so nothing from your current crosshair carries over.</p>")
     pieces = xhair_chunks(cmds)
     buttons = "".join(
-        f'<button type="button" class="btn small" data-copy="{esc("; ".join(piece))}">'
+        f'<button type="button" class="btn small" data-copy="{esc(console_line(piece))}">'
         f'Copy crosshair{f" {i + 1}/{len(pieces)}" if len(pieces) > 1 else ""}</button>'
         for i, piece in enumerate(pieces))
     return f'''<section class="section" id="crosshair">
@@ -710,16 +800,6 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
       <p class="note">{"The autoexec.cfg exactly as settings.gg serves it. The commands and .cfg above leave out the convars that don't work in CS2." if raw_is_new else "The autoexec.cfg exactly as settings.gg serves it, in the format from before the Sept 22, 2026 update: its crosshair settings no longer work in CS2, so don't exec it — use the commands or .cfg above."}</p>
     </section>'''
 
-    launch = rec.get("launch_options")
-    launch_html = ""
-    if launch:
-        launch_html = f'''<section class="section">
-  <div class="section-head"><h2>Launch Options <span class="tag">Steam</span></h2>
-  <button type="button" class="btn ghost small" data-copy="{esc(launch)}">Copy</button></div>
-  <div class="cmd" tabindex="0" role="group" aria-label="Launch options, scrollable"><pre>{esc(launch)}</pre></div>
-  <p class="note">Steam → right-click Counter-Strike 2 → Properties → Launch Options → paste.</p>
-</section>'''
-
     entity = {
         "@type": "Person",
         "name": nick,
@@ -738,7 +818,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
     if not xh_cmds:
         head_copy = ""
     elif len(xhair_chunks(xh_cmds)) == 1:
-        head_copy = f'<button type="button" class="btn" data-copy="{esc("; ".join(xh_cmds))}">Copy crosshair</button>'
+        head_copy = f'<button type="button" class="btn" data-copy="{esc(console_line(xh_cmds))}">Copy crosshair</button>'
     else:
         head_copy = '<a class="btn" href="#crosshair">Crosshair ↓</a>'
     if match_only:
@@ -746,7 +826,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
         full_config = (f'<p class="note" id="match-only">No other current settings for {esc(nick)} are published by our sources '
                        "(settings.gg and procrosshairs.com), so this page has only a match crosshair.</p>")
     else:
-        full_link = '<a class="btn ghost" href="#full-config">Full config ↓</a>'
+        full_link = '<a class="btn ghost" href="#full-config">Full config ↓</a>' if parts else ""
         settings_credit = 'Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · '
         full_config = full_config_html(parts, f"/cfg/{slug}.cfg", slug)
 
@@ -807,7 +887,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 
     {category_sections_html(rec)}
     {adapted_section_html(rec)}
-    {launch_html}
+    {launch_section_html(rec.get("launch_options"))}
     {video_tables_html(rec)}
     {raw_html}
     {related_players_html(rec, related)}
@@ -888,16 +968,22 @@ def related_players_html(rec, related) -> str:
 
 
 def full_config_html(parts, cfg_href: str, cfg_name: str) -> str:
+    if not parts:
+        return ""
+    one = len(parts) == 1
+    how = (f"Press <b>~</b> in CS2, paste it, press Enter." if one else
+           "The CS2 console can reject a pasted line longer than 510 characters, so the full config comes in parts: "
+           "press <b>~</b> in CS2, paste part 1, press Enter, then do the same with the next part.")
     part_blocks = "\n".join(f'''<div class="part">
-        <div class="part-head"><span class="part-label">Part {i + 1} · {esc(label)}</span>
-          <button type="button" class="btn small" data-copy="{esc("; ".join(cmds))}">Copy part {i + 1}</button>
+        <div class="part-head"><span class="part-label">{"" if one else f"Part {i + 1} · "}{esc(label)}</span>
+          <button type="button" class="btn small" data-copy="{esc(console_line(cmds))}">{"Copy config" if one else f"Copy part {i + 1}"}</button>
           <span class="mydpi-slot" data-part="{i}"></span></div>
         {cmd_block(cmds)}
       </div>''' for i, (label, cmds) in enumerate(parts))
     return f'''<section class="section" id="full-config">
       <div class="section-head"><h2>Full config <span class="tag">{len(parts)} part{"s" if len(parts) != 1 else ""}</span></h2>
         <a class="btn ghost small" href="{esc(cfg_href)}" download="{esc(cfg_name)}.cfg">Download .cfg</a></div>
-      <p class="note lead">The CS2 console can reject a pasted line longer than 510 characters, so the full config comes in parts: press <b>~</b> in CS2, paste part 1, press Enter, then do the same with the next part. Or download the .cfg, save it in <code>Counter-Strike Global Offensive/game/csgo/cfg/</code> and run <code>exec {esc(cfg_name)}</code> in the console.</p>
+      <p class="note lead">{how} Or download the .cfg, save it in <code>Counter-Strike Global Offensive/game/csgo/cfg/</code> and run <code>exec {esc(cfg_name)}</code> in the console.</p>
       {part_blocks}
       <p class="note">Convars CS2 renamed are renamed, values outside CS2's range are set to the nearest one it accepts, and convars CS2 doesn't have or that are cheat-protected are left out (see Adapted for CS2 below).</p>
     </section>'''
@@ -1146,7 +1232,7 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
       <p class="note">The settings as documented ({source_links(all_sources)}), before converting. Several of these convars don't exist in CS2, so use the commands above.</p>
     </section>''' if original else "")
     notes_html = f'<p class="note">{esc(c["notes"])}</p>' if c.get("notes") else ""
-    head_copy = (f'<button type="button" class="btn" data-copy="{esc("; ".join(xh_cmds))}">Copy crosshair</button>'
+    head_copy = (f'<button type="button" class="btn" data-copy="{esc(console_line(xh_cmds))}">Copy crosshair</button>'
                  if xh_cmds and len(xhair_chunks(xh_cmds)) == 1 else
                  '<a class="btn" href="#crosshair">Crosshair ↓</a>' if xh_cmds else "")
     cfg_href = f"/cfg/classic/{rec['slug']}.cfg"
@@ -1230,7 +1316,7 @@ def classic_page(year_obj, p, rec, xp, reference, players_by_slug, groups=()) ->
     <div class="head-actions">
       {head_copy}
       <a class="btn ghost" href="{cfg_href}" download="{esc(rec["slug"])}.cfg">Download .cfg</a>
-      <a class="btn ghost" href="#full-config">Full config ↓</a>
+      {'<a class="btn ghost" href="#full-config">Full config ↓</a>' if parts else ""}
     </div>
     {crosshair_section_html(rec, xp, reference, source_note=source_note)}
     {full_config_html(parts, cfg_href, rec["slug"])}

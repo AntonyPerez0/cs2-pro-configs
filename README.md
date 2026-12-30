@@ -28,8 +28,8 @@ https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 ## How to use
 
 1. Open a player page from the list on the site.
-2. Hit **Copy crosshair**, a single section, or the **full config**, which comes in
-   2–3 parts.
+2. Hit **Copy crosshair**, a single section, or the **full config**, which may come in
+   several parts.
 3. In CS2, open the console (`~` or `` ` `` key), paste, press Enter. For the full
    config, paste and Enter each part in turn.
 
@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 - **Your-DPI sensitivity matcher**: enter your mouse DPI once, get the in-game sensitivity that matches each pro's speed (eDPI match), or copy the config part with the sensitivity rewritten for your DPI
 - The crosshair from each pro's newest match where it has a code of the current CS2 crosshair system, with its date; otherwise the one settings.gg lists, converted when it is from before the update. With a pixel preview (inline SVG, works without JavaScript)
 - Per-category copy blocks (crosshair, sensitivity, viewmodel, radar, HUD, other)
-- Launch options for forcing resolution
+- Launch options as each pro lists them; the copy button leaves out the ones that block VAC servers or turn Trusted mode off, personal ones (language, config files, network ports, refresh rate) and `+` settings CS2 doesn't have
 - Downloadable, converted per-player `.cfg` file
 - Fully prerendered static pages (one per player at `/p/<slug>/`), sitemap and structured data for search engines
 - Weekly auto-refresh of data via a GitHub Action
@@ -117,9 +117,11 @@ through 2000930), vendored under `scraper/vendor/`:
   limit for styles 0, 1 and 7. Values come from the match code or the pro's config, clamped to
   CS2's range, or else CS2's defaults (also for any core setting a new-format
   listing leaves out). Settings the menu hides for a style can't change it and
-  are left out, which keeps most pastes to one console line (the console rejects
-  lines over 510 characters; a longer paste comes in parts, with the size
-  settings and screen height together in the last).
+  are left out, also from a match code or new-format listing that holds them, which
+  keeps a new-format crosshair to one console line, except style 2 with all its split
+  settings (the console rejects lines over 510 characters; a longer paste comes in
+  parts, with the size settings and screen height together in the last). Copy buttons
+  join commands with `;` and no space.
 
 <details>
 <summary><b>Accuracy: how the conversion was checked, and where a pro's current crosshair may differ</b></summary>
@@ -177,6 +179,8 @@ outline is handled.
   is `zoom_sensitivity_ratio`, `cl_righthand 0` is `cl_prefer_lefthanded 1`), and
   values outside the game's range are clamped as the game would. Each page lists
   what was adapted.
+- `viewmodel_presetpos` can override the FOV and offsets, so it is left out when the
+  config sets all of them; otherwise it goes first, and only as preset 1 or 2.
 - Each page also shows the original settings.gg `autoexec.cfg` (pre-patch format,
   `cfg/raw/`). Don't exec it: its crosshair settings no longer work.
 

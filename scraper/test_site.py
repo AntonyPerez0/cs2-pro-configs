@@ -22,8 +22,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
-from sitegen import (CS2_CONVARS, LINE_LIMIT, chunk, console_parts, crosshair_section_html, full_commands,  # noqa: E402
-                     json_script, player_cfg, res_key, safe_value)
+from sitegen import (CS2_CONVARS, LINE_LIMIT, adaptation_notes, chunk, console_line, console_parts,  # noqa: E402
+                     crosshair_section_html, full_commands, full_config_html, json_script, launch_filter,
+                     launch_section_html, player_cfg, res_key, safe_value, section_commands, xhair_chunks)
 import scrape  # noqa: E402
 from scrape import KEY_RE, demojibake, image_ext  # noqa: E402
 
@@ -133,7 +134,7 @@ check("page and .cfg name the crosshair's source", bad_source[:5], [])
 too_long = []
 for slug, rec in records.items():
     for label, part in console_parts(rec, P[slug]):
-        if len("; ".join(part)) > LINE_LIMIT:
+        if len(console_line(part)) > LINE_LIMIT:
             too_long.append((slug, label))
 check("every full-config part fits one console line", too_long[:5], [])
 check("chunk splits at the limit", [len(c) for c in chunk(["x" * 200] * 5)], [2, 2, 1])
@@ -162,8 +163,91 @@ long_xp = {**P[some], "kind": "converted", "commands": [f"cl_crosshair_dynamic_s
 section = crosshair_section_html(records[some], long_xp, xh["reference"])
 copies = [html.unescape(v) for v in re.findall(r'data-copy="([^"]*)"', section)]
 check("long crosshair split into copy pieces that fit",
-      (len(copies) > 1, all(len(c) <= LINE_LIMIT for c in copies), "; ".join(copies) == "; ".join(long_xp["commands"])),
+      (len(copies) > 1, all(len(c) <= LINE_LIMIT for c in copies), ";".join(copies) == ";".join(long_xp["commands"])),
       (True, True, True))
+
+# ---- a new-format crosshair is one paste ----
+# as long as the longest seen (style 7, outline on, three-digit colour and opacity values): too long with "; ", fits with ";"
+WIDE = {"style": 7, "_length": 10, "_thickness": 10, "_gap": -10, "dot": 1, "_t": 0, "_drawoutline": 2,
+        "outline_r": 0, "outline_g": 0, "outline_b": 0, "outline_a": 255, "_recoil": 1, **{f"color_{c}": 255 for c in "rgba"},
+        "_dynamic_spread_limit": 255, "_screen_height": 1080}
+wide = [f"cl_crosshair{k} {v}" for k, v in WIDE.items()] + ["cl_ironsight_usecrosshaircolor 0", "cl_ironsight_dot_scale 1.5"]
+section = crosshair_section_html(records[some], {**P[some], "kind": "copied", "commands": wide, "warnings": [], "preview": None},
+                                 xh["reference"])
+check("a long new-format crosshair is one copy button",
+      (len("; ".join(wide)) > LINE_LIMIT, re.findall(r'data-copy="([^"]*)"', section), "Copy crosshair</button>" in section),
+      (True, [";".join(wide)], True))
+STYLE_ONLY = {"splitdist": "2", "splitalpha_innermod": "2", "splitalpha_outermod": "2",
+              "maxdist_splitratio": "29", "spread_limit": "017"}
+check("no paste holds a setting CS2 hides for its style",
+      [f"{s}: {c}" for g in (P, xh.get("classic", {})) for s, p in g.items() for c in p.get("commands", [])
+       for name, styles in STYLE_ONLY.items()
+       if c.startswith(f"cl_crosshair_dynamic_{name} ") and dict(x.split(" ") for x in p["commands"])["cl_crosshairstyle"] not in styles][:5], [])
+
+# ---- viewmodel_presetpos can't reset the viewmodel just pasted ----
+full_vm = {"viewmodel_fov": "68", "viewmodel_offset_x": "2.5", "viewmodel_offset_y": "0", "viewmodel_offset_z": "-1.5"}
+vm = {"convars": {**full_vm, "viewmodel_presetpos": "1"}}
+check("presetpos is left out, with a note, when the FOV and offsets are set",
+      ([c.split()[0] for c in section_commands(vm)["viewmodel"]], [n for n in adaptation_notes(vm) if "presetpos" in n]),
+      (list(full_vm), ["viewmodel_presetpos left out: the FOV and offsets already set the viewmodel"]))
+partial = {"viewmodel_fov": "68", "viewmodel_presetpos": "2"}
+check("without the full set presetpos comes first",
+      section_commands({"convars": partial})["viewmodel"], ["viewmodel_presetpos 2", "viewmodel_fov 68"])
+check("...and only as preset 1 or 2",
+      [(section_commands({"convars": {"viewmodel_presetpos": v}})["viewmodel"], len(adaptation_notes({"convars": {"viewmodel_presetpos": v}})))
+       for v in ("3", "0", "1")], [([], 1), ([], 1), (["viewmodel_presetpos 1"], 0)])
+late_preset = []
+for f in list((ROOT / "cfg").rglob("*.cfg")) + list(ROOT.glob("p/*/index.html")) + list(ROOT.glob("classic/*/*/index.html")):
+    if f.parent.name == "raw":  # the original files, not for pasting
+        continue
+    text = f.read_text(encoding="utf-8")
+    lines = ([";".join(text.splitlines())] if f.suffix == ".cfg"
+             else [html.unescape(v) for v in re.findall(r'data-copy="([^"]*)"', text)])
+    late_preset += [str(f.relative_to(ROOT)) for line in lines if re.search(r"viewmodel_(?!presetpos).*;viewmodel_presetpos ", line)]
+check("no paste or .cfg sets presetpos after another viewmodel setting", late_preset[:5], [])
+
+# ---- launch options: nothing harmful or personal is copied ----
+check("launch filter drops harmful and personal options with their arguments",
+      launch_filter("-novid -insecure -untrusted -allow_third_party_softwares -netconport 19841 -language german "
+                    "+exec autoexec.cfg -exec prac +autoexec +autoexec.cfg +clientport 27022 -freq 240hz -refresh 360 "
+                    "+mat_queue_mode -1 +fps_max 0 -tickrate 128"),
+      (["-novid", "+fps_max 0", "-tickrate 128"],
+       ["-insecure", "-untrusted", "-allow_third_party_softwares", "-netconport 19841", "-language german",
+        "+exec autoexec.cfg", "-exec prac", "+autoexec", "+autoexec.cfg", "+clientport 27022", "-freq 240hz",
+        "-refresh 360", "+mat_queue_mode -1"]))
+check("launch filter tolerates malformed lines",
+      launch_filter('novid + rate 786432 -refresh -nojoy 1 -console – high -INSECURE; -freq 540-novid +fps_max "400";'),
+      (["-nojoy 1", "-console", '+fps_max "400"'], ["novid", "+ rate 786432", "-refresh", "–", "high", "-INSECURE", "-freq 540-novid"]))
+section = launch_section_html("-novid -allow_third_party_software -insecure")
+check("launch section: the original as text, the safe part to copy, what is left out and why",
+      (re.findall(r'data-copy="([^"]*)"', section), "<pre>-novid -allow_third_party_software -insecure</pre>" in section,
+       "Left out of the copy: -allow_third_party_software, -insecure." in section,
+       "turns Trusted mode off, which can affect your trust score" in section), (["-novid"], True, True, True))
+section = launch_section_html("-freq 240 +exec autoexec")
+check("launch section: no button when nothing is left", ("data-copy" in section, "Nothing here to copy" in section), (False, True))
+NEVER = re.compile(r"(^| )([-+](insecure|untrusted|allow_third_party_software|netconport|language|exec|autoexec|clientport|freq|refresh))", re.I)
+bad_launch, dead = [], []
+for f in ROOT.rglob("index.html"):
+    if "node_modules" in f.parts:
+        continue
+    text = f.read_text(encoding="utf-8")
+    part = re.search(r"<h2>Launch Options .*?</section>", text, re.S)
+    bad_launch += [str(f.relative_to(ROOT)) for v in re.findall(r'data-copy="([^"]*)"', part.group(0) if part else "")
+                   if NEVER.search(html.unescape(v))]
+    if 'data-copy=""' in text or re.search(r"<pre>\s*</pre>", text):
+        dead.append(str(f.relative_to(ROOT)))
+check("no page copies a harmful or personal launch option", bad_launch[:5], [])
+check("no page has an empty copy button or command box", dead[:5], [])
+
+# ---- a crosshair that can't be converted leaves no empty part ----
+check("no commands, no crosshair line", xhair_chunks([]), [])
+blocked_rec = {"slug": "x", "convars": {"sensitivity": "2"}}
+one = console_parts(blocked_rec, {"kind": "blocked"})
+section = full_config_html(one, "/cfg/x.cfg", "x")
+check("one part left: counted and worded as one",
+      (len(one), "1 part<" in section, "Copy config</button>" in section, "part 1" in section.lower().replace("1 part<", ""), "next part" in section),
+      (1, True, True, False, False))
+check("no parts, no full config section", full_config_html([], "/cfg/x.cfg", "x"), "")
 
 check("names are not mis-decoded UTF-8 (\"NovÃ½\")",
       [p["slug"] for p in index["players"] for k in ("nick", "real_name") if p.get(k) and demojibake(p[k]) != p[k]][:5], [])

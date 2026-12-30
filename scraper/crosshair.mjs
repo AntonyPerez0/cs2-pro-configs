@@ -150,14 +150,15 @@ function previewOf(native, height, flags, outlineMode, value) {
 }
 
 /** Add the EXTRA cvars that shape this crosshair (value from the config, clamped to CS2's range, else CS2's
- * default) before cl_crosshair_screen_height, and drop outline colour lines when the outline is off. */
+ * default) before cl_crosshair_screen_height, and drop what can't change it: the settings CS2 hides for its
+ * style (a listing or share code holds them anyway) and outline colour lines when the outline is off. */
 function complete(commands, cv) {
   const value = (name) => commands.find((c) => c.startsWith(`${name} `))?.split(' ')[1];
   const style = Number(value('cl_crosshairstyle'));
   // outline colour only matters with an outline (CS2's default outline is on)
   const outline = value('cl_crosshair_drawoutline');
-  const out = outline === undefined || Number(outline) > 0 ? commands
-    : commands.filter((c) => !c.startsWith('cl_crosshairoutline_'));
+  const noOutline = outline !== undefined && !(Number(outline) > 0);
+  const out = commands.filter((c) => appliesTo(c.split(' ')[0], style) && !(noOutline && c.startsWith('cl_crosshairoutline_')));
   const have = new Set(out.map((c) => c.split(' ')[0]));
   const add = [];
   for (const [name, [dflt, lo, hi]] of Object.entries(EXTRA)) {

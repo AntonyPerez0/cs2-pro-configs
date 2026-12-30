@@ -88,7 +88,7 @@ async function copies(path, commands) {
     copied.push(want);
     check(`${path}: a copy button copies its commands`, await page.evaluate(() => navigator.clipboard.readText()), want);
   }
-  const all = new Set(copied.flatMap((c) => c.split('; ')));
+  const all = new Set(copied.flatMap((c) => c.split(';')));
   check(`${path}: every crosshair command can be copied`, commands.filter((c) => !all.has(c)), []);
   check(`${path}: every copy fits a console line`, copied.filter((c) => c.length > 510), []);
   check(`${path}: no errors`, page.problems, []);
@@ -103,11 +103,16 @@ async function dpi() {
   await field.fill('1600');
   const values = () => page.$$eval('[data-copy]', (bs) => bs.filter((b) => b.offsetParent).map((b) => b.dataset.copy));
   check('DPI matcher gives the sensitivity for my DPI', (await values()).includes(`sensitivity ${want}`));
-  check('and rewrites it in the full config', (await values()).some((c) => c.includes('; ') && c.split('; ').includes(`sensitivity ${want}`)));
+  check('and rewrites it in the full config', (await values()).some((c) => c.includes(';') && c.split(';').includes(`sensitivity ${want}`)));
   await page.goto(BASE + '/p/zywoo/');
   check('my DPI is remembered on the next player', await page.locator('.dpi-yours').inputValue(), '1600');
   await page.locator('.dpi-yours').fill('');
   check('no DPI, no matched sensitivity', (await values()).filter((c) => /^sensitivity [\d.]+$/.test(c)).length <= 1);
+  // Delpan's crosshair can't be converted and there is nothing else to split: one part
+  await page.goto(BASE + '/classic/2011/delpan/');
+  await page.locator('.dpi-yours').fill('1600');
+  check('a one-part config is not called part 1', (await page.locator('.part button:visible, .dpi-note').allInnerTexts())
+    .map((t) => [/part \d/i.test(t), t.includes('config at my DPI')]), [[false, false], [false, true], [false, true]]);
   check('DPI: no errors', page.problems, []);
   await page.context().close();
 }

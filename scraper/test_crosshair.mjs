@@ -147,6 +147,17 @@ check('a listed value outside CS2\'s range is clamped', [copied({ cl_crosshair_l
 const empty = convertPlayer({ slug: 'x', convars: { sensitivity: '1' }, tables: {} });
 check('no crosshair settings -> blocked, not a crash', [empty.kind, empty.blockers?.length], ['blocked', 1]);
 
+// ---- only what CS2 shows for the style is pasted, from a listing or a share code as from a conversion ----
+const SPLIT = ['splitdist', 'splitalpha_innermod', 'splitalpha_outermod'];
+const hidden = (style) => [...(style === '2' ? [] : SPLIT), ...(['2', '9'].includes(style) ? [] : ['maxdist_splitratio']),
+  ...(['0', '1', '7'].includes(style) ? [] : ['spread_limit'])].map((k) => `cl_crosshair_dynamic_${k}`);
+const ALL_DYN = hidden('none');
+const full = Object.fromEntries(ALL_DYN.map((k) => [k, '1']));
+for (const style of ['0', '1', '2', '4', '5', '7', '9']) {
+  check(`new-format style ${style}: listed settings CS2 hides are left out, the rest kept`,
+    ALL_DYN.filter((k) => !(k in copied({ ...full, cl_crosshairstyle: style }))), hidden(style));
+}
+
 // ---- the newest match's crosshair (procrosshairs.com share codes, Dec 2026) ----
 const RANGES = JSON.parse(readFileSync(join(HERE, 'cs2_convars.json'), 'utf8')).convars;
 const logged = [];
@@ -162,8 +173,7 @@ const MATCH_COMMANDS = [
   'cl_crosshairstyle 4', 'cl_crosshair_length 2', 'cl_crosshair_thickness 2', 'cl_crosshair_gap 1',
   'cl_crosshairdot 0', 'cl_crosshair_t 0', 'cl_crosshair_drawoutline 0', 'cl_crosshair_recoil 0',
   'cl_crosshaircolor_r 255', 'cl_crosshaircolor_g 255', 'cl_crosshaircolor_b 0', 'cl_crosshaircolor_a 255',
-  'cl_crosshair_dynamic_splitdist 3', 'cl_crosshair_dynamic_splitalpha_innermod 0.1', 'cl_crosshair_dynamic_splitalpha_outermod 1', 'cl_crosshair_dynamic_maxdist_splitratio 1',
-  'cl_crosshair_dynamic_spread_limit 227', 'cl_ironsight_usecrosshaircolor 0', 'cl_ironsight_dot_scale 1', 'cl_crosshair_screen_height 960',
+  'cl_ironsight_usecrosshaircolor 0', 'cl_ironsight_dot_scale 1', 'cl_crosshair_screen_height 960',
 ];
 const listed = { slug: 'x', tables: {}, convars: { cl_crosshairstyle: '4', cl_crosshair_length: '9', cl_crosshair_thickness: '9', cl_crosshair_gap: '9' } };
 const m = withMatch(rec('donk'), NEW);
@@ -201,12 +211,10 @@ check('...clamped, not dropped', ['cl_crosshairstyle', 'cl_crosshair_thickness',
 // ---- interim codes: "CSGO-" version 3 and 4 (Sept 23-29, 2026), already the pixel system ----
 const i4 = withMatch(rec('donk'), INTERIM);
 check('an interim match code beats an old settings.gg crosshair', [i4.kind, i4.heightSource, i4.listedNew, i4.warnings], ['match', 'code', false, []]);
-check('...with every setting its code holds, and CS2\'s defaults for the iron-sight dot it lacks', i4.commands, [
+check('...with every setting its code holds that shapes it, and CS2\'s defaults for the iron-sight dot it lacks', i4.commands, [
   'cl_crosshairstyle 4', 'cl_crosshair_length 2', 'cl_crosshair_thickness 2', 'cl_crosshair_gap 0',
   'cl_crosshairdot 0', 'cl_crosshair_t 0', 'cl_crosshair_drawoutline 0', 'cl_crosshair_recoil 0',
   'cl_crosshaircolor_r 0', 'cl_crosshaircolor_g 255', 'cl_crosshaircolor_b 0', 'cl_crosshaircolor_a 255',
-  'cl_crosshair_dynamic_splitdist 2', 'cl_crosshair_dynamic_splitalpha_innermod 1', 'cl_crosshair_dynamic_splitalpha_outermod 0.3',
-  'cl_crosshair_dynamic_maxdist_splitratio 0', 'cl_crosshair_dynamic_spread_limit 227',
   'cl_ironsight_usecrosshaircolor 0', 'cl_ironsight_dot_scale 1', 'cl_crosshair_screen_height 960']);
 check('...and beats a new-format settings.gg crosshair, taking nothing from it',
   [withMatch(listed, INTERIM).listedNew, withMatch(listed, INTERIM).commands], [true, i4.commands]);
@@ -232,14 +240,15 @@ for (const [who, code, values] of REFERENCE_DECODES) {
   const want = Object.fromEntries(values.split(' ').map((v, i) => [REF_ORDER[i], v]));
   if (Number(want.cl_crosshair_dynamic_maxdist_splitratio) > 1) want.cl_crosshair_dynamic_maxdist_splitratio = '1';  // CS2's maximum
   if (want.cl_crosshair_drawoutline === '0') for (const c of 'rgba') delete want[`cl_crosshairoutline_${c}`];
+  for (const name of hidden(want.cl_crosshairstyle)) delete want[name];
   check(`${who}: an interim code decodes as in the reference`, [kind, REF_ORDER.map((k) => cv[k])], ['match', REF_ORDER.map((k) => want[k])]);
 }
 const interim = (tail) => `CSGO-${digits(tail, 18, 25, 16).match(/.{5}/g).join('-')}`;
 const top = (version, ...height) => withMatch(rec('donk'), interim([version, ...Array(12).fill(255), ...height, 255, 255]));
 const cvOf = (x, ks) => ks.map((k) => x.cv[`cl_crosshair${k}`]);
 check('interim values outside CS2\'s ranges are clamped, and the last two bytes are not in the checksum',
-  cvOf(top(4, 0, 0), ['style', '_drawoutline', '_dynamic_splitalpha_innermod', '_dynamic_splitalpha_outermod', '_dynamic_maxdist_splitratio', '_screen_height']),
-  ['9', '2', '0.27', '1', '1', '240']);
+  cvOf(top(4, 0, 0), ['style', '_drawoutline', '_dynamic_maxdist_splitratio', '_screen_height']),
+  ['9', '2', '1', '240']);
 check('a higher version is read as version 4, as the game does', top(5, 100, 5).commands, top(4, 100, 5).commands);
 check('version 3 has an on/off outline', cvOf(top(3, 100, 5), ['_drawoutline', '_screen_height']), ['1', '1380']);
 logged.length = 0;
