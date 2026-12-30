@@ -33,6 +33,11 @@ from bs4 import BeautifulSoup
 
 BASE = "https://settings.gg"
 MATCHES = "https://procrosshairs.com"
+# Pros settings.gg has no profile for (curated by hand): only their match crosshair is known. The slug is
+# the one of their page here. Once settings.gg lists one of them, its profile is used instead.
+MATCH_ONLY = [
+    {"slug": "niko", "nick": "NiKo", "real_name": "Nikola Kovač", "steamid64": "76561198041683378"},
+]
 UA = (
     "cs2-pro-configs/1.0 (+https://github.com/AntonyPerez0/cs2-pro-configs; "
     "public settings aggregator, python-requests)"
@@ -408,8 +413,9 @@ def main():
     else:
         # a markup change on settings.gg can silently return a fraction of
         # the list; refuse to overwrite the dataset with it
+        # (MATCH_ONLY players are in the last count but never in the list)
         try:
-            prev_count = json.loads((ROOT / "data" / "index.json").read_text())["meta"]["count"]
+            prev_count = json.loads((ROOT / "data" / "index.json").read_text())["meta"]["count"] - len(MATCH_ONLY)
         except (OSError, ValueError, KeyError):
             prev_count = 0
         if len(players) < prev_count * 0.8:
@@ -437,7 +443,11 @@ def main():
     # source order (settings.gg lists most recently updated first) - this is
     # the site's "Recently updated" sort; completion order is random
     results = [results[p["slug"]] for p in players if p["slug"] in results]
+    listed = {p["slug"] for p in players} | {r.get("steamid64") for r in results}
+    results += [{**p, "match_only": True} for p in MATCH_ONLY if not {p["slug"], p["steamid64"]} & listed]
     add_match_crosshairs(results, args.workers)
+    # without a match crosshair there is nothing to show for a match-only player
+    results = [r for r in results if r.get("match_crosshair") or not r.get("match_only")]
 
     (ROOT / "data" / "players").mkdir(parents=True, exist_ok=True)
     (ROOT / "cfg" / "raw").mkdir(parents=True, exist_ok=True)

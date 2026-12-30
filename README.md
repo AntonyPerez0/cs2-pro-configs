@@ -41,7 +41,7 @@ https://github.com/user-attachments/assets/9e4f7a5b-64e6-4a02-bd1b-1c94435153d5
 
 ## Features
 
-- Search and sort across 620 pro players
+- Search and sort across 621 pro players
 - **HLTV Top 10 section** on the front page (latest official HLTV player ranking, links straight to each pro's config)
 - **Classic configs** (`/classic/`): the top 10 players of each year from 2011 to 2015, plus Cloud9 and iBUYPOWER as they were in January 2015, with their dated CS:GO settings converted for CS2 and period photos (see below)
 - **Your-DPI sensitivity matcher**: enter your mouse DPI once, get the in-game sensitivity that matches each pro's speed (eDPI match), or copy the config part with the sensitivity rewritten for your DPI
@@ -82,7 +82,9 @@ Each page shows one crosshair and says where it comes from, in this order:
    crosshair, so the site converts it.
 
 If a procrosshairs.com page fails or its format changes, the last known match crosshair
-stays and the log says so. The weekly run spends about 2 minutes at most on these pages.
+stays and the log says so. Pros settings.gg has no profile for (NiKo) are listed by hand in
+`MATCH_ONLY` in `scrape.py`: their page has the match crosshair and says that our sources publish no
+other current settings. The weekly run spends about 2 minutes at most on these pages.
 
 The conversion uses a pinned copy of the community converter
 [small-indie-crosshair-company](https://github.com/sebastianspicker/small-indie-crosshair-company)
@@ -127,7 +129,7 @@ through 2000930), vendored under `scraper/vendor/`:
 A match crosshair is what the pro used in that match, as recorded by procrosshairs.com;
 they may have changed it since. The rest of this section is about converted crosshairs
 only, shown for pros whose newest match there has no code of the new system and for whom
-settings.gg lists only an old crosshair (239 of 620 on Dec 30, 2026).
+settings.gg lists only an old crosshair (239 of 621 on Dec 30, 2026).
 
 Valve published no conversion formula, so this is a community reconstruction. For
 Static Cross (style 4) at 1920x1080 and 1280x960, its sizes agree with the rule

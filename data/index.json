@@ -2,7 +2,7 @@
   "meta": {
     "generated": "2026-12-28T16:39:41Z",
     "source": "https://settings.gg/players",
-    "count": 620
+    "count": 621
   },
   "players": [
     {
@@ -6824,6 +6824,17 @@
       "edpi": 664,
       "res": "1280x960",
       "avatar": "data/avatars/moonwalk.webp"
+    },
+    {
+      "slug": "niko",
+      "nick": "NiKo",
+      "real_name": "Nikola Kovač",
+      "crosshair_code": null,
+      "dpi": null,
+      "sens": null,
+      "edpi": null,
+      "res": null,
+      "avatar": null
     }
   ]
 }

@@ -274,7 +274,8 @@ def player_cfg(rec, xp) -> str:
     kind = kind_of(xp)
     if kind == "match":
         about = [f"// Crosshair: used in a match on {match_day(rec)}" + (f", {history_url(rec)}" if rec.get("steamid64") else ""),
-                 "// Other settings: listed by settings.gg."]
+                 "// No other current settings are published by our sources." if rec.get("match_only")
+                 else "// Other settings: listed by settings.gg."]
     elif kind == "converted":
         about = ["// Settings listed by settings.gg; the crosshair is converted from the old crosshair",
                  "// to the Sept 2026 crosshair system (community reconstruction)."]
@@ -539,6 +540,11 @@ def xhair_svg(preview: dict, height: int, aria: str):
     return "".join(parts), label
 
 
+def xhair_aria(xp) -> str:
+    n = xp["native"]
+    return f"{n['length']} pixel arms, {n['thickness']} pixel thick, gap {n['gap']}, at {xp['height']}p"
+
+
 def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
     nick = rec.get("nick") or rec["slug"]
     history = (f' — see their <a href="{esc(history_url(rec))}" '
@@ -554,10 +560,8 @@ def crosshair_section_html(rec, xp, reference, source_note=None) -> str:
       <p class="note">Converter: {ref_link}.</p>
     </section>'''
 
-    n = xp["native"]
     height = xp["height"]
-    aria = f"{n['length']} pixel arms, {n['thickness']} pixel thick, gap {n['gap']}, at {height}p"
-    svg, label = xhair_svg(xp["preview"], height, aria) if xp.get("preview") else ("", "no preview for this style")
+    svg, label = xhair_svg(xp["preview"], height, xhair_aria(xp)) if xp.get("preview") else ("", "no preview for this style")
     notes = ""
     if xp.get("warnings"):
         notes = ('<ul class="xh-notes" aria-label="Conversion notes">'
@@ -648,6 +652,12 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
     og_desc = (f"{nick}'s CS2 " + ({"converted": "crosshair (converted to the new system), sensitivity",
                                      "copied": "crosshair, sensitivity", "match": "crosshair, sensitivity"}.get(kind, "sensitivity"))
                + (f" ({edpi} eDPI)" if edpi else "") + ", viewmodel, HUD and radar as copy-paste console commands.")
+    title, og_title = f"{nick} CS2 Settings, Crosshair & Sensitivity", f"{nick} — CS2 Settings & Config Commands"
+    # a player settings.gg has no profile for (MATCH_ONLY in scrape.py): the page offers the crosshair and nothing else
+    match_only = rec.get("match_only")
+    if match_only:
+        title, og_title = f"{nick} CS2 Crosshair", f"{nick} — CS2 Crosshair"
+        desc = og_desc = f"{nick}'s CS2 crosshair from a match, as copy-paste console commands."
 
     # only what app.js's DPI matcher reads
     embed = json_script({"dpi": dpi, "sens": sens, "parts": [cmds for _, cmds in parts]})
@@ -671,7 +681,8 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
     links = []
     if rec.get("steamid64"):
         links.append(f'<a href="https://steamcommunity.com/profiles/{esc(rec["steamid64"])}" target="_blank" rel="noopener">Steam profile</a>')
-    links.append(f'<a href="https://settings.gg/players/{esc(slug)}" target="_blank" rel="noopener">settings.gg</a>')
+    if not match_only:
+        links.append(f'<a href="https://settings.gg/players/{esc(slug)}" target="_blank" rel="noopener">settings.gg</a>')
     if rec.get("steamid64"):
         links.append(f'<a href="{esc(history_url(rec))}" target="_blank" rel="noopener">crosshair history</a>')
     for key, cid, stood in classic_entries:
@@ -730,25 +741,32 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
         head_copy = f'<button type="button" class="btn" data-copy="{esc("; ".join(xh_cmds))}">Copy crosshair</button>'
     else:
         head_copy = '<a class="btn" href="#crosshair">Crosshair ↓</a>'
-
+    if match_only:
+        full_link = settings_credit = ""
+        full_config = (f'<p class="note" id="match-only">No other current settings for {esc(nick)} are published by our sources '
+                       "(settings.gg and procrosshairs.com), so this page has only a match crosshair.</p>")
+    else:
+        full_link = '<a class="btn ghost" href="#full-config">Full config ↓</a>'
+        settings_credit = 'Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · '
+        full_config = full_config_html(parts, f"/cfg/{slug}.cfg", slug)
 
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{esc(nick)} CS2 Settings, Crosshair &amp; Sensitivity</title>
+  <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{BASE}/p/{esc(slug)}/">
   <meta name="theme-color" content="#0d1014">
   <meta property="og:site_name" content="CS2 Pro Configs">
-  <meta property="og:title" content="{esc(nick)} — CS2 Settings &amp; Config Commands">
+  <meta property="og:title" content="{esc(og_title)}">
   <meta property="og:description" content="{esc(og_desc)}">
   <meta property="og:type" content="profile">
   <meta property="og:url" content="{BASE}/p/{esc(slug)}/">
   <meta property="og:image" content="{avatar_url}">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="{esc(nick)} — CS2 Settings &amp; Config Commands">
+  <meta name="twitter:title" content="{esc(og_title)}">
   <meta name="twitter:description" content="{esc(og_desc)}">
   <meta name="twitter:image" content="{avatar_url}">
   <link rel="icon" href="{FAVICON}">
@@ -781,11 +799,11 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
     <div class="head-actions">
       {head_copy}
       {download}
-      <a class="btn ghost" href="#full-config">Full config ↓</a>
+      {full_link}
     </div>
     {crosshair_section_html(rec, xp, reference)}
 
-    {full_config_html(parts, f"/cfg/{slug}.cfg", slug)}
+    {full_config}
 
     {category_sections_html(rec)}
     {adapted_section_html(rec)}
@@ -797,7 +815,7 @@ def player_page(rec: dict, xp: dict, reference: dict, top10_rank=None, classic_e
 
   <footer>
     <div class="wrap">
-      <p>Settings data from <a href="https://settings.gg/players" target="_blank" rel="noopener">settings.gg</a> · {crosshair_credit} <a href="{esc(decoder["url"])}" target="_blank" rel="noopener">{esc(decoder["name"])}</a> (MIT){photo_credit} · Unofficial fan-made tool, not affiliated with Valve, settings.gg or procrosshairs.com. CS2 and Counter-Strike are trademarks of Valve.</p>
+      <p>{settings_credit}{crosshair_credit} <a href="{esc(decoder["url"])}" target="_blank" rel="noopener">{esc(decoder["name"])}</a> (MIT){photo_credit} · Unofficial fan-made tool, not affiliated with Valve, settings.gg or procrosshairs.com. CS2 and Counter-Strike are trademarks of Valve.</p>
     </div>
   </footer>
 
@@ -1402,7 +1420,7 @@ def classic_teaser_html(classic) -> str:
 </section>'''
 
 
-def index_page(players, top10_data, generated, classic=None) -> str:
+def index_page(players, top10_data, generated, crosshairs, classic=None) -> str:
     count = len(players)
 
     cards = []
@@ -1418,6 +1436,9 @@ def index_page(players, top10_data, generated, classic=None) -> str:
             chips.append(f'<span class="chip">sens {esc(p["sens"])}</span>')
         if p.get("res"):
             chips.append(f'<span class="chip">{esc(p["res"])}</span>')
+        xp = crosshairs[slug]
+        if not chips and xp.get("preview"):  # a match-only player: the crosshair is all there is
+            chips.append(xhair_svg(xp["preview"], xp["height"], xhair_aria(xp))[0])
         cards.append(f'''<a class="card" href="/p/{esc(slug)}/" data-nick="{esc(nick.lower())}" data-real="{esc(real.lower())}" data-slug="{esc(slug)}" data-edpi="{p.get("edpi") if p.get("edpi") is not None else ""}" data-sens="{esc(p.get("sens") or "")}" data-res="{esc(p.get("res") or "")}">
   {avatar}
   <div class="nick">{esc(nick)}</div>
@@ -1669,7 +1690,7 @@ def main() -> None:
             if p.get("config") and p.get("current_slug"):
                 classic_of.setdefault(p["current_slug"], []).append((gkey(y), p["id"], standing(y, p)))
 
-    emit(ROOT / "index.html", index_page(players, top10_data, generated, classic), f"{BASE}/", "1.0")
+    emit(ROOT / "index.html", index_page(players, top10_data, generated, crosshair["players"], classic), f"{BASE}/", "1.0")
     print("index.html")
 
     related = related_by_edpi(players)

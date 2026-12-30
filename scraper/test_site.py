@@ -373,11 +373,13 @@ class Reply:
         self.text, self.status_code, self.content = text, status, content
 
 
-def run_scraper(pages, last, budget=60, settings_down=()):
+def run_scraper(pages, last, budget=60, settings_down=(), match_only=(), prev_count=None):
     """scrape.py's main() for the players in `pages` (their procrosshairs.com reply or exception), with
-    `last` as last week's match crosshairs. Returns (written records, output, match page requests,
+    `last` as last week's match crosshairs, `match_only` as MATCH_ONLY and `prev_count` as last week's
+    player count. settings.gg lists every page whose slug isn't a match-only one's. Returns (written records, output, match page requests,
     settings.gg requests)."""
     asked, settings_asked = [], []
+    unlisted = {p["slug"] for p in match_only}
 
     class Session:
         def get(self, url, timeout):
@@ -391,7 +393,7 @@ def run_scraper(pages, last, budget=60, settings_down=()):
             slug = path.split("/")[-1]
             settings_asked.append((path, timeout))
             if path == "players":
-                return Reply("".join(f'<a href="/players/{s}"><h2>{s}</h2></a>' for s in pages))
+                return Reply("".join(f'<a href="/players/{s}"><h2>{s}</h2></a>' for s in pages if s not in unlisted))
             if slug in settings_down:
                 return Reply(status=500)
             if path.startswith("api/download/"):
@@ -409,7 +411,7 @@ def run_scraper(pages, last, budget=60, settings_down=()):
         def sleep(self, s):
             self.now += s
 
-    saved = {k: getattr(scrape, k) for k in ("ROOT", "get_session", "time", "limiter", "MATCH_BUDGET")}
+    saved = {k: getattr(scrape, k) for k in ("ROOT", "get_session", "time", "limiter", "MATCH_BUDGET", "MATCH_ONLY")}
     argv, out = sys.argv, io.StringIO()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -417,7 +419,10 @@ def run_scraper(pages, last, budget=60, settings_down=()):
         for slug, m in last.items():
             (root / "data" / "players" / f"{slug}.json").write_text(json.dumps(
                 {"slug": slug, "nick": "last week", "steamid64": f"76{list(pages).index(slug)}", "convars": {}, "match_crosshair": m}))
+        if prev_count is not None:
+            (root / "data" / "index.json").write_text(json.dumps({"meta": {"count": prev_count}}))
         try:
+            scrape.MATCH_ONLY = list(match_only)
             scrape.ROOT, scrape.get_session, scrape.time, scrape.MATCH_BUDGET = root, Session, Clock(), budget
             sys.argv = ["scrape.py", "--workers", "1"]
             with contextlib.redirect_stdout(out):
@@ -431,6 +436,11 @@ def run_scraper(pages, last, budget=60, settings_down=()):
             for k, v in saved.items():
                 setattr(scrape, k, v)
         written = {f.stem: json.loads(f.read_text()) for f in (root / "data" / "players").glob("*.json")}
+        if "exit" not in out.getvalue():
+            index = json.loads((root / "data" / "index.json").read_text())
+            check("scraper: the index and the count have the same players", index["meta"]["count"], len(index["players"]))
+            check("scraper: data/meta.json is the index's", json.loads((root / "data" / "meta.json").read_text()), index["meta"])
+            written = {p["slug"]: written[p["slug"]] for p in index["players"]}  # in the index's order
     return written, out.getvalue(), asked, settings_asked
 
 
@@ -470,6 +480,62 @@ check("scraper: when match pages take too long the rest keep theirs, unasked, an
 check("scraper: no match page is asked for once the time is up", run_scraper(many, {}, budget=0)[2], [])
 # after the budget, one page's two 10 s tries and the pauses of 2 and 4 s
 check("scraper: an outage of procrosshairs.com adds 2 minutes at most", scrape.MATCH_BUDGET + 2 * 10 + 2 + 4 <= 120, True)
+
+# ---- players settings.gg has no profile for (MATCH_ONLY) ----
+NIKO = {"slug": "niko", "nick": "NiKo", "real_name": "Nikola Kovač", "steamid64": "76561198041683378"}
+check("scraper: NiKo is on the curated list", NIKO in scrape.MATCH_ONLY, True)
+written, out, asked, settings_asked = run_scraper({"niko": good, "good": good}, {}, match_only=[NIKO])
+check("scraper: a match-only player gets the match crosshair and no invented settings, after settings.gg's players",
+      (list(written), written["niko"]), (["good", "niko"], {**NIKO, "match_only": True, "match_crosshair": NEWEST}))
+check("scraper: ...is asked for by steamid64, and never from settings.gg",
+      (("player/76561198041683378/niko", 10) in asked, [a for a in settings_asked if "niko" in a[0]]), (True, []))
+written, out, *_ = run_scraper({"niko": broken["down"], "good": good}, {}, match_only=[NIKO])
+check("scraper: a match-only player without any match crosshair is left out", (list(written), "exit" in out), (["good"], False))
+check("scraper: a match-only player keeps the last known match crosshair",
+      run_scraper({"niko": broken["down"], "good": good}, {"niko": LAST}, match_only=[NIKO])[0]["niko"]["match_crosshair"], LAST)
+# listed by settings.gg after all: under another slug (the fake profile's steamid64 is 760), or the same one
+check("scraper: settings.gg's profile wins over the curated entry, by steamid64",
+      list(run_scraper({"kovac": good, "niko": good}, {}, match_only=[{**NIKO, "steamid64": "760"}])[0]), ["kovac"])
+real_list = scrape.get_player_list
+try:
+    scrape.get_player_list = lambda: [{"slug": "niko", "nick": "NiKo", "avatar_url": None}]
+    written = run_scraper({"niko": good}, {}, match_only=[NIKO])[0]
+    unread = run_scraper({"niko": good}, {}, settings_down=("niko",), match_only=[NIKO])[0]
+finally:
+    scrape.get_player_list = real_list
+check("scraper: ...and by slug", (list(written), written["niko"].get("match_only"), written["niko"]["convars"]),
+      (["niko"], None, {"sensitivity": "1.5"}))
+check("scraper: ...even when that profile can't be read: he isn't published as match-only", unread, {})
+# last week 11 players, 10 of them from settings.gg: 8 is 80% of those, 7 isn't
+for listed, stops in ((8, False), (7, True)):
+    out = run_scraper({**{f"p{i}": good for i in range(listed)}, "niko": good}, {}, match_only=[NIKO], prev_count=11)[1]
+    check(f"scraper: {listed} players listed after 10 last run {'stops' if stops else 'goes on'}",
+          ("aborting" in out, "exit 1" in out), (stops, stops))
+
+known = {r.get("steamid64") for r in records.values()}
+check("every match-only player is in the data", [p["slug"] for p in scrape.MATCH_ONLY
+                                                 if p["slug"] not in records and p["steamid64"] not in known], [])
+home = (ROOT / "index.html").read_text(encoding="utf-8")
+bad_only = []
+for slug, rec in records.items():
+    page = (ROOT / "p" / slug / "index.html").read_text(encoding="utf-8")
+    cfg = (ROOT / "cfg" / f"{slug}.cfg").read_text(encoding="utf-8")
+    only = bool(rec.get("match_only"))
+    if (f"No other current settings for {html.escape(rec['nick'])} are published by our sources" in page) != only:
+        bad_only.append(f"{slug}: note")
+    if not only:
+        continue
+    if rec.get("convars") or rec.get("tables"):
+        bad_only.append(f"{slug}: has other settings")
+    # nothing on the page offers, links to or credits settings that aren't there
+    bad_only += [f"{slug}: {t}" for t in ("Full config", "settings.gg/players/", "Settings data from", "Sensitivity") if t in page]
+    if "listed by settings.gg" in cfg:
+        bad_only.append(f"{slug}: .cfg credits settings.gg")
+    card = re.search(rf'<a class="card" href="/p/{slug}/".*?</a>', home, re.S)
+    drawn = re.search(r'<svg class="xhair-svg".*?</svg>', page, re.S)
+    if not card or (drawn and drawn.group(0) not in card.group(0)):
+        bad_only.append(f"{slug}: card without the page's crosshair")
+check("match-only players: an honest page, and a card with the crosshair", bad_only[:5], [])
 
 # ---- hardening helpers ----
 s = json_script({"v": "a</script>b"})
