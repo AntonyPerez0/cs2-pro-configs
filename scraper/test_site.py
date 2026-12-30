@@ -335,7 +335,7 @@ check("a settings.gg avatar for a pro with a free photo is a note, and theirs is
        with_photo({"slug": "a", "avatar": "own"}, {"a": {"src": "data/avatars/sized.json"}})["avatar"]),
       (0, True, False, "own"))
 
-# ---- classic section (top 10 of 2011-2015 and lineups), when present ----
+# ---- classic section (20 players for each of 2011-2015 and lineups), when present ----
 classic_path = ROOT / "data" / "classic.json"
 if classic_path.exists():
     from sitegen import classic_cfg, classic_key, classic_rec, gkey, is_roster  # noqa: E402
@@ -355,8 +355,7 @@ if classic_path.exists():
                                                         if not y.get(k)], [])
         else:
             ranks = sorted(p["rank"] for p in y["players"])
-            check(f"classic {y['year']}: ranks 1..n" + (" with n = 10 for HLTV lists" if y["ranking"].startswith("HLTV") else ""),
-                  ranks, list(range(1, (10 if y["ranking"].startswith("HLTV") else len(ranks)) + 1)))
+            check(f"classic {y['year']}: ranks 1..20", ranks, list(range(1, 21)))
         for p in y["players"]:
             if p.get("current_slug") and p["current_slug"] not in by_slug:
                 # settings.gg dropped the player: the page just loses the link
@@ -384,6 +383,23 @@ if classic_path.exists():
             if cfg != classic_cfg(rec, XC[key], y, p):
                 bad_cfg.append(key)
     check("classic: every config converted, dated, sourced and paged", missing[:5], [])
+    # /classic/ shows a card for everyone: linked to the page when there is a config, and saying so when there is none
+    index_html = (ROOT / "classic" / "index.html").read_text(encoding="utf-8")
+    bad_card = []
+    for y in classic["years"]:
+        section = index_html.split(f'id="y{gkey(y)}"')[1].split("</section>")[0]
+        cards = re.findall(r'<li class="top10-card">.*?</li>', section, re.S)
+        if len(cards) != len(y["players"]):
+            bad_card.append(f"{gkey(y)}: {len(cards)} cards")
+        for p, card in zip(sorted(y["players"], key=lambda p: p.get("rank", 0)), cards):
+            shown = f'href="/classic/{classic_key(y, p)}/"' if p.get("config") else "no CS:GO config documented"
+            if f">{html.escape(p['nick'])}</span>" not in card or shown not in card:
+                bad_card.append(classic_key(y, p))
+    check("classic: a card for every player, linked when there is a config", bad_card[:5], [])
+    teaser = (ROOT / "index.html").read_text(encoding="utf-8").split('class="classic-teaser"')[1].split("</section>")[0]
+    check("classic: the texts say 20 players a year, not 10",
+          [("20 top players" in t, bool(re.search(r"top 10", t, re.I))) for t in (index_html.split('class="top10 ')[0], teaser)],
+          [(True, False)] * 2)
     check("classic: copy buttons fit one console line", sorted(set(bad_copy))[:5], [])
     check("classic: .cfg files are current", bad_cfg[:5], [])
     check("classic: links to current players resolve", bad_link[:5], [])

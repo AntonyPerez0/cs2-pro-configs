@@ -1013,7 +1013,7 @@ def cmd_block_raw(text: str) -> str:
     return f'<div class="cmd" tabindex="0" role="group" aria-label="Config file, scrollable"><pre>{esc(text)}</pre></div>'
 
 
-# ---------------- classic: top 10 of 2011-2015, and famous lineups ----------------
+# ---------------- classic: 20 players for each of 2011-2015, and famous lineups ----------------
 # A group in classic.json is a year's ranking (players have a rank) or, with
 # "kind": "roster", teams' lineups at a point in time ("when", e.g. January 2015).
 
@@ -1443,7 +1443,7 @@ def classic_index_page(classic, players_by_slug) -> str:
     jump = " ".join(f'<a class="chip" href="#y{gkey(y)}">{esc(glabel(y))}</a>' for y in classic["years"])
     lineups = [f"{y['title']} in {y['when']}" for y in classic["years"] if is_roster(y)]
     plus = f", plus {' and '.join(lineups)}" if lineups else ""
-    desc = f"The top 10 players of each year {span}{plus}, with their CS:GO settings converted for CS2 as console commands."
+    desc = f"20 top players of each year {span} (2012 by prize money){plus}, with their CS:GO settings as CS2 console commands."
     entries = [(f"{p['nick']} ({standing(y, p)})", f"{BASE}/classic/{gkey(y)}/{p['id']}/")
                for y in classic["years"] for p in y["players"] if p.get("config")]
     ld = {
@@ -1460,7 +1460,7 @@ def classic_index_page(classic, players_by_slug) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Classic CS:GO Pro Configs {span} for CS2 — Yearly Top 10s</title>
+  <title>Classic CS:GO Pro Configs {span} for CS2 — Yearly Top 20s</title>
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{BASE}/classic/">
   <meta name="theme-color" content="#0d1014">
@@ -1486,9 +1486,10 @@ def classic_index_page(classic, players_by_slug) -> str:
   <main class="wrap" id="main">
     <div class="hero">
       <h1>Classic configs<span class="dot">.</span> {span}</h1>
-      <p>The top 10 players of each year from {span}{esc(plus)}, with their CS:GO settings converted for CS2: the crosshair converted to the
+      <p>20 top players of each year from {span} (2012 by prize money){esc(plus)}, with their CS:GO settings converted for CS2: the crosshair converted to the
          new crosshair system, sensitivity, viewmodel and the rest as console commands. Each config is dated and sourced; when
-         nothing from the exact time is documented (or it can't be converted), the closest one is used and its date shown.</p>
+         nothing from the exact time is documented (or it can't be converted), the closest one is used and its date shown. Players with no
+         documented config are listed without one.</p>
       <div class="chips classic-jump">{jump}</div>
       <p class="note">{esc(classic.get("about") or "")}</p>
     </div>
@@ -1532,7 +1533,7 @@ def classic_teaser_html(classic) -> str:
     plus = f", plus {' and '.join(lineups)}," if lineups else ","
     return f'''<section class="classic-teaser" aria-labelledby="classic-teaser-title">
   <div><h2 id="classic-teaser-title">Classic configs · {span}</h2>
-  <p>The top 10 players of each year from {span}{esc(plus)} their CS:GO settings converted for CS2.</p></div>
+  <p>20 top players of each year from {span} (2012 by prize money){esc(plus)} their CS:GO settings converted for CS2.</p></div>
   <div class="chips">{chips}</div>
   <a class="btn ghost small" href="/classic/">Browse classic configs →</a>
 </section>'''
