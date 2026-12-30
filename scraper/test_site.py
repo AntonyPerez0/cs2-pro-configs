@@ -24,7 +24,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from sitegen import (CS2_CONVARS, LINE_LIMIT, adaptation_notes, chunk, console_line, console_parts,  # noqa: E402
                      crosshair_section_html, full_commands, full_config_html, hltv_sections_html, json_script,
-                     category_sections_html, classic_page, crosshair_sources, index_page, launch_filter, launch_section_html, player_cfg, player_page, ranked_slug, res_key, safe_value, section_commands, with_photo, xhair_chunks)
+                     category_sections_html, classic_page, crosshair_sources, index_page, launch_filter, launch_section_html, load_labels, player_cfg, player_page, ranked_slug, res_key, safe_value, section_commands, with_label, with_photo, xhair_chunks)
 import scrape  # noqa: E402
 from scrape import KEY_RE, demojibake, image_ext  # noqa: E402
 
@@ -953,6 +953,31 @@ check("places 1-10 all in: the new top 10 by itself, under the id other pages li
 check("places 1-10 all in: nothing says more are to come",
       [w for w in ("to come", "countdown", "revealed", "Old list") if w in done], [])
 check("nothing announced yet: last year's list alone", shown(hltv_sections_html(last_year, made_up(), here)), list(range(1, 11)))
+
+# ---- niko-danish is not NiKo: the hand-kept label goes over whatever the scraper wrote ----
+def label_places(page, home):
+    """The nick in the page's h1, title and descriptions, and in the home grid's card; and the 'Not ...' line."""
+    card = home.partition('<a class="card" href="/p/niko-danish/"')[2].partition("</a>")[0]
+    return ([bool(re.search(p, page)) for p in (
+                r"<h1>niko \(Danish\)</h1>", r"<title>niko \(Danish\) CS2 ",
+                r'<meta name="description" content="niko \(Danish\)&#39;s CS2 ')],
+            '<div class="nick">niko (Danish)</div>' in card,
+            '<div class="real">Not <a href="/p/niko/">NiKo (Nikola Kovač)</a></div>' in page)
+
+
+scraped = {"slug": "niko-danish", "nick": "niko", "real_name": "Nikolaj Kristensen"}  # as scrape.py writes it
+labelled = with_label(scraped, load_labels())
+check("niko-danish: labelled on the page and the card after a scrape",
+      label_places(player_page(labelled, {"kind": "blocked"}, xh["reference"]),
+                   index_page([labelled], None, "2031-01-05", {"niko-danish": {"kind": "blocked"}})),
+      ([True] * 3, True, True))
+if "niko-danish" in records:  # they may leave settings.gg: not a reason to block the refresh
+    check("niko-danish: labelled on the generated page and home page",
+          label_places((ROOT / "p" / "niko-danish" / "index.html").read_text(encoding="utf-8"), front),
+          ([True] * 3, True, True))
+check("a player without a label keeps their record", with_label(NIKO, load_labels()), NIKO)
+check("only a labelled page says who the player is not",
+      '<div class="real">Not ' in player_page(NIKO, {"kind": "blocked"}, xh["reference"]), False)
 
 # ---- the home page, footer and player pages state the data truthfully ----
 front = (ROOT / "index.html").read_text(encoding="utf-8")

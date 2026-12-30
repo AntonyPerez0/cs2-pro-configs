@@ -819,6 +819,9 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
         "url": f"{BASE}/p/{slug}/",
     }
     crumbs = [("All players", f"{BASE}/"), (nick, f"{BASE}/p/{slug}/")]
+    other = rec.get("not")
+    not_html = (f'\n        <div class="real">Not <a href="/p/{esc(other["slug"])}/">{esc(other["name"])}</a></div>'
+                if other else "")
     person = {
         "@context": "https://schema.org",
         "@type": "ProfilePage",
@@ -881,7 +884,7 @@ def player_page(rec: dict, xp: dict, reference: dict, hltv_places=(), classic_en
       {avatar_html}
       <div>
         <h1>{esc(nick)}</h1>
-        <div class="real">{esc(real)}</div>
+        <div class="real">{esc(real)}</div>{not_html}
         <div class="links">{''.join(links)}</div>
       </div>
     </div>
@@ -1098,6 +1101,16 @@ def with_photo(p: dict, photos: dict) -> dict:
     if p.get("avatar") or not ph or not (ROOT / ph["src"]).exists():
         return p
     return {**p, "avatar": ph["src"], "photo": ph}
+
+
+def load_labels() -> dict:
+    """slug -> the hand-kept label (data/labels.json) of a player easily taken for another."""
+    return json.loads((ROOT / "data" / "labels.json").read_text(encoding="utf-8"))["players"]
+
+
+def with_label(p: dict, labels: dict) -> dict:
+    """The record under its hand-kept nick, with who the player is not, when it has a label."""
+    return {**p, **labels.get(p["slug"], {})}
 
 
 def classic_cfg(rec, xp, year_obj, p) -> str:
@@ -1804,7 +1817,8 @@ def main() -> None:
     _load_sized_manifest()
     index = json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))
     photos = load_photos()
-    players = [with_photo(p, photos) for p in index["players"]]
+    labels = load_labels()
+    players = [with_label(with_photo(p, photos), labels) for p in index["players"]]
     checked = json.loads((ROOT / "data" / "meta.json").read_text(encoding="utf-8"))["date"]
 
     try:
@@ -1856,7 +1870,7 @@ def main() -> None:
         f = ROOT / "data" / "players" / f"{slug}.json"
         if not f.exists():
             continue
-        rec = with_photo(json.loads(f.read_text(encoding="utf-8")), photos)
+        rec = with_label(with_photo(json.loads(f.read_text(encoding="utf-8")), photos), labels)
         xp = crosshair["players"][slug]
         d = ROOT / "p" / slug
         d.mkdir(parents=True, exist_ok=True)
