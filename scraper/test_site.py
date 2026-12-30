@@ -444,6 +444,11 @@ check("home steps say how to turn on the console, once", (console_hints(home_pag
       ((1, True, True),) * 2)
 check("README says how to turn on the console, once",
       console_hints((ROOT / "README.md").read_text(encoding="utf-8")), (1, True, True))
+longest = max(len("; ".join(full_commands(rec, P[slug]))) for slug, rec in records.items())
+stated = [int(n.replace(",", "")) for n in re.findall(r"up to (?:about )?([\d,]+) characters",
+                                                      (ROOT / "README.md").read_text(encoding="utf-8"))]
+check(f"README ('Why parts') gives the longest full config's length, now {longest}, within 50 (it says {stated})",
+      [abs(n - longest) <= 50 for n in stated], [True])
 
 # ---- every page loads the current app.js / style.css (hash-versioned URLs, so no cached old copy) ----
 want = {n: hashlib.sha256((ROOT / "assets" / n).read_bytes()).hexdigest()[:10] for n in ("app.js", "style.css")}

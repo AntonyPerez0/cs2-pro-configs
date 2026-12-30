@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /*
- * Convert every pro's pre-patch crosshair (data/players/<slug>.json, legacy
- * cl_crosshair* convars from settings.gg) into the crosshair cvars CS2 has
- * used since the Sept 22, 2026 "Rush Hour" update, with the vendored
- * community reference converter (scraper/vendor/small-indie-crosshair-company).
- *
- * A pro whose newest match (match_crosshair, from procrosshairs.com) has a share
- * code of the new system gets that crosshair instead: nothing to convert.
+ * Pick every pro's crosshair (data/players/<slug>.json) in the crosshair cvars
+ * CS2 has used since the Sept 22, 2026 "Rush Hour" update, from the first of:
+ *   1. the newest match (match_crosshair, from procrosshairs.com), when its share
+ *      code is of the new system: decoded, not converted;
+ *   2. settings.gg's listing, when it is in the new format: copied;
+ *   3. settings.gg's pre-patch listing (legacy cl_crosshair* convars): converted
+ *      with the vendored community reference converter
+ *      (scraper/vendor/small-indie-crosshair-company).
  *
  * Also converts the classic configs in data/classic.json (top 10 pros of
  * 2011-2015, CS:GO-era settings).
@@ -15,7 +16,7 @@
  *   node scraper/crosshair.mjs           write data/crosshair.json
  *   node scraper/crosshair.mjs --check   exit 1 if the file is out of date
  *
- * Each pro is converted at their own vertical resolution (old = current =
+ * A pre-patch crosshair is converted at the pro's own vertical resolution (old = current =
  * authored height) and cl_crosshair_screen_height is set to it: the old game
  * scaled size and thickness with the resolution, and the new game scales the
  * pixel values from the height they were authored at. Old styles 2 and 5 keep

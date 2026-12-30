@@ -8,7 +8,7 @@ Outputs (repo root):
   data/index.json            - player list for the grid/search
   data/players/<slug>.json   - full record per player
   data/avatars/<slug>.<ext>  - player avatar (extension from the image bytes)
-  cfg/raw/<slug>.cfg         - full autoexec.cfg (verbatim from settings.gg, pre-patch format;
+  cfg/raw/<slug>.cfg         - full autoexec.cfg (verbatim from settings.gg, pre-patch or new format;
                                sitegen.py writes the converted cfg/<slug>.cfg)
 
 Usage:

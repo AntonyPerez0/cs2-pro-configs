@@ -38,10 +38,10 @@ Where the site has the share code of the crosshair a page shows, **Copy share co
 copies it for CS2's own crosshair import.
 
 > [!TIP]
-> Or download the player's **.cfg**, save it in `Counter-Strike Global Offensive/game/csgo/cfg/` and run `exec <name>` in the console (for example `exec donk`). It holds the same converted commands, one per line.
+> Or download the player's **.cfg**, save it in `Counter-Strike Global Offensive/game/csgo/cfg/` and run `exec <name>` in the console (for example `exec donk`). It holds the same commands, one per line.
 
 > [!NOTE]
-> Why parts: CS2 still ships the Source tokenizer, which rejects a console line longer than 510 characters ("…overflows the tokenizer buffer.. Skipping!"), and most pros' full configs are longer (up to about 1,200 characters). So the full config is split by section (crosshair; mouse, viewmodel & radar; HUD & other). Every copy button on the site is kept at 500 characters or less, and the build fails if one isn't.
+> Why parts: CS2 still ships the Source tokenizer, which rejects a console line longer than 510 characters ("…overflows the tokenizer buffer.. Skipping!"), and most pros' full configs are longer (up to 1,258 characters on Dec 30, 2026). So the full config is split by section (crosshair; mouse, viewmodel & radar; HUD & other). Every copy button on the site is kept at 500 characters or less, and the build fails if one isn't.
 
 ## Features
 
@@ -82,8 +82,8 @@ Each page shows one crosshair and says where it comes from, in this order:
    don't hold the iron-sight dot, so that gets CS2's defaults.
 2. **Listed by settings.gg:** when settings.gg lists a crosshair in the new format, it
    is copied as-is, clamped to CS2's range.
-3. **Converted from the old crosshair:** settings.gg lists only the **pre-patch**
-   crosshair, so the site converts it.
+3. **Converted from the old crosshair:** when settings.gg lists only the **pre-patch**
+   crosshair, the site converts it.
 
 **Share codes:** a page has a "Copy share code" button only for a `CS` code of the very
 crosshair it shows: the match's code, or, on a page showing the settings.gg listing, the
@@ -164,8 +164,8 @@ procrosshairs.com, Oct 3-11, 2026): donk, xiELO, YEKINDAR and w0nderful at
 length/thickness/gap 2/2/1, and FalleN at 3/2/0 with no outline. These are pinned
 in `scraper/test_crosshair.mjs`. Not every pro matches. yuurih had the same old
 settings as donk on settings.gg but used 2/2/0, and FL1T used 2/1/1 at 800p, where
-the site converts his settings.gg values to 3/1/2 at 960p (2/1/2 at 800p). Others
-(KSCERATO, who moved to Static Quadrant, Jame and molodoy) built a different
+the old settings that settings.gg still listed then convert to 3/1/2 at 960p
+(2/1/2 at 800p). Others (KSCERATO, who moved to Static Quadrant, Jame and molodoy) built a different
 crosshair after the update. Pros with such a match code now get that code instead of a
 conversion. settings.gg's resolution can also be out of date: for
 about a third of pros with post-update codes (116 of 377 with a listed resolution on
@@ -200,8 +200,8 @@ outline is handled.
   what was adapted.
 - `viewmodel_presetpos` can override the FOV and offsets, so it is left out when the
   config sets all of them; otherwise it goes first, and only as preset 1 or 2.
-- Each page also shows the original settings.gg `autoexec.cfg` (pre-patch format,
-  `cfg/raw/`). Don't exec it: its crosshair settings no longer work.
+- A page also shows the original settings.gg `autoexec.cfg` (`cfg/raw/`) where there is
+  one. Don't exec one tagged "pre-patch": its crosshair settings no longer work.
 
 ## Updating the data
 
@@ -251,7 +251,7 @@ links): `python3 -m http.server` and open http://localhost:8000.
 ├── cfg/
 │   ├── <slug>.cfg        # Converted config to exec (generated)
 │   ├── classic/<id>-<year>.cfg  # Converted classic configs (generated)
-│   └── raw/<slug>.cfg    # settings.gg's original autoexec.cfg (pre-patch format)
+│   └── raw/<slug>.cfg    # settings.gg's original autoexec.cfg (pre-patch or new format)
 └── scraper/
     ├── scrape.py         # Scraper for settings.gg and procrosshairs.com -> data/, cfg/raw/
     ├── crosshair.mjs     # Picks and converts every crosshair -> data/crosshair.json (Node 22)
